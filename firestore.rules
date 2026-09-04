@@ -35,11 +35,17 @@ service cloud.firestore {
 
     // 3. Schema & Validation Blueprints
     function isValidUserProfile(data) {
-      return data.keys().hasOnly(['name', 'taxCode', 'industry', 'province', 'id', 'createdAt', 'updatedAt']) &&
-             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
-             data.taxCode is string && data.taxCode.size() <= 30 &&
-             data.industry is string && data.industry.size() <= 300 &&
-             data.province is string && data.province.size() <= 100 &&
+      return data.keys().hasOnly(['id', 'businessName', 'taxCode', 'ownerFullName', 'businessAddress', 'industry', 'registrationNumber', 'businessType', 'name', 'province', 'createdAt', 'updatedAt']) &&
+             (!('id' in data) || data.id == 'main') &&
+             data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 250 &&
+             data.taxCode is string && (data.taxCode.size() == 10 || data.taxCode.size() == 13) &&
+             data.ownerFullName is string && data.ownerFullName.size() > 0 && data.ownerFullName.size() <= 200 &&
+             data.businessAddress is string && data.businessAddress.size() > 0 && data.businessAddress.size() <= 500 &&
+             data.industry is string && data.industry.size() > 0 && data.industry.size() <= 300 &&
+             (!('registrationNumber' in data) || (data.registrationNumber is string && data.registrationNumber.size() <= 100)) &&
+             (!('businessType' in data) || (data.businessType is string && (data.businessType == 'Bán hàng hóa' || data.businessType == 'Dịch vụ' || data.businessType == 'Sản xuất' || data.businessType == 'Khác'))) &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 250)) &&
+             (!('province' in data) || (data.province is string && data.province.size() <= 500)) &&
              isValidTimestamps(data);
     }
 
@@ -202,8 +208,8 @@ service cloud.firestore {
       // Profile Collection
       match /profile/{docId} {
         allow get, list: if isOwner(uid);
-        allow create, update: if isOwner(uid) && isValidId(docId) && isValidUserProfile(incoming());
-        allow delete: if isOwner(uid) && isValidId(docId);
+        allow create, update: if isOwner(uid) && docId == 'main' && isValidUserProfile(incoming());
+        allow delete: if isOwner(uid) && docId == 'main';
       }
 
       // Metrics Collection

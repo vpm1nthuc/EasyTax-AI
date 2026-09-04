@@ -1,10 +1,13 @@
 import { BusinessProfile, BookEntry, ImpactMetrics, LegalRule, ComplianceTask } from '../types';
 
 export const INITIAL_BUSINESS_PROFILE: BusinessProfile = {
-  name: 'Hộ Kinh Doanh Bếp Mẹ Bông',
-  taxCode: '0318992341',
+  id: 'main',
+  businessName: 'Hộ Kinh Doanh Mẫu',
+  taxCode: '0108992341',
+  ownerFullName: 'Người Đại Diện',
+  businessAddress: 'Hà Nội',
   industry: 'Bán lẻ thực phẩm, đồ uống',
-  province: 'TP. Hồ Chí Minh'
+  province: 'Hà Nội'
 };
 
 export const INITIAL_LEDGER_ENTRIES: BookEntry[] = [

@@ -297,143 +297,24 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
     }
   };
 
-  // Sample Documents (Works completely independent from Gemini)
-  const handleLoadSample = (sampleType: 'invoice' | 'voucher' | 'bank_statement') => {
-    setIsProcessing(true);
-    setErrorMsg(null);
-
-    setTimeout(() => {
-      if (sampleType === 'invoice') {
-        handleExtractionSuccess({
-          documentKind: 'single_document',
-          transactionDate: '2026-08-25',
-          documentNumber: 'HĐ-GTGT-004821',
-          description: 'Bán 50 hộp Trà Sen Tây Hồ cho Khách sạn Thăng Long',
-          transactionType: 'Doanh thu',
-          paymentMethod: 'Chuyển khoản',
-          amount: 8500000,
-          partnerName: 'Công ty Cổ phần Khách Sạn Thăng Long',
-          partnerTaxCode: '0101928472',
-          fieldConfidence: {
-            transactionDate: 96,
-            documentNumber: 98,
-            description: 94,
-            transactionType: 92,
-            paymentMethod: 95,
-            amount: 99,
-            partnerName: 95,
-            partnerTaxCode: 97,
-          },
-          warnings: [],
-          missingFields: [],
-        });
-      } else if (sampleType === 'voucher') {
-        handleExtractionSuccess({
-          documentKind: 'single_document',
-          transactionDate: '2026-08-26',
-          documentNumber: 'PC-2026-089',
-          description: 'Chi tiền mua 100 chiếc bao bì hộp giấy ép kim',
-          transactionType: 'Chi phí',
-          paymentMethod: 'Tiền mặt',
-          amount: 1650000,
-          partnerName: 'Xưởng In Bao Bì Tân Phát',
-          partnerTaxCode: '0106294821',
-          fieldConfidence: {
-            transactionDate: 92,
-            documentNumber: 90,
-            description: 88,
-            transactionType: 85,
-            paymentMethod: 95,
-            amount: 98,
-            partnerName: 78,
-            partnerTaxCode: 80,
-          },
-          warnings: ['Tên đối tác viết tắt, vui lòng đối chiếu hóa đơn gốc.'],
-          missingFields: [],
-        });
-      } else {
-        // Multi-row Bank Statement
-        handleExtractionSuccess({
-          documentKind: 'bank_statement',
-          statementMetadata: {
-            bankName: 'Ngân hàng TMCP Ngoại Thương Việt Nam (Vietcombank)',
-            accountNumber: '0011004829102',
-            statementPeriod: '01/08/2026 - 31/08/2026',
-          },
-          candidates: [
-            {
-              sourceSheetName: 'SaoKeT8',
-              rowNumber: 12,
-              documentNumber: 'VCB-FT260812981',
-              transactionDate: '2026-08-10',
-              description: 'CTY PHUC AN NHAN TIEN THANH TOAN TIEN HANG DON 1029',
-              direction: 'credit',
-              transactionType: 'Doanh thu',
-              paymentMethod: 'Chuyển khoản',
-              amount: 4500000,
-              partnerName: 'Công ty Thực phẩm Sạch',
-              partnerTaxCode: '0108928124',
-              overallConfidence: 94,
-              fieldConfidence: { transactionDate: 98, amount: 99, transactionType: 92 },
-              warnings: [],
-              missingFields: [],
-            },
-            {
-              sourceSheetName: 'SaoKeT8',
-              rowNumber: 13,
-              documentNumber: 'VCB-FT260814902',
-              transactionDate: '2026-08-14',
-              description: 'THANH TOAN TIEN DIEN THANG 7 CHO EVN HANOI',
-              direction: 'debit',
-              transactionType: 'Chi phí',
-              paymentMethod: 'Chuyển khoản',
-              amount: 1120000,
-              partnerName: 'EVN Hà Nội',
-              partnerTaxCode: '0100100417',
-              overallConfidence: 92,
-              fieldConfidence: { transactionDate: 98, amount: 99, transactionType: 95 },
-              warnings: [],
-              missingFields: [],
-            },
-            {
-              sourceSheetName: 'SaoKeT8',
-              rowNumber: 14,
-              documentNumber: 'VCB-FT260818221',
-              transactionDate: '2026-08-18',
-              description: 'NGUYEN THI MAI CHUYEN KHOAN TIEN MUA 05 HOP TRA',
-              direction: 'credit',
-              transactionType: 'Doanh thu',
-              paymentMethod: 'Chuyển khoản',
-              amount: 950000,
-              partnerName: 'Nguyễn Thị Mai',
-              partnerTaxCode: '',
-              overallConfidence: 86,
-              fieldConfidence: { transactionDate: 95, amount: 99, partnerTaxCode: 50 },
-              warnings: ['Khách hàng cá nhân không có MST'],
-              missingFields: [],
-            },
-            {
-              sourceSheetName: 'SaoKeT8',
-              rowNumber: 15,
-              documentNumber: 'VCB-FT260822109',
-              transactionDate: '2026-08-22',
-              description: 'TRU PHI DUY TRI DICH VU NGAN HANG VCB DIGIBIZ',
-              direction: 'debit',
-              transactionType: 'Chi phí',
-              paymentMethod: 'Chuyển khoản',
-              amount: 55000,
-              partnerName: 'Vietcombank',
-              partnerTaxCode: '0100112437',
-              overallConfidence: 96,
-              fieldConfidence: { transactionDate: 98, amount: 99, transactionType: 98 },
-              warnings: [],
-              missingFields: [],
-            },
-          ],
-        });
-      }
-      setIsProcessing(false);
-    }, 400);
+  // Direct Manual Entry (Bypassing upload if needed)
+  const handleStartManualEntry = () => {
+    setActiveEntry({
+      transactionDate: new Date().toISOString().split('T')[0],
+      documentNumber: '',
+      description: '',
+      transactionType: 'Doanh thu',
+      paymentMethod: 'Chuyển khoản',
+      amount: 0,
+      partnerName: '',
+      partnerTaxCode: '',
+      status: 'draft',
+    });
+    setDocumentKind('single_document');
+    setFieldConfidences({});
+    setWarnings([]);
+    setMissingFields([]);
+    setStep(2);
   };
 
   // Confirm Single Entry & Post to Book
@@ -670,67 +551,22 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
             </div>
           </div>
 
-          {/* Sample Document Section (Always functional) */}
-          <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#0F8B8D]" />
-                <h4 className="text-sm font-bold text-slate-800">Dùng chứng từ mẫu để trải nghiệm ngay</h4>
-              </div>
-              <span className="text-[11px] text-slate-500">Không cần tải tệp & không tốn quota</span>
+          {/* Manual Entry Alternative & Statutory Guidance */}
+          <div className="bg-[#F4F7FA] rounded-2xl p-5 border border-[#D9E2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h4 className="text-sm font-bold text-[#1F2937]">Hoặc nhập chứng từ trực tiếp vào sổ</h4>
+              <p className="text-xs text-[#64748B]">
+                Nếu chưa có ảnh chụp hoặc tệp chứng từ số, bạn có thể nhập tay thông tin để ghi ngay vào Sổ Mẫu S2a-HKD.
+              </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button
-                onClick={() => handleLoadSample('invoice')}
-                disabled={isProcessing}
-                className="p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between group"
-              >
-                <div>
-                  <span className="inline-block px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded mb-1.5">
-                    Hóa đơn bán ra
-                  </span>
-                  <p className="text-xs font-bold text-slate-900 line-clamp-1">HĐ Bán 50 Hộp Trà Sen</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">8.500.000 đ • Khách sạn Thăng Long</p>
-                </div>
-                <span className="text-[11px] font-semibold text-[#0B5AA7] mt-3 group-hover:underline flex items-center gap-1">
-                  Thử ngay <ArrowRight className="w-3 h-3" />
-                </span>
-              </button>
-
-              <button
-                onClick={() => handleLoadSample('voucher')}
-                disabled={isProcessing}
-                className="p-3 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between group"
-              >
-                <div>
-                  <span className="inline-block px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded mb-1.5">
-                    Phiếu chi mua hàng
-                  </span>
-                  <p className="text-xs font-bold text-slate-900 line-clamp-1">Chi mua bao bì hộp trà</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">1.650.000 đ • Xưởng Tân Phát</p>
-                </div>
-                <span className="text-[11px] font-semibold text-amber-700 mt-3 group-hover:underline flex items-center gap-1">
-                  Thử ngay <ArrowRight className="w-3 h-3" />
-                </span>
-              </button>
-
-              <button
-                onClick={() => handleLoadSample('bank_statement')}
-                disabled={isProcessing}
-                className="p-3 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-xl text-left transition-all cursor-pointer flex flex-col justify-between group"
-              >
-                <div>
-                  <span className="inline-block px-2 py-0.5 bg-teal-100 text-teal-800 text-[10px] font-bold rounded mb-1.5">
-                    Bảng sao kê Vietcombank
-                  </span>
-                  <p className="text-xs font-bold text-slate-900 line-clamp-1">Sao kê nhiều dòng giao dịch</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Bảng kê đối soát tự động</p>
-                </div>
-                <span className="text-[11px] font-semibold text-[#0F8B8D] mt-3 group-hover:underline flex items-center gap-1">
-                  Thử ngay <ArrowRight className="w-3 h-3" />
-                </span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleStartManualEntry}
+              className="px-4 py-2.5 bg-white hover:bg-slate-50 border border-[#D9E2EC] rounded-xl text-xs font-bold text-[#0B5AA7] transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 shadow-xs"
+            >
+              <BookOpen className="w-4 h-4 text-[#0B5AA7]" />
+              <span>Nhập tay chứng từ</span>
+            </button>
           </div>
 
           {/* Loading state overlay */}

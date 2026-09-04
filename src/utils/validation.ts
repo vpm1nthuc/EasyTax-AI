@@ -238,3 +238,155 @@ export function validateDraftBookEntry(entry: any): { isValid: boolean; errors: 
   return { isValid: true, errors: [] };
 }
 
+/**
+ * Normalizes a Vietnamese tax code to digits only
+ */
+export function normalizeTaxCode(rawTaxCode: string): string {
+  if (!rawTaxCode) return '';
+  return rawTaxCode.replace(/\D/g, '');
+}
+
+/**
+ * Validates a Vietnamese tax code according to national tax regulations:
+ * - 10 digits for household business / main entity
+ * - 13 digits for branches / dependent locations (can be formatted as 10 digits - 3 digits)
+ */
+export function validateTaxCode(rawTaxCode: string): { isValid: boolean; normalized: string; error?: string } {
+  const trimmed = (rawTaxCode || '').trim();
+  if (!trimmed) {
+    return { isValid: false, normalized: '', error: 'Mã số thuế không được để trống.' };
+  }
+
+  // Allow 10 digits, 13 digits, or 10 digits - 3 digits
+  const pattern = /^(\d{10}|\d{13}|\d{10}-\d{3})$/;
+  if (!pattern.test(trimmed)) {
+    return {
+      isValid: false,
+      normalized: '',
+      error: 'Mã số thuế phải gồm 10 chữ số (hộ kinh doanh/doanh nghiệp) hoặc 13 chữ số (chi nhánh/địa điểm, có thể có dấu gạch ngang dạng 10 số - 3 số).',
+    };
+  }
+
+  const digitsOnly = normalizeTaxCode(trimmed);
+  if (digitsOnly.length !== 10 && digitsOnly.length !== 13) {
+    return {
+      isValid: false,
+      normalized: '',
+      error: 'Mã số thuế phải có độ dài đúng 10 hoặc 13 chữ số.',
+    };
+  }
+
+  return { isValid: true, normalized: digitsOnly };
+}
+
+export interface ProfileValidationInput {
+  businessName?: string;
+  taxCode?: string;
+  ownerFullName?: string;
+  businessAddress?: string;
+  industry?: string;
+  registrationNumber?: string;
+  businessType?: string;
+  name?: string;
+  province?: string;
+}
+
+/**
+ * Validates household business profile data
+ */
+export function validateBusinessProfile(data: ProfileValidationInput): {
+  isValid: boolean;
+  errors: Record<string, string>;
+  cleanedData?: {
+    businessName: string;
+    taxCode: string;
+    ownerFullName: string;
+    businessAddress: string;
+    industry: string;
+    registrationNumber?: string;
+    businessType?: 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác';
+  };
+} {
+  const errors: Record<string, string> = {};
+
+  const businessName = (data.businessName || data.name || '').trim();
+  if (!businessName) {
+    errors.businessName = 'Vui lòng nhập tên hộ kinh doanh.';
+  } else if (businessName.length < 2) {
+    errors.businessName = 'Tên hộ kinh doanh quá ngắn.';
+  } else if (businessName.length > 250) {
+    errors.businessName = 'Tên hộ kinh doanh không được vượt quá 250 ký tự.';
+  }
+
+  const taxValidation = validateTaxCode(data.taxCode || '');
+  if (!taxValidation.isValid) {
+    errors.taxCode = taxValidation.error || 'Mã số thuế không hợp lệ.';
+  }
+
+  const ownerFullName = (data.ownerFullName || '').trim();
+  if (!ownerFullName) {
+    errors.ownerFullName = 'Vui lòng nhập họ và tên chủ hộ / người đại diện.';
+  } else if (ownerFullName.length > 200) {
+    errors.ownerFullName = 'Họ và tên không được vượt quá 200 ký tự.';
+  }
+
+  const businessAddress = (data.businessAddress || data.province || '').trim();
+  if (!businessAddress) {
+    errors.businessAddress = 'Vui lòng nhập địa chỉ địa điểm kinh doanh.';
+  } else if (businessAddress.length > 500) {
+    errors.businessAddress = 'Địa chỉ không được vượt quá 500 ký tự.';
+  }
+
+  const industry = (data.industry || '').trim();
+  if (!industry) {
+    errors.industry = 'Vui lòng nhập ngành nghề kinh doanh chính.';
+  } else if (industry.length > 300) {
+    errors.industry = 'Ngành nghề không được vượt quá 300 ký tự.';
+  }
+
+  const registrationNumber = (data.registrationNumber || '').trim();
+  const rawType = (data.businessType || '').trim();
+  let businessType: 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác' | undefined = undefined;
+  if (['Bán hàng hóa', 'Dịch vụ', 'Sản xuất', 'Khác'].includes(rawType)) {
+    businessType = rawType as any;
+  }
+
+  const isValid = Object.keys(errors).length === 0;
+
+  return {
+    isValid,
+    errors,
+    cleanedData: isValid
+      ? {
+          businessName,
+          taxCode: taxValidation.normalized,
+          ownerFullName,
+          businessAddress,
+          industry,
+          ...(registrationNumber ? { registrationNumber } : {}),
+          ...(businessType ? { businessType } : {}),
+        }
+      : undefined,
+  };
+}
+
+/**
+ * Checks if a business profile is fully completed with all required fields
+ */
+export function isProfileComplete(profile: any): boolean {
+  if (!profile || typeof profile !== 'object') return false;
+  const bName = (profile.businessName || profile.name || '').trim();
+  const tCode = (profile.taxCode || '').trim();
+  const oName = (profile.ownerFullName || '').trim();
+  const bAddr = (profile.businessAddress || profile.province || '').trim();
+  const ind = (profile.industry || '').trim();
+
+  if (!bName || !tCode || !oName || !bAddr || !ind) {
+    return false;
+  }
+
+  const taxCheck = validateTaxCode(tCode);
+  return taxCheck.isValid;
+}
+
+

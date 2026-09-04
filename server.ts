@@ -844,10 +844,10 @@ QUY TẮC BẮT BUỘC:
     const duration = Date.now() - startTime;
     console.error(`[Extraction] ReqId: ${reqId} | Type: ${mimeCategory} | Duration: ${duration}ms | Status: 500`);
     
-    let errorMessage = 'Không thể trích xuất dữ liệu từ chứng từ. Vui lòng thử lại hoặc sử dụng chứng từ mẫu.';
+    let errorMessage = 'Không thể trích xuất dữ liệu từ chứng từ. Vui lòng kiểm tra lại ảnh chụp hoặc tệp tải lên.';
     
     if (error.status === 429 || (error.message && error.message.includes('quota'))) {
-      errorMessage = 'Đã vượt quá giới hạn sử dụng AI (Quota Exceeded). Vui lòng thử lại sau hoặc nâng cấp tài khoản.';
+      errorMessage = 'Đã vượt quá giới hạn sử dụng AI (Quota Exceeded). Vui lòng thử lại sau vài phút hoặc nhập tay.';
     } else if (error.status === 401 || error.status === 403 || (error.message && error.message.includes('API key'))) {
       errorMessage = 'Lỗi xác thực khóa bảo mật Gemini. Vui lòng kiểm tra lại cấu hình máy chủ.';
     } else if (error.status >= 500 || (error.message && error.message.includes('503'))) {
@@ -857,6 +857,132 @@ QUY TẮC BẮT BUỘC:
     return res.status(500).json({
       success: false,
       error: errorMessage,
+    });
+  }
+});
+
+// Endpoint: Optional Convenience Extraction from Business Registration Certificate
+app.post('/api/extract-certificate', async (req, res) => {
+  const reqId = crypto.randomUUID();
+  const startTime = Date.now();
+
+  // 1. Mandatory Authentication Check
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      success: false,
+      error: 'Vui lòng đăng nhập để sử dụng tính năng trích xuất giấy phép.',
+    });
+  }
+
+  const idToken = authHeader.split('Bearer ')[1]?.trim();
+  if (!idToken) {
+    return res.status(401).json({
+      success: false,
+      error: 'Vui lòng đăng nhập để sử dụng tính năng trích xuất giấy phép.',
+    });
+  }
+
+  try {
+    const adminApp = getFirebaseAuthAdmin();
+    const adminAuth = getAuth(adminApp);
+    const decodedToken = await adminAuth.verifyIdToken(idToken);
+    const uid = decodedToken.uid;
+
+    const rateLimit = checkRateLimit(uid);
+    if (!rateLimit.allowed) {
+      return res.status(429).json({
+        success: false,
+        error: `Bạn thao tác quá nhanh. Vui lòng thử lại sau ${rateLimit.retryAfterSeconds || 60} giây.`,
+      });
+    }
+
+    const { base64Data, mimeType, fileName } = req.body;
+    if (!base64Data) {
+      return res.status(400).json({
+        success: false,
+        error: 'Vui lòng tải lên ảnh chụp hoặc tệp PDF Giấy chứng nhận đăng ký hộ kinh doanh.',
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        error: 'Chưa cấu hình khóa bảo mật GEMINI_API_KEY trên hệ thống máy chủ.',
+      });
+    }
+
+    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const ai = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+
+    const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/, '');
+    const prompt = `Bạn là trợ lý AI đọc Giấy chứng nhận đăng ký hộ kinh doanh tại Việt Nam.
+Hãy trích xuất thông tin thành JSON chuẩn:
+{
+  "businessName": "Tên hộ kinh doanh chính xác trên giấy tờ",
+  "taxCode": "Mã số thuế hoặc Mã số hộ kinh doanh (10 hoặc 13 chữ số)",
+  "ownerFullName": "Họ và tên người đại diện hoặc chủ hộ kinh doanh",
+  "businessAddress": "Địa chỉ trụ sở / địa điểm kinh doanh",
+  "industry": "Ngành nghề kinh doanh chính",
+  "registrationNumber": "Số giấy chứng nhận đăng ký HKD (nếu có, không bắt buộc)",
+  "businessType": "Một trong 4 giá trị: 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác'"
+}
+Quy tắc:
+- Không suy diễn thông tin bị thiếu, nếu không có để chuỗi rỗng "".
+- Không thu thập CCCD, ngày sinh, giới tính hay tài khoản ngân hàng.
+- Chỉ trả về duy nhất khối JSON hợp lệ.`;
+
+    const response = await ai.models.generateContent({
+      model,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+              inlineData: {
+                data: cleanBase64,
+                mimeType: mimeType || 'image/jpeg',
+              },
+            },
+            {
+              text: prompt,
+            },
+          ],
+        },
+      ],
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
+
+    const text = response.text || '';
+    const parsed = JSON.parse(text);
+
+    return res.json({
+      success: true,
+      data: {
+        businessName: parsed.businessName || '',
+        taxCode: parsed.taxCode || '',
+        ownerFullName: parsed.ownerFullName || '',
+        businessAddress: parsed.businessAddress || '',
+        industry: parsed.industry || '',
+        registrationNumber: parsed.registrationNumber || '',
+        businessType: parsed.businessType || 'Bán hàng hóa',
+      },
+    });
+  } catch (err: any) {
+    console.error('Certificate extraction error:', err);
+    return res.status(500).json({
+      success: false,
+      error: 'Không thể nhận diện tự động từ tài liệu. Vui lòng nhập tay thông tin hộ kinh doanh.',
     });
   }
 });

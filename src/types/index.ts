@@ -1,11 +1,19 @@
-export type NavigationTab = 'overview' | 'workflow' | 'ledger' | 'regulations' | 'impact';
+export type NavigationTab = 'home' | 'overview' | 'workflow' | 'ledger' | 'inventory' | 'regulations' | 'feedback' | 'impact';
+
+export type BusinessType = 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác';
 
 export interface BusinessProfile {
   id?: string;
-  name: string;
+  businessName: string;
   taxCode: string;
+  ownerFullName: string;
+  businessAddress: string;
   industry: string;
-  province: string;
+  registrationNumber?: string;
+  businessType?: BusinessType;
+  // Aliases for compatibility
+  name?: string;
+  province?: string;
   createdAt?: string;
   updatedAt?: string;
 }

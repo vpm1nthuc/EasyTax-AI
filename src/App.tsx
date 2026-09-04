@@ -3,41 +3,49 @@ import {
   NavigationTab,
   BusinessProfile,
   BookEntry,
-  ImpactMetrics,
   InventoryItem,
   InventoryMove,
   ComboRecipe,
 } from './types';
-import { dataService, DEFAULT_DEMO_PROFILE } from './services/dataService';
-import { subscribeAuth } from './lib/firebase';
+import { dataService } from './services/dataService';
+import { 
+  subscribeAuth, 
+  loginWithGoogle, 
+  logoutUser, 
+  getFirebaseErrorMessage 
+} from './lib/firebase';
+import { User } from 'firebase/auth';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
+import { PublicHomePage } from './components/public/PublicHomePage';
+import { FeedbackPage } from './components/feedback/FeedbackPage';
+import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
 import { OverviewTab } from './components/dashboard/OverviewTab';
 import { DocumentWorkflow } from './components/wizard/DocumentWorkflow';
 import { LedgerBookTab } from './components/ledger/LedgerBookTab';
 import { InventoryTab } from './components/inventory/InventoryTab';
 import { RegulationsTab } from './components/regulations/RegulationsTab';
-import { ImpactTab } from './components/impact/ImpactTab';
 import { ToastContainer, ToastMessage } from './components/common/Toast';
+import { isProfileComplete } from './utils/validation';
+import { Loader2 } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<NavigationTab>('overview');
-  const [profile, setProfile] = useState<BusinessProfile>(DEFAULT_DEMO_PROFILE);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const [profile, setProfile] = useState<BusinessProfile | null>(null);
+  const [isProfileLoading, setIsProfileLoading] = useState(false);
+  const [showEditProfileModal, setShowEditProfileModal] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<NavigationTab>('home');
   const [entries, setEntries] = useState<BookEntry[]>([]);
-  const [metrics, setMetrics] = useState<ImpactMetrics>({
-    totalDocumentsProcessed: 0,
-    confirmedEntries: 0,
-    minutesSaved: 0,
-    estimatedCostSavedVND: 0,
-    fieldsCorrected: 0,
-    workflowCompletionRate: 100,
-  });
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
   const [inventoryMoves, setInventoryMoves] = useState<InventoryMove[]>([]);
   const [combos, setCombos] = useState<ComboRecipe[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  // Toast Helper
+  // Toast helper
   const showToast = (type: 'success' | 'warning' | 'info', title: string, message: string) => {
     const newToast: ToastMessage = {
       id: `toast_${Date.now()}_${Math.random()}`,
@@ -62,16 +70,121 @@ export default function App() {
     }
   }, [toasts]);
 
-  // Auth & Data Initialization
+  // Handle Google Login
+  const handleLogin = async () => {
+    setIsLoggingIn(true);
+    try {
+      const user = await loginWithGoogle();
+      showToast('success', 'Đăng nhập thành công', `Chào mừng ${user.displayName || user.email}!`);
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+        showToast('info', 'Đăng nhập', 'Cửa sổ đăng nhập đã được đóng.');
+      } else {
+        console.warn('Google sign-in error:', err);
+        const friendlyMsg = getFirebaseErrorMessage(err);
+        showToast('warning', 'Đăng nhập', friendlyMsg);
+      }
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
+  // Handle Logout
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      dataService.setAuthUser(null);
+      setCurrentUser(null);
+      setProfile(null);
+      setEntries([]);
+      setInventoryItems([]);
+      setInventoryMoves([]);
+      setCombos([]);
+      setActiveTab('home');
+      showToast('info', 'Đã đăng xuất', 'Bạn đã rời khỏi phiên làm việc.');
+    } catch (err: any) {
+      console.warn('Sign-out error:', err);
+    }
+  };
+
+  // Auth & Profile Lifecycle Listener
   useEffect(() => {
+    let unsubscribeEntries: (() => void) | null = null;
+
     const unsubscribeAuth = subscribeAuth(async (user) => {
-      dataService.setAuthUser(user ? user.uid : null);
+      setIsAuthLoading(false);
+      setCurrentUser(user);
 
-      // Load Profile
-      const p = await dataService.loadProfile();
-      setProfile(p);
+      if (user) {
+        dataService.setAuthUser(user.uid);
+        setIsProfileLoading(true);
 
-      // Load Inventory, Moves, Combos
+        try {
+          const loadedProfile = await dataService.loadProfile();
+          setProfile(loadedProfile);
+
+          if (loadedProfile && isProfileComplete(loadedProfile)) {
+            // Load inventory and combos
+            const [inv, moves, cmb] = await Promise.all([
+              dataService.loadInventory(),
+              dataService.loadInventoryMoves(),
+              dataService.loadCombos(),
+            ]);
+            setInventoryItems(inv);
+            setInventoryMoves(moves);
+            setCombos(cmb);
+
+            // Subscribe to entries
+            unsubscribeEntries = dataService.subscribeBookEntries((loadedEntries) => {
+              setEntries(loadedEntries);
+            });
+
+            // Set tab to overview if coming from public home
+            setActiveTab((prev) => (prev === 'home' ? 'overview' : prev));
+          } else {
+            // Needs onboarding
+            setEntries([]);
+            setInventoryItems([]);
+            setInventoryMoves([]);
+            setCombos([]);
+          }
+        } catch (err) {
+          console.error('Error initializing user workspace:', err);
+          setProfile(null);
+        } finally {
+          setIsProfileLoading(false);
+        }
+      } else {
+        // Logged out
+        dataService.setAuthUser(null);
+        if (unsubscribeEntries) {
+          unsubscribeEntries();
+          unsubscribeEntries = null;
+        }
+        setProfile(null);
+        setEntries([]);
+        setInventoryItems([]);
+        setInventoryMoves([]);
+        setCombos([]);
+        setActiveTab((prev) => (prev === 'feedback' ? 'feedback' : 'home'));
+      }
+    });
+
+    return () => {
+      unsubscribeAuth();
+      if (unsubscribeEntries) {
+        unsubscribeEntries();
+      }
+      dataService.unsubscribeAll();
+    };
+  }, []);
+
+  // Completion of Onboarding Wizard
+  const handleOnboardingSuccess = async (savedProfile: BusinessProfile) => {
+    setProfile(savedProfile);
+    setIsProfileLoading(true);
+
+    try {
       const [inv, moves, cmb] = await Promise.all([
         dataService.loadInventory(),
         dataService.loadInventoryMoves(),
@@ -81,169 +194,198 @@ export default function App() {
       setInventoryMoves(moves);
       setCombos(cmb);
 
-      // Subscribe to Book Entries
-      const unsubscribeEntries = dataService.subscribeBookEntries(async (loadedEntries) => {
+      dataService.subscribeBookEntries((loadedEntries) => {
         setEntries(loadedEntries);
-        const m = await dataService.getMetrics();
-        setMetrics(m);
       });
 
-      return () => {
-        unsubscribeEntries();
-      };
-    });
-
-    return () => unsubscribeAuth();
-  }, []);
-
-  // Handle Profile Update
-  const handleUpdateProfile = async (newProfile: BusinessProfile) => {
-    try {
-      const saved = await dataService.saveProfile(newProfile);
-      setProfile(saved);
-    } catch (e: any) {
-      showToast('warning', 'Lỗi lưu hồ sơ', e.message);
+      setActiveTab('overview');
+    } catch (err) {
+      console.error('Error activating workspace:', err);
+    } finally {
+      setIsProfileLoading(false);
     }
   };
 
-  // Handle entry addition from workflow
-  const handleEntryAdded = async (newEntry: BookEntry) => {
+  // Completion of Profile Editing
+  const handleProfileUpdated = (updated: BusinessProfile) => {
+    setProfile(updated);
+    setShowEditProfileModal(false);
+  };
+
+  // Adding entry from workflow
+  const handleEntryAdded = (newEntry: BookEntry) => {
     setEntries((prev) => {
       const exists = prev.some((e) => e.id === newEntry.id);
       return exists ? prev.map((e) => (e.id === newEntry.id ? newEntry : e)) : [newEntry, ...prev];
     });
-
-    // Refresh metrics & inventory moves
-    const [m, moves] = await Promise.all([
-      dataService.getMetrics(),
-      dataService.loadInventoryMoves(),
-    ]);
-    setMetrics(m);
-    setInventoryMoves(moves);
   };
 
-  // Handle entry deletion
+  // Deleting entry
   const handleDeleteEntry = async (id: string) => {
-    setEntries((prev) => prev.filter((e) => e.id !== id));
-    const m = await dataService.getMetrics();
-    setMetrics(m);
+    try {
+      await dataService.deleteBookEntry(id);
+      setEntries((prev) => prev.filter((e) => e.id !== id));
+      showToast('success', 'Đã xóa chứng từ', 'Dòng giao dịch đã được gỡ khỏi Sổ Mẫu S2a-HKD.');
+    } catch (err: any) {
+      showToast('warning', 'Lỗi xóa chứng từ', err.message || 'Không thể xóa chứng từ.');
+    }
   };
 
-  // Handle reset demo
-  const handleResetDemo = async () => {
-    dataService.setAuthUser(null);
-    const p = await dataService.loadProfile();
-    const ent = await dataService.loadBookEntries();
-    const inv = await dataService.loadInventory();
-    const cmb = await dataService.loadCombos();
-    const moves = await dataService.loadInventoryMoves();
-    const m = await dataService.getMetrics();
+  // Navigation tab switcher with auth guard
+  const handleTabChange = (tab: NavigationTab) => {
+    if (!currentUser && tab !== 'home' && tab !== 'feedback') {
+      setActiveTab('home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
-    setProfile(p);
-    setEntries(ent);
-    setInventoryItems(inv);
-    setCombos(cmb);
-    setInventoryMoves(moves);
-    setMetrics(m);
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    setActiveTab('overview');
-    showToast(
-      'info',
-      'Đã đặt lại dữ liệu Demo',
-      'Hồ sơ hộ kinh doanh, sổ Mẫu S2a-HKD và định mức kho đã được khôi phục.'
+  // Full page initial loading state
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-2xl border border-[#D9E2EC] shadow-sm text-center max-w-sm w-full space-y-4">
+          <Loader2 className="w-10 h-10 text-[#0B5AA7] animate-spin mx-auto" />
+          <div>
+            <h2 className="text-base font-bold text-[#083B66]">KêDễ AI</h2>
+            <p className="text-xs text-[#64748B] mt-1">Đang kết nối hệ thống kế toán...</p>
+          </div>
+        </div>
+      </div>
     );
-  };
+  }
+
+  const isSignedIn = Boolean(currentUser);
+  const isProfileReady = isSignedIn && profile && isProfileComplete(profile);
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-[#1F2937] flex flex-col selection:bg-[#0B5AA7] selection:text-white">
-      {/* Header Bar */}
+      {/* HEADER BAR */}
       <Header
         activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onTabChange={handleTabChange}
+        currentUser={currentUser}
         profile={profile}
         entryCount={entries.length}
-        onResetDemo={handleResetDemo}
-        onUpdateProfile={handleUpdateProfile}
-        onShowToast={showToast}
+        onLogin={handleLogin}
+        onLogout={handleLogout}
+        onOpenProfileModal={() => setShowEditProfileModal(true)}
       />
 
-      {/* Main Content Area */}
+      {/* MAIN CONTENT ROUTING */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {activeTab === 'overview' && (
-          <OverviewTab
-            profile={profile}
-            entries={entries}
-            metrics={metrics}
-            onNavigate={(tab) => {
-              setActiveTab(tab);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onStartNewWorkflow={() => {
-              setActiveTab('workflow');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        )}
+        {!isSignedIn ? (
+          /* PUBLIC AREA (SIGNED OUT) */
+          activeTab === 'feedback' ? (
+            <FeedbackPage
+              currentUser={null}
+              onLogin={handleLogin}
+              onShowToast={showToast}
+            />
+          ) : (
+            <PublicHomePage
+              onLogin={handleLogin}
+              onNavigate={handleTabChange}
+              isLoggingIn={isLoggingIn}
+            />
+          )
+        ) : isProfileLoading ? (
+          /* PROFILE LOADING STATE */
+          <div className="py-20 text-center space-y-3">
+            <Loader2 className="w-8 h-8 text-[#0B5AA7] animate-spin mx-auto" />
+            <p className="text-sm font-semibold text-[#083B66]">Đang tải hồ sơ hộ kinh doanh...</p>
+          </div>
+        ) : !isProfileReady ? (
+          /* MANDATORY ONBOARDING WIZARD FOR NEW USERS */
+          <div className="py-2 sm:py-6">
+            <OnboardingWizard
+              initialProfile={profile}
+              isEditMode={false}
+              onSaveSuccess={handleOnboardingSuccess}
+              onShowToast={showToast}
+            />
+          </div>
+        ) : (
+          /* AUTHENTICATED WORKSPACE */
+          <>
+            {activeTab === 'overview' && (
+              <OverviewTab
+                profile={profile}
+                entries={entries}
+                onNavigate={handleTabChange}
+                onStartNewWorkflow={() => handleTabChange('workflow')}
+                onEditProfile={() => setShowEditProfileModal(true)}
+              />
+            )}
 
-        {activeTab === 'workflow' && (
-          <DocumentWorkflow
-            currentProfile={profile}
-            onUpdateProfile={handleUpdateProfile}
-            onEntryAdded={handleEntryAdded}
-            onNavigate={(tab) => {
-              setActiveTab(tab);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onShowToast={showToast}
-            combos={combos}
-            inventoryItems={inventoryItems}
-          />
-        )}
+            {activeTab === 'workflow' && (
+              <DocumentWorkflow
+                currentProfile={profile}
+                onUpdateProfile={handleProfileUpdated}
+                onEntryAdded={handleEntryAdded}
+                onNavigate={handleTabChange}
+                onShowToast={showToast}
+                combos={combos}
+                inventoryItems={inventoryItems}
+              />
+            )}
 
-        {activeTab === 'ledger' && (
-          <LedgerBookTab
-            entries={entries}
-            profile={profile}
-            onNavigate={(tab) => {
-              setActiveTab(tab);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onShowToast={showToast}
-            onDeleteEntry={handleDeleteEntry}
-          />
-        )}
+            {activeTab === 'ledger' && (
+              <LedgerBookTab
+                entries={entries}
+                profile={profile}
+                onNavigate={handleTabChange}
+                onShowToast={showToast}
+                onDeleteEntry={handleDeleteEntry}
+              />
+            )}
 
-        {activeTab === 'inventory' && (
-          <InventoryTab
-            inventoryItems={inventoryItems}
-            moves={inventoryMoves}
-            combos={combos}
-            onItemsChange={setInventoryItems}
-            onMovesChange={setInventoryMoves}
-            onCombosChange={setCombos}
-            onShowToast={showToast}
-          />
-        )}
+            {activeTab === 'inventory' && (
+              <InventoryTab
+                inventoryItems={inventoryItems}
+                moves={inventoryMoves}
+                combos={combos}
+                onItemsChange={setInventoryItems}
+                onMovesChange={setInventoryMoves}
+                onCombosChange={setCombos}
+                onShowToast={showToast}
+              />
+            )}
 
-        {activeTab === 'regulations' && <RegulationsTab />}
+            {activeTab === 'regulations' && <RegulationsTab />}
 
-        {activeTab === 'impact' && (
-          <ImpactTab metrics={metrics} onShowToast={showToast} />
+            {activeTab === 'feedback' && (
+              <FeedbackPage
+                currentUser={currentUser}
+                onShowToast={showToast}
+              />
+            )}
+          </>
         )}
       </main>
 
-      {/* Footer */}
-      <Footer
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-      />
+      {/* EDIT PROFILE MODAL */}
+      {showEditProfileModal && profile && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fadeIn overflow-y-auto">
+          <div className="max-w-3xl w-full my-8">
+            <OnboardingWizard
+              initialProfile={profile}
+              isEditMode={true}
+              onSaveSuccess={handleProfileUpdated}
+              onCancel={() => setShowEditProfileModal(false)}
+              onShowToast={showToast}
+            />
+          </div>
+        </div>
+      )}
 
-      {/* Toast Notification Container */}
+      {/* FOOTER */}
+      <Footer onTabChange={handleTabChange} isSignedIn={isSignedIn} />
+
+      {/* TOAST CONTAINER */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
