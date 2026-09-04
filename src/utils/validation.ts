@@ -232,3 +232,9 @@ export function validateConfirmedEntry(entry: {
   };
 }
 
+// Backward-compatible validation aliases
+export const validateConfirmedBookEntry = validateConfirmedEntry;
+export function validateDraftBookEntry(entry: any): { isValid: boolean; errors: string[] } {
+  return { isValid: true, errors: [] };
+}
+

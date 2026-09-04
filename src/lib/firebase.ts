@@ -26,18 +26,15 @@ export function getFirebaseConfig(): FirebaseClientConfig {
 
   // Tự động chuẩn hóa authDomain:
   // authDomain của Firebase Auth bắt buộc phải là miền Firebase Hosting (<projectId>.firebaseapp.com hoặc <projectId>.web.app)
-  // nơi có sẵn trang OAuth handler tại đường dẫn /__/auth/handler.
-  // Nếu biến môi trường bị cấu hình nhầm thành domain web ứng dụng (như *.ai.studio hoặc *.run.app),
-  // popup sẽ gặp lỗi "404 Page not found: The requested URL was not found on this server".
-  if (authDomain && (authDomain.includes('.ai.studio') || authDomain.includes('.run.app'))) {
-    if (projectId) {
-      authDomain = `smooth-clone-2xctm.firebaseapp.com`;
-    }
+  // nơi có sẵn trang OAuth handler tại đường dẫn /__/auth/handler và đã được đăng ký redirect_uri trong Google OAuth client.
+  // Với dự án hiện tại, domain OAuth handler chính xác là smooth-clone-2xctm-69626.firebaseapp.com.
+  if (authDomain && (authDomain.includes('.ai.studio') || authDomain.includes('.run.app') || authDomain === 'smooth-clone-2xctm.firebaseapp.com')) {
+    authDomain = 'smooth-clone-2xctm-69626.firebaseapp.com';
   }
 
-  // Fallback nếu authDomain rỗng nhưng có projectId
-  if (!authDomain && projectId) {
-    authDomain = `smooth-clone-2xctm.firebaseapp.com`;
+  // Fallback nếu authDomain rỗng
+  if (!authDomain) {
+    authDomain = 'smooth-clone-2xctm-69626.firebaseapp.com';
   }
 
   return {
@@ -153,6 +150,7 @@ export async function logoutFirebase(): Promise<void> {
 }
 
 export const logoutUser = logoutFirebase;
+export const logout = logoutFirebase;
 
 export function getCurrentUser(): User | null {
   const { auth } = initFirebase();

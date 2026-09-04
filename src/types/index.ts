@@ -188,3 +188,11 @@ export interface DocumentExtractionResult {
   candidates?: ExtractedCandidate[];
 }
 
+// Backward-compatible type aliases
+export type ExtractedTransaction = ExtractedCandidate;
+export type SourceDocument = DocumentExtractionResult;
+export type InventoryMoveType = 'opening' | 'in' | 'out' | 'adjustment';
+export type NewInventoryMove = Omit<InventoryMove, 'id'> & { id?: string };
+export type ComboRecipeInput = Omit<ComboRecipe, 'id'> & { id?: string };
+export type InventoryItemInput = Omit<InventoryItem, 'id'> & { id?: string };
+
