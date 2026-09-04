@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Thông tin hồ sơ hộ kinh doanh của người dùng",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200, "description": "Tên hộ kinh doanh" },
+        "taxCode": { "type": "string", "maxLength": 20, "description": "Mã số thuế" },
+        "industry": { "type": "string", "maxLength": 300, "description": "Ngành nghề kinh doanh" },
+        "province": { "type": "string", "maxLength": 100, "description": "Tỉnh thành" }
+      },
+      "required": ["name", "taxCode", "industry", "province"]
+    },
+    "BookEntry": {
+      "title": "BookEntry",
+      "description": "Bản ghi sổ kế toán Mẫu S1-HKD theo Thông tư 152/2025/TT-BTC",
+      "type": "object",
+      "properties": {
+        "transactionDate": { "type": "string", "maxLength": 10, "description": "Ngày giao dịch YYYY-MM-DD" },
+        "documentNumber": { "type": "string", "maxLength": 100, "description": "Số chứng từ" },
+        "description": { "type": "string", "maxLength": 500, "description": "Diễn giải nghiệp vụ" },
+        "transactionType": { "type": "string", "enum": ["Doanh thu", "Chi phí", ""], "description": "Loại giao dịch" },
+        "paymentMethod": { "type": "string", "enum": ["Chuyển khoản", "Tiền mặt", ""], "description": "Hình thức thanh toán" },
+        "amount": { "type": "number", "description": "Số tiền giao dịch" },
+        "partnerName": { "type": "string", "maxLength": 200, "description": "Tên đối tác" },
+        "partnerTaxCode": { "type": "string", "maxLength": 20, "description": "Mã số thuế đối tác" },
+        "status": { "type": "string", "enum": ["confirmed", "draft"], "description": "Trạng thái ghi sổ" },
+        "source": { "type": "string", "maxLength": 50, "description": "Nguồn tạo (gemini/sample/manual)" },
+        "documentFingerprint": { "type": "string", "maxLength": 128, "description": "Mã băm kiểm tra trùng lặp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Thời điểm tạo" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Thời điểm cập nhật" }
+      },
+      "required": ["transactionDate", "documentNumber", "description", "transactionType", "paymentMethod", "amount", "status"]
+    },
+    "ImpactMetrics": {
+      "title": "ImpactMetrics",
+      "description": "Chỉ số tác động và hiệu quả sử dụng",
+      "type": "object",
+      "properties": {
+        "totalDocumentsProcessed": { "type": "number", "description": "Tổng số chứng từ đã xử lý" },
+        "confirmedEntries": { "type": "number", "description": "Số chứng từ đã ghi sổ" },
+        "minutesSaved": { "type": "number", "description": "Số phút tiết kiệm" },
+        "fieldsCorrected": { "type": "number", "description": "Số trường người dùng hiệu chỉnh" },
+        "workflowCompletionRate": { "type": "number", "description": "Tỷ lệ hoàn thành quy trình" }
+      },
+      "required": ["totalDocumentsProcessed", "confirmedEntries", "minutesSaved", "fieldsCorrected", "workflowCompletionRate"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Danh mục vật tư, hàng hóa, nguyên vật liệu trong kho",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200, "description": "Tên vật liệu" },
+        "unit": { "type": "string", "maxLength": 50, "description": "Đơn vị tính" },
+        "openingQuantity": { "type": "number", "description": "Số lượng tồn đầu kỳ" },
+        "minimumQuantity": { "type": "number", "description": "Định mức tồn kho tối thiểu" },
+        "isArchived": { "type": "boolean", "description": "Trạng thái lưu trữ" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "unit", "openingQuantity", "minimumQuantity"]
+    },
+    "ComboRecipe": {
+      "title": "ComboRecipe",
+      "description": "Định mức nguyên vật liệu sản phẩm hoặc combo",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200, "description": "Tên sản phẩm combo" },
+        "sellingUnit": { "type": "string", "maxLength": 50, "description": "Đơn vị tính bán ra" },
+        "materials": {
+          "type": "array",
+          "description": "Danh sách vật liệu thành phần với materialId"
+        },
+        "isArchived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sellingUnit", "materials"]
+    },
+    "InventoryMove": {
+      "title": "InventoryMove",
+      "description": "Bản ghi biến động kho: đầu kỳ, nhập kho, xuất kho, điều chỉnh",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 10, "description": "Ngày biến động YYYY-MM-DD" },
+        "type": { "type": "string", "enum": ["opening", "in", "out", "adjustment"], "description": "Loại biến động" },
+        "materialId": { "type": "string", "maxLength": 128, "description": "Mã định danh vật tư" },
+        "materialName": { "type": "string", "maxLength": 200, "description": "Tên vật liệu" },
+        "unit": { "type": "string", "maxLength": 50, "description": "Đơn vị tính" },
+        "quantity": { "type": "number", "description": "Số lượng biến động" },
+        "relatedDocumentId": { "type": "string", "maxLength": 128, "description": "Mã chứng từ liên quan" },
+        "comboId": { "type": "string", "maxLength": 128, "description": "Mã combo bán" },
+        "comboName": { "type": "string", "maxLength": 200, "description": "Tên Combo bán" },
+        "note": { "type": "string", "maxLength": 500, "description": "Ghi chú diễn giải" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "materialName", "unit", "quantity"]
+    },
+    "UserFeedback": {
+      "title": "UserFeedback",
+      "description": "Ý kiến phản hồi đánh giá của người dùng",
+      "type": "object",
+      "properties": {
+        "rating": { "type": "number", "description": "Số sao đánh giá (1-5)" },
+        "comment": { "type": "string", "maxLength": 1000, "description": "Nội dung góp ý" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rating"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/main": {
+      "schema": "UserProfile",
+      "description": "Hồ sơ chính của hộ kinh doanh"
+    },
+    "/users/{userId}/metrics/main": {
+      "schema": "ImpactMetrics",
+      "description": "Chỉ số hiệu quả cá nhân"
+    },
+    "/users/{userId}/bookEntries/{entryId}": {
+      "schema": "BookEntry",
+      "description": "Các dòng sổ kế toán S1-HKD của hộ kinh doanh"
+    },
+    "/users/{userId}/inventoryItems/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Danh mục vật liệu, hàng hóa tồn kho"
+    },
+    "/users/{userId}/comboRecipes/{recipeId}": {
+      "schema": "ComboRecipe",
+      "description": "Danh mục định mức sản phẩm / combo"
+    },
+    "/users/{userId}/inventoryMoves/{moveId}": {
+      "schema": "InventoryMove",
+      "description": "Lịch sử xuất nhập và biến động kho nguyên vật liệu"
+    },
+    "/users/{userId}/feedback/{feedbackId}": {
+      "schema": "UserFeedback",
+      "description": "Đánh giá của người dùng"
+    }
+  }
+}

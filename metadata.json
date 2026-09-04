@@ -1,0 +1,6 @@
+{
+  "name": "KêDễ AI",
+  "description": "Từ chứng từ đến sổ hộ kinh doanh trong 60 giây. Trợ lý AI hỗ trợ kế toán và thuế cho hộ kinh doanh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
