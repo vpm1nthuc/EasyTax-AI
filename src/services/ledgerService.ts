@@ -1,18 +1,16 @@
 import { UserFeedback } from '../types';
+import { dataService } from './dataService';
 
 export const ledgerService = {
   async submitFeedback(data: Omit<UserFeedback, 'id' | 'submittedAt'>): Promise<UserFeedback> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          id: `fb_${Date.now()}`,
-          ...data,
-          submittedAt: new Date().toLocaleString('vi-VN')
-        });
-      }, 600);
+    return dataService.submitFeedback({
+      rating: data.rating,
+      feedbackText: data.feedbackText || data.comment || '',
+      category: data.category,
     });
   },
   resetDemo() {
     console.log('Demo reset');
-  }
+  },
 };
+

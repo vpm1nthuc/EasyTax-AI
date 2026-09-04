@@ -24,8 +24,10 @@ export const INITIAL_LEDGER_ENTRIES: BookEntry[] = [
 
 export const INITIAL_IMPACT_METRICS: ImpactMetrics = {
   totalDocumentsProcessed: 24,
+  confirmedEntries: 24,
   minutesSaved: 1180,
   estimatedCostSavedVND: 4500000,
+  fieldsCorrected: 12,
   fieldsCorrectedByHumans: 12,
   workflowCompletionRate: 99.4
 };

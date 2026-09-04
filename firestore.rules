@@ -178,9 +178,18 @@ service cloud.firestore {
     }
 
     function isValidUserFeedback(data) {
-      return data.keys().hasOnly(['rating', 'comment', 'id', 'createdAt', 'updatedAt']) &&
+      return data.keys().hasOnly(['rating', 'comment', 'feedbackText', 'category', 'id', 'createdAt', 'updatedAt', 'submittedAt']) &&
              data.rating is number && data.rating >= 1 && data.rating <= 5 &&
              (!('comment' in data) || (data.comment is string && data.comment.size() <= 1000)) &&
+             (!('feedbackText' in data) || (data.feedbackText is string && data.feedbackText.size() <= 1000)) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 200)) &&
+             isValidTimestamps(data);
+    }
+
+    function isValidExportTemplate(data) {
+      return data.keys().hasOnly(['templateId', 'templateCode', 'templateName', 'legalReferenceTitle', 'legalReferenceNumber', 'effectiveFrom', 'effectiveTo', 'officialSourceTitle', 'officialSourceUrl', 'reviewStatus', 'applicableScenario', 'requiredProfileFields', 'requiredEntryFields', 'groupingRule', 'layoutDefinition', 'id', 'createdAt', 'updatedAt']) &&
+             data.templateCode is string && data.templateCode.size() > 0 &&
+             data.templateName is string && data.templateName.size() > 0 &&
              isValidTimestamps(data);
     }
 
@@ -204,7 +213,7 @@ service cloud.firestore {
         allow delete: if isOwner(uid) && isValidId(docId);
       }
 
-      // Book Entries Collection (Sổ kế toán S1-HKD)
+      // Book Entries Collection (Sổ kế toán S1-HKD / S2a-HKD)
       match /bookEntries/{entryId} {
         allow get, list: if isOwner(uid);
         allow create, update: if isOwner(uid) && isValidId(entryId) && isValidBookEntry(incoming());
@@ -237,6 +246,13 @@ service cloud.firestore {
         allow get, list: if isOwner(uid);
         allow create, update: if isOwner(uid) && isValidId(feedbackId) && isValidUserFeedback(incoming());
         allow delete: if isOwner(uid) && isValidId(feedbackId);
+      }
+
+      // Export Templates
+      match /exportTemplates/{templateId} {
+        allow get, list: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidId(templateId) && isValidExportTemplate(incoming());
+        allow delete: if isOwner(uid) && isValidId(templateId);
       }
     }
   }

@@ -1,0 +1,159 @@
+import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
+import { 
+  getAuth, 
+  GoogleAuthProvider, 
+  signInWithPopup, 
+  signOut as firebaseSignOut, 
+  onAuthStateChanged,
+  User,
+  Auth
+} from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
+
+export interface FirebaseClientConfig {
+  apiKey?: string;
+  authDomain?: string;
+  projectId?: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  appId?: string;
+  firestoreDatabaseId?: string;
+}
+
+export function getFirebaseConfig(): FirebaseClientConfig {
+  const env = (import.meta as any).env || {};
+  return {
+    apiKey: env.VITE_FIREBASE_API_KEY || '',
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
+    projectId: env.VITE_FIREBASE_PROJECT_ID || '',
+    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+    appId: env.VITE_FIREBASE_APP_ID || '',
+    firestoreDatabaseId: env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
+  };
+}
+
+export function isFirebaseConfigured(): boolean {
+  const config = getFirebaseConfig();
+  return Boolean(config.apiKey && config.authDomain && config.projectId);
+}
+
+let appInstance: FirebaseApp | null = null;
+let authInstance: Auth | null = null;
+let dbInstance: Firestore | null = null;
+let googleProviderInstance: GoogleAuthProvider | null = null;
+
+export function initFirebase() {
+  if (!isFirebaseConfigured()) {
+    return { app: null, auth: null, db: null, googleProvider: null };
+  }
+
+  if (!appInstance) {
+    const config = getFirebaseConfig();
+    const existingApps = getApps();
+    appInstance = existingApps.length > 0 ? getApp() : initializeApp({
+      apiKey: config.apiKey,
+      authDomain: config.authDomain,
+      projectId: config.projectId,
+      storageBucket: config.storageBucket,
+      messagingSenderId: config.messagingSenderId,
+      appId: config.appId,
+    });
+
+    authInstance = getAuth(appInstance);
+    // Initialize Firestore with specific database ID if provided, otherwise default
+    const databaseId = config.firestoreDatabaseId && config.firestoreDatabaseId !== '(default)'
+      ? config.firestoreDatabaseId
+      : undefined;
+
+    dbInstance = databaseId ? getFirestore(appInstance, databaseId) : getFirestore(appInstance);
+    googleProviderInstance = new GoogleAuthProvider();
+    googleProviderInstance.setCustomParameters({ prompt: 'select_account' });
+  }
+
+  return {
+    app: appInstance,
+    auth: authInstance,
+    db: dbInstance,
+    googleProvider: googleProviderInstance,
+  };
+}
+
+// Initialize on load if configured
+initFirebase();
+
+export { appInstance as app, authInstance as auth, dbInstance as db, googleProviderInstance as googleProvider };
+
+export function getFirebaseErrorMessage(error: any): string {
+  if (!error) return 'Đã xảy ra lỗi không xác định.';
+  const code = error.code || '';
+  const message = error.message || '';
+
+  if (code === 'auth/popup-blocked') {
+    return 'Trình duyệt đã chặn cửa sổ đăng nhập Google. Vui lòng cho phép popup để tiếp tục.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Cửa sổ đăng nhập đã bị đóng trước khi hoàn tất.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'Tên miền hiện tại chưa được cấp quyền đăng nhập trong Firebase Console (Authorized Domains).';
+  }
+  if (code === 'auth/invalid-continue-uri') {
+    return 'Đường dẫn chuyển tiếp xác thực không hợp lệ.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Lỗi kết nối mạng khi liên lạc với Firebase. Vui lòng kiểm tra lại đường truyền.';
+  }
+  if (code === 'auth/user-disabled') {
+    return 'Tài khoản người dùng đã bị tạm khóa.';
+  }
+  if (code === 'auth/cancelled-popup-request') {
+    return 'Thao tác đăng nhập trước đó đã bị hủy.';
+  }
+  if (!isFirebaseConfigured()) {
+    return 'Chưa cấu hình Firebase đầy đủ qua biến môi trường VITE_FIREBASE_*. Vui lòng cấu hình hoặc sử dụng chế độ dùng thử.';
+  }
+
+  return message || 'Lỗi xác thực Firebase. Vui lòng thử lại sau.';
+}
+
+export async function loginWithGoogle(): Promise<User> {
+  const { auth, googleProvider } = initFirebase();
+  if (!auth || !googleProvider) {
+    throw new Error('Chưa cấu hình Firebase đầy đủ qua biến môi trường VITE_FIREBASE_*.');
+  }
+
+  const result = await signInWithPopup(auth, googleProvider);
+  return result.user;
+}
+
+export async function logoutFirebase(): Promise<void> {
+  const { auth } = initFirebase();
+  if (auth) {
+    await firebaseSignOut(auth);
+  }
+}
+
+export const logoutUser = logoutFirebase;
+
+export function getCurrentUser(): User | null {
+  const { auth } = initFirebase();
+  return auth?.currentUser || null;
+}
+
+export function subscribeAuth(callback: (user: User | null) => void): () => void {
+  const { auth } = initFirebase();
+  if (!auth) {
+    callback(null);
+    return () => {};
+  }
+  return onAuthStateChanged(auth, callback);
+}
+
+export async function getRefreshedIdToken(): Promise<string | null> {
+  const { auth } = initFirebase();
+  if (!auth || !auth.currentUser) {
+    return null;
+  }
+  return await auth.currentUser.getIdToken(true);
+}

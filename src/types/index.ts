@@ -1,31 +1,94 @@
 export type NavigationTab = 'overview' | 'workflow' | 'ledger' | 'regulations' | 'impact';
 
 export interface BusinessProfile {
+  id?: string;
   name: string;
   taxCode: string;
   industry: string;
   province: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface BookEntry {
   id: string;
-  transactionDate: string;
+  transactionDate: string; // YYYY-MM-DD
   documentNumber: string;
   description: string;
   transactionType: 'Doanh thu' | 'Chi phí' | '';
   paymentMethod: 'Chuyển khoản' | 'Tiền mặt' | '';
-  amount: number;
+  amount: number; // positive integer VND
   partnerName: string;
   partnerTaxCode: string;
   status: 'confirmed' | 'draft';
+  source?: 'upload' | 'sample' | 'manual';
+  documentFingerprint?: string;
+  linkedComboId?: string;
+  linkedComboName?: string;
+  linkedComboQuantity?: number;
+  isInventoryPurchase?: boolean;
+  inventoryItemId?: string;
+  inventoryItemName?: string;
+  inventoryQuantity?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  unit: string;
+  openingQuantity: number;
+  minimumQuantity: number;
+  isArchived?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface InventoryMove {
+  id: string;
+  date: string;
+  type: 'opening' | 'in' | 'out' | 'adjustment';
+  materialId: string;
+  materialName: string;
+  unit: string;
+  quantity: number;
+  relatedDocumentId?: string;
+  comboId?: string;
+  comboName?: string;
+  note?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ComboMaterial {
+  materialId: string;
+  name: string;
+  unit: string;
+  quantityPerCombo: number;
+}
+
+export interface ComboRecipe {
+  id: string;
+  name: string;
+  sellingUnit: string;
+  materials: ComboMaterial[];
+  isArchived?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ImpactMetrics {
+  id?: string;
   totalDocumentsProcessed: number;
+  confirmedEntries: number;
   minutesSaved: number;
-  estimatedCostSavedVND: number;
-  fieldsCorrectedByHumans: number;
+  estimatedCostSavedVND?: number;
+  fieldsCorrected: number;
+  fieldsCorrectedByHumans?: number;
   workflowCompletionRate: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface LegalRule {
@@ -53,7 +116,75 @@ export interface ComplianceTask {
 export interface UserFeedback {
   id: string;
   rating: number;
-  feedbackText: string;
-  category: string;
-  submittedAt: string;
+  feedbackText?: string;
+  comment?: string;
+  category?: string;
+  submittedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
+
+export interface ExportTemplate {
+  id: string;
+  templateId: string;
+  templateCode: string;
+  templateName: string;
+  legalReferenceTitle: string;
+  legalReferenceNumber: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+  officialSourceTitle: string;
+  officialSourceUrl: string;
+  reviewStatus: 'verified' | 'draft' | 'review_required';
+  applicableScenario: string;
+  requiredProfileFields: string[];
+  requiredEntryFields: string[];
+  groupingRule: 'daily' | 'monthly' | 'custom';
+  layoutDefinition?: any;
+}
+
+export interface ExtractedCandidate {
+  sourceSheetName: string;
+  rowNumber: number;
+  documentNumber: string;
+  transactionDate: string;
+  description: string;
+  direction: 'credit' | 'debit' | 'unknown';
+  transactionType: 'Doanh thu' | 'Chi phí' | '';
+  paymentMethod: 'Chuyển khoản' | 'Tiền mặt' | '';
+  amount: number;
+  partnerName: string;
+  partnerTaxCode: string;
+  overallConfidence: number;
+  fieldConfidence: Record<string, number>;
+  warnings: string[];
+  missingFields: string[];
+}
+
+export interface StatementMetadata {
+  bankName?: string;
+  accountNumber?: string;
+  statementPeriod?: string;
+}
+
+export interface DocumentExtractionResult {
+  documentKind: 'single_document' | 'bank_statement' | 'transaction_list';
+  statementMetadata?: StatementMetadata;
+  sourceSheetName?: string;
+  rowNumber?: number;
+  transactionDate: string;
+  documentNumber: string;
+  description: string;
+  direction?: 'credit' | 'debit' | 'unknown';
+  transactionType: 'Doanh thu' | 'Chi phí' | '';
+  paymentMethod: 'Chuyển khoản' | 'Tiền mặt' | '';
+  amount: number;
+  partnerName: string;
+  partnerTaxCode: string;
+  overallConfidence: number;
+  fieldConfidence: Record<string, number>;
+  warnings: string[];
+  missingFields: string[];
+  candidates?: ExtractedCandidate[];
+}
+
