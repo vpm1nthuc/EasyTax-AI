@@ -245,11 +245,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     } catch (err: any) {
       console.error('Save profile error:', err?.code || err?.message || 'Error');
       const isTimeout = err?.code === 'deadline-exceeded' || err?.message?.includes('15 giây') || err?.message?.includes('deadline-exceeded');
-      const isPreview = getRuntimeEnvironment() === 'AI Studio Preview';
 
       let msg = err.message || 'Không thể lưu thông tin. Vui lòng thử lại.';
-      if (isTimeout && isPreview) {
-        msg = 'Kết nối môi trường xem trước đang không ổn định. Vui lòng mở bản đã triển khai để thử lại.';
+      if (isTimeout) {
+        msg = 'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.';
       }
 
       if (isMountedRef.current) {

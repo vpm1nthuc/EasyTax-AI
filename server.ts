@@ -27,6 +27,7 @@ function normalizeFirebaseProjectId(val?: string): string | undefined {
 }
 
 function resolveFirebaseAuthProjectId(): string | undefined {
+  // First, check environment variables
   const authProjectId = normalizeFirebaseProjectId(process.env.FIREBASE_AUTH_PROJECT_ID);
   if (authProjectId) return authProjectId;
 
@@ -35,6 +36,19 @@ function resolveFirebaseAuthProjectId(): string | undefined {
 
   const viteProjectId = normalizeFirebaseProjectId(process.env.VITE_FIREBASE_PROJECT_ID);
   if (viteProjectId) return viteProjectId;
+  
+  // Fallback to firebase-applet-config.json if available
+  try {
+    const configPath = path.join(process.cwd(), 'firebase-applet-config.json');
+    if (fs.existsSync(configPath)) {
+      const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      if (config.projectId) {
+        return normalizeFirebaseProjectId(config.projectId);
+      }
+    }
+  } catch (err) {
+    console.error('Error reading firebase-applet-config.json:', err);
+  }
 
   return undefined;
 }

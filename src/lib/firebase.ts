@@ -20,32 +20,33 @@ export interface FirebaseClientConfig {
   firestoreDatabaseId?: string;
 }
 
+import appletConfig from '../../firebase-applet-config.json';
+
 export function getFirebaseConfig(): FirebaseClientConfig {
   const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (process.env as any || {});
-  let authDomain = env.VITE_FIREBASE_AUTH_DOMAIN || '';
-  const projectId = env.VITE_FIREBASE_PROJECT_ID || '';
-
+  
+  // Prefer firebase-applet-config.json if available
+  let authDomain = appletConfig.authDomain || env.VITE_FIREBASE_AUTH_DOMAIN || '';
+  const projectId = appletConfig.projectId || env.VITE_FIREBASE_PROJECT_ID || '';
+  
   // Tự động chuẩn hóa authDomain:
-  // authDomain của Firebase Auth bắt buộc phải là miền Firebase Hosting (<projectId>.firebaseapp.com hoặc <projectId>.web.app)
-  // nơi có sẵn trang OAuth handler tại đường dẫn /__/auth/handler và đã được đăng ký redirect_uri trong Google OAuth client.
-  // Với dự án hiện tại, domain OAuth handler chính xác là smooth-clone-2xctm-69626.firebaseapp.com.
   if (authDomain && (authDomain.includes('.ai.studio') || authDomain.includes('.run.app') || authDomain === 'smooth-clone-2xctm.firebaseapp.com')) {
     authDomain = 'smooth-clone-2xctm-69626.firebaseapp.com';
   }
-
+  
   // Fallback nếu authDomain rỗng
   if (!authDomain) {
     authDomain = 'smooth-clone-2xctm-69626.firebaseapp.com';
   }
 
   return {
-    apiKey: env.VITE_FIREBASE_API_KEY || '',
+    apiKey: appletConfig.apiKey || env.VITE_FIREBASE_API_KEY || '',
     authDomain,
     projectId,
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
-    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: env.VITE_FIREBASE_APP_ID || '',
-    firestoreDatabaseId: env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
+    storageBucket: appletConfig.storageBucket || env.VITE_FIREBASE_STORAGE_BUCKET || '',
+    messagingSenderId: appletConfig.messagingSenderId || env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+    appId: appletConfig.appId || env.VITE_FIREBASE_APP_ID || '',
+    firestoreDatabaseId: appletConfig.firestoreDatabaseId || env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
   };
 }
 
