@@ -21,15 +21,33 @@ export interface FirebaseClientConfig {
 }
 
 export function getFirebaseConfig(): FirebaseClientConfig {
-  const env = (import.meta as any).env || {};
+  let authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '';
+  const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || '';
+
+  // Tự động chuẩn hóa authDomain:
+  // authDomain của Firebase Auth bắt buộc phải là miền Firebase Hosting (<projectId>.firebaseapp.com hoặc <projectId>.web.app)
+  // nơi có sẵn trang OAuth handler tại đường dẫn /__/auth/handler.
+  // Nếu biến môi trường bị cấu hình nhầm thành domain web ứng dụng (như *.ai.studio hoặc *.run.app),
+  // popup sẽ gặp lỗi "404 Page not found: The requested URL was not found on this server".
+  if (authDomain && (authDomain.includes('.ai.studio') || authDomain.includes('.run.app'))) {
+    if (projectId) {
+      authDomain = `smooth-clone-2xctm.firebaseapp.com`;
+    }
+  }
+
+  // Fallback nếu authDomain rỗng nhưng có projectId
+  if (!authDomain && projectId) {
+    authDomain = `smooth-clone-2xctm.firebaseapp.com`;
+  }
+
   return {
-    apiKey: env.VITE_FIREBASE_API_KEY || '',
-    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
-    projectId: env.VITE_FIREBASE_PROJECT_ID || '',
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
-    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: env.VITE_FIREBASE_APP_ID || '',
-    firestoreDatabaseId: env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+    authDomain,
+    projectId,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+    appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+    firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
   };
 }
 

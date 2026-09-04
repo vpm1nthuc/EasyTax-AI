@@ -29,7 +29,7 @@ import {
 import { formatVND } from '../../utils/formatters';
 import { checkSupportedFileType, parseExcelTransactions } from '../../utils/documentParser';
 import { parseVNDAmount, validateConfirmedEntry } from '../../utils/validation';
-import { getRefreshedIdToken, isFirebaseConfigured, loginWithGoogle } from '../../lib/firebase';
+import { getRefreshedIdToken, isFirebaseConfigured, loginWithGoogle, getFirebaseErrorMessage } from '../../lib/firebase';
 import { dataService } from '../../services/dataService';
 
 interface DocumentWorkflowProps {
@@ -152,6 +152,12 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
     try {
       // Get fresh Firebase token
       const token = await getRefreshedIdToken();
+      if (!token) {
+        setIsProcessing(false);
+        setNeedsReauth(true);
+        setErrorMsg('Để trích xuất chứng từ thực tế qua AI máy chủ, vui lòng đăng nhập tài khoản Google. Bạn cũng có thể chọn "Dùng chứng từ mẫu" bên dưới để trải nghiệm ngay.');
+        return;
+      }
 
       // Convert to Base64
       const bytes = new Uint8Array(arrayBuffer);
@@ -203,6 +209,20 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
       setErrorMsg(err.message || 'Lỗi khi gửi chứng từ lên máy chủ. Bạn có thể sử dụng tính năng "Dùng chứng từ mẫu" để tiếp tục trải nghiệm.');
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleReauth = async () => {
+    try {
+      await loginWithGoogle();
+      setNeedsReauth(false);
+      setErrorMsg('');
+      onShowToast('success', 'Đã đăng nhập', 'Tài khoản Google đã kết nối. Hãy tải chứng từ lên để AI xử lý.');
+    } catch (err: any) {
+      if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+        return;
+      }
+      setErrorMsg(getFirebaseErrorMessage(err));
     }
   };
 
@@ -600,7 +620,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
               </div>
               {needsReauth && (
                 <button
-                  onClick={loginWithGoogle}
+                  onClick={handleReauth}
                   className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />

@@ -20,7 +20,8 @@ import {
   logoutUser, 
   subscribeAuth, 
   getCurrentUser,
-  isFirebaseConfigured 
+  isFirebaseConfigured,
+  getFirebaseErrorMessage
 } from '../../lib/firebase';
 import { User } from 'firebase/auth';
 
@@ -72,8 +73,14 @@ export const Header: React.FC<HeaderProps> = ({
       const user = await loginWithGoogle();
       onShowToast('success', 'Đăng nhập thành công', `Chào mừng ${user.displayName || user.email}!`);
     } catch (err: any) {
-      console.warn('Google sign-in:', err);
-      onShowToast('warning', 'Đăng nhập', err.message || 'Không thể đăng nhập tài khoản Google.');
+      if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+        // Người dùng chủ động đóng popup hoặc hủy đăng nhập
+        onShowToast('info', 'Đăng nhập', 'Cửa sổ đăng nhập đã được đóng.');
+        return;
+      }
+      console.warn('Google sign-in error:', err);
+      const friendlyMsg = getFirebaseErrorMessage(err);
+      onShowToast('warning', 'Đăng nhập', friendlyMsg);
     }
   };
 

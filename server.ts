@@ -23,9 +23,6 @@ const FIREBASE_AUTH_APP_NAME = 'kede-auth-verifier';
 function normalizeFirebaseProjectId(val?: string): string | undefined {
   if (!val) return undefined;
   const cleaned = val.trim();
-  if (cleaned === 'kede-ai' || cleaned === 'smooth-clone-2xctm-69626') {
-    return 'smooth-clone-2xctm';
-  }
   return cleaned || undefined;
 }
 
@@ -43,13 +40,11 @@ function resolveFirebaseAuthProjectId(): string | undefined {
 }
 
 function validateFirebaseProjectConfig(): { valid: boolean; error?: string } {
-  const authProjectId = normalizeFirebaseProjectId(process.env.FIREBASE_AUTH_PROJECT_ID);
-  const viteProjectId = normalizeFirebaseProjectId(process.env.VITE_FIREBASE_PROJECT_ID);
-
-  if (authProjectId && viteProjectId && authProjectId !== viteProjectId) {
+  const authProjectId = resolveFirebaseAuthProjectId();
+  if (!authProjectId) {
     return {
       valid: false,
-      error: 'Lỗi cấu hình hệ thống: Mã dự án xác thực (FIREBASE_AUTH_PROJECT_ID) và mã dự án giao diện (VITE_FIREBASE_PROJECT_ID) không đồng nhất. Vui lòng kiểm tra lại cấu hình.',
+      error: 'Mã dự án Firebase chưa được cấu hình. Vui lòng thiết lập biến môi trường FIREBASE_AUTH_PROJECT_ID, FIREBASE_PROJECT_ID hoặc VITE_FIREBASE_PROJECT_ID.',
     };
   }
   return { valid: true };
@@ -875,7 +870,7 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: { middlewareMode: true, host: '0.0.0.0' },
+      server: { middlewareMode: true, host: '0.0.0.0', hmr: false },
       appType: 'spa',
     });
     app.use(vite.middlewares);
