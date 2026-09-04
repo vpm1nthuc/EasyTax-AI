@@ -8,7 +8,7 @@ import {
   User,
   Auth
 } from 'firebase/auth';
-import { getFirestore, Firestore } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, Firestore } from 'firebase/firestore';
 
 export interface FirebaseClientConfig {
   apiKey?: string;
@@ -75,18 +75,43 @@ export function initFirebase() {
       messagingSenderId: config.messagingSenderId,
       appId: config.appId,
     });
+  }
 
+  if (appInstance && !authInstance) {
     authInstance = getAuth(appInstance);
-    // Initialize Firestore with specific database ID if provided, otherwise default
+  }
+
+  if (appInstance && !dbInstance) {
+    const config = getFirebaseConfig();
+    // Preserve use of the default Firestore database unless a valid configured database ID is explicitly supplied
     const rawDbId = (config.firestoreDatabaseId || '').trim();
     const databaseId = rawDbId && rawDbId !== '(default)' && rawDbId !== 'default'
       ? rawDbId
       : undefined;
 
-    dbInstance = databaseId ? getFirestore(appInstance, databaseId) : getFirestore(appInstance);
+    // Use initializeFirestore with experimentalAutoDetectLongPolling: true to fall back
+    // from QUIC/WebSocket issues to HTTP long-polling where needed.
+    // Safely handle Firebase's "Firestore has already been initialized" error by returning existing instance.
+    try {
+      dbInstance = databaseId
+        ? initializeFirestore(appInstance, { experimentalAutoDetectLongPolling: true }, databaseId)
+        : initializeFirestore(appInstance, { experimentalAutoDetectLongPolling: true });
+    } catch (err: any) {
+      dbInstance = databaseId
+        ? getFirestore(appInstance, databaseId)
+        : getFirestore(appInstance);
+    }
+  }
+
+  if (!googleProviderInstance) {
     googleProviderInstance = new GoogleAuthProvider();
     googleProviderInstance.setCustomParameters({ prompt: 'select_account' });
   }
+
+  app = appInstance;
+  auth = authInstance;
+  db = dbInstance;
+  googleProvider = googleProviderInstance;
 
   return {
     app: appInstance,
@@ -96,10 +121,13 @@ export function initFirebase() {
   };
 }
 
+export let app: FirebaseApp | null = null;
+export let auth: Auth | null = null;
+export let db: Firestore | null = null;
+export let googleProvider: GoogleAuthProvider | null = null;
+
 // Initialize on load if configured
 initFirebase();
-
-export { appInstance as app, authInstance as auth, dbInstance as db, googleProviderInstance as googleProvider };
 
 export function getFirebaseErrorMessage(error: any): string {
   if (!error) return 'Đã xảy ra lỗi không xác định.';

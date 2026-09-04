@@ -88,9 +88,10 @@ export function logDiagnostic(
  * Maps Firestore and network error codes to user-friendly Vietnamese explanations.
  * Detects and distinguishes deadline-exceeded, unavailable, permission-denied, and unauthenticated.
  */
-export function mapFirestoreError(err: any): string {
+export function mapFirestoreError(err: any, forceEnvironment?: 'AI Studio Preview' | 'Production Cloud Run'): string {
   const code = (err?.code || '').toString().toLowerCase();
   const message = (err?.message || '').toString();
+  const env = forceEnvironment || (typeof window !== 'undefined' ? getRuntimeEnvironment() : 'Production Cloud Run');
 
   // 1. Deadline exceeded (Firestore query/write timed out)
   if (
@@ -100,6 +101,9 @@ export function mapFirestoreError(err: any): string {
     code === 'timeout' ||
     message.toLowerCase().includes('timed out')
   ) {
+    if (env === 'AI Studio Preview') {
+      return 'Kết nối môi trường xem trước đang không ổn định. Vui lòng mở bản đã triển khai để thử lại.';
+    }
     return 'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.';
   }
 

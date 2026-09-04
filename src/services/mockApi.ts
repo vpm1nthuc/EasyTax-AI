@@ -11,7 +11,7 @@ export const mockApi = {
    * Sample document extraction (Dùng chứng từ mẫu)
    * This is explicitly labelled demo data and runs locally without calling Gemini AI.
    */
-  extractDocument: async (_document?: SourceDocument): Promise<ExtractedTransaction> => {
+  extractDocument: async (_document?: any): Promise<ExtractedTransaction> => {
     await delay(600); // simulate processing
     return {
       transactionDate: { value: '2026-08-15', confidence: 98 },

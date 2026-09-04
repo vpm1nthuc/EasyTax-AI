@@ -29,7 +29,7 @@ export interface BookEntry {
   partnerName: string;
   partnerTaxCode: string;
   status: 'confirmed' | 'draft';
-  source?: 'upload' | 'sample' | 'manual';
+  source?: 'upload' | 'sample' | 'manual' | 'gemini';
   documentFingerprint?: string;
   linkedComboId?: string;
   linkedComboName?: string;
@@ -38,8 +38,8 @@ export interface BookEntry {
   inventoryItemId?: string;
   inventoryItemName?: string;
   inventoryQuantity?: number;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt?: string | number;
+  updatedAt?: string | number;
 }
 
 export interface InventoryItem {
@@ -49,8 +49,8 @@ export interface InventoryItem {
   openingQuantity: number;
   minimumQuantity: number;
   isArchived?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt?: string | number;
+  updatedAt?: string | number;
 }
 
 export interface InventoryMove {
@@ -65,8 +65,8 @@ export interface InventoryMove {
   comboId?: string;
   comboName?: string;
   note?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt?: string | number;
+  updatedAt?: string | number;
 }
 
 export interface ComboMaterial {
@@ -82,8 +82,8 @@ export interface ComboRecipe {
   sellingUnit: string;
   materials: ComboMaterial[];
   isArchived?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt?: string | number;
+  updatedAt?: string | number;
 }
 
 export interface ImpactMetrics {
@@ -196,8 +196,32 @@ export interface DocumentExtractionResult {
   candidates?: ExtractedCandidate[];
 }
 
-// Backward-compatible type aliases
-export type ExtractedTransaction = ExtractedCandidate;
+export interface ExtractedField<T> {
+  value: T;
+  confidence: number;
+}
+
+export interface ExtractedTransaction {
+  documentKind?: 'single_document' | 'bank_statement' | 'transaction_list';
+  statementMetadata?: StatementMetadata;
+  sourceSheetName?: string;
+  rowNumber?: number;
+  transactionDate: ExtractedField<string>;
+  documentNumber: ExtractedField<string>;
+  description: ExtractedField<string>;
+  direction?: ExtractedField<'credit' | 'debit' | 'unknown'>;
+  transactionType: ExtractedField<'Doanh thu' | 'Chi phí' | ''>;
+  paymentMethod: ExtractedField<'Chuyển khoản' | 'Tiền mặt' | ''>;
+  amount: ExtractedField<number>;
+  partnerName: ExtractedField<string>;
+  partnerTaxCode: ExtractedField<string>;
+  overallConfidence: number;
+  warnings: string[];
+  missingFields: string[];
+  fieldConfidence?: Record<string, number>;
+  candidates?: any[];
+}
+
 export type SourceDocument = DocumentExtractionResult;
 export type InventoryMoveType = 'opening' | 'in' | 'out' | 'adjustment';
 export type NewInventoryMove = Omit<InventoryMove, 'id'> & { id?: string };

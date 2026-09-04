@@ -1,7 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { BusinessProfile, BusinessType } from '../../types';
 import { validateBusinessProfile, validateTaxCode } from '../../utils/validation';
-import { dataService } from '../../services/dataService';
+import { dataService, getRuntimeEnvironment } from '../../services/dataService';
 import { getRefreshedIdToken } from '../../lib/firebase';
 import { 
   Building2, 
@@ -53,6 +53,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const [extractionNotice, setExtractionNotice] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   // Dynamic tax code validation hint
   const taxValidation = validateTaxCode(taxCode);
@@ -85,6 +93,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     setIsExtracting(true);
     setExtractionNotice(null);
 
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => {
+      abortController.abort();
+    }, 20000); // 20-second timeout
+
     try {
       const idToken = await getRefreshedIdToken();
       if (!idToken) {
@@ -99,22 +112,38 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         reader.readAsDataURL(file);
       });
 
-      const res = await fetch('/api/extract-certificate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-        },
-        body: JSON.stringify({
-          base64Data,
-          mimeType: file.type || 'image/jpeg',
-          fileName: file.name,
-        }),
-      });
+      let res: Response;
+      try {
+        res = await fetch('/api/extract-certificate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            base64Data,
+            mimeType: file.type || 'image/jpeg',
+            fileName: file.name,
+          }),
+          signal: abortController.signal,
+        });
+      } catch (fetchErr: any) {
+        // Network failure, aborted timeout, or connection dropped
+        throw new Error('Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.');
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
-      const result = await res.json();
-      if (!res.ok || !result.success) {
-        throw new Error(result.error || 'Không thể trích xuất tự động từ tệp này.');
+      // Explicit handling for non-JSON or server 500/502/503 responses
+      let result: any = null;
+      try {
+        result = await res.json();
+      } catch {
+        throw new Error('Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.');
+      }
+
+      if (!res.ok || !result || !result.success) {
+        throw new Error(result?.error || 'Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.');
       }
 
       const d = result.data;
@@ -126,9 +155,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       if (d.registrationNumber) setRegistrationNumber(d.registrationNumber);
       if (d.businessType) setBusinessType(d.businessType);
 
-      setExtractionNotice(
-        'Đã đọc thông tin từ Giấy chứng nhận. Hãy kiểm tra lại từng trường dữ liệu trước khi lưu.'
-      );
+      if (isMountedRef.current) {
+        setExtractionNotice(
+          'Đã đọc thông tin từ Giấy chứng nhận. Hãy kiểm tra lại từng trường dữ liệu trước khi lưu.'
+        );
+      }
 
       if (onShowToast) {
         onShowToast(
@@ -138,14 +169,20 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         );
       }
     } catch (err: any) {
-      console.warn('Certificate extraction failed:', err);
-      const msg = err.message || 'Không thể nhận diện tự động từ tài liệu.';
-      setExtractionNotice(`${msg} Bạn có thể nhập thông tin trực tiếp bằng tay.`);
+      // Diagnostic logging strictly without PII (no document content, token, UID, tax code, or base64)
+      console.warn('[Extraction] Certificate extraction did not complete:', err?.name || 'Error');
+      const fallbackMsg = 'Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.';
+      if (isMountedRef.current) {
+        setExtractionNotice(fallbackMsg);
+      }
       if (onShowToast) {
-        onShowToast('warning', 'Không thể đọc tự động', 'Vui lòng nhập tay thông tin hộ kinh doanh.');
+        onShowToast('warning', 'Không thể đọc tự động', fallbackMsg);
       }
     } finally {
-      setIsExtracting(false);
+      clearTimeout(timeoutId);
+      if (isMountedRef.current) {
+        setIsExtracting(false);
+      }
     }
   };
 
@@ -206,14 +243,25 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
       onSaveSuccess(saved);
     } catch (err: any) {
-      console.error('Save profile error:', err);
-      const msg = err.message || 'Không thể lưu thông tin. Vui lòng thử lại.';
-      setErrors({ form: msg });
+      console.error('Save profile error:', err?.code || err?.message || 'Error');
+      const isTimeout = err?.code === 'deadline-exceeded' || err?.message?.includes('15 giây') || err?.message?.includes('deadline-exceeded');
+      const isPreview = getRuntimeEnvironment() === 'AI Studio Preview';
+
+      let msg = err.message || 'Không thể lưu thông tin. Vui lòng thử lại.';
+      if (isTimeout && isPreview) {
+        msg = 'Kết nối môi trường xem trước đang không ổn định. Vui lòng mở bản đã triển khai để thử lại.';
+      }
+
+      if (isMountedRef.current) {
+        setErrors({ form: msg });
+      }
       if (onShowToast) {
         onShowToast('warning', 'Lỗi lưu thông tin', msg);
       }
     } finally {
-      setIsSaving(false);
+      if (isMountedRef.current) {
+        setIsSaving(false);
+      }
     }
   };
 

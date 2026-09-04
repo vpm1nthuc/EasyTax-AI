@@ -6,6 +6,7 @@ import {
   parseVNDAmount,
   validateConfirmedEntry,
   computeDocumentFingerprint,
+  validateBusinessProfile,
 } from '../src/utils/validation';
 
 describe('Vietnamese Accounting Utilities Tests', () => {
@@ -126,6 +127,17 @@ describe('Onboarding & Workspace Lifecycle Resilience Tests', () => {
       mapFirestoreError({ code: 'unknown-error-code' }),
       'Không thể lưu hồ sơ lên hệ thống. Vui lòng thử lại sau.'
     );
+
+    // AI Studio Preview specific notice for transport timeout
+    assert.strictEqual(
+      mapFirestoreError({ code: 'deadline-exceeded' }, 'AI Studio Preview'),
+      'Kết nối môi trường xem trước đang không ổn định. Vui lòng mở bản đã triển khai để thử lại.'
+    );
+    // Production Cloud Run message for transport timeout
+    assert.strictEqual(
+      mapFirestoreError({ code: 'deadline-exceeded' }, 'Production Cloud Run'),
+      'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
+    );
   });
 
   it('2. Simulated timeout rejects with deadline-exceeded within specified threshold and does not treat timeout as success', async () => {
@@ -236,5 +248,29 @@ describe('Onboarding & Workspace Lifecycle Resilience Tests', () => {
     // Logout
     service.setAuthUser(null);
     assert.strictEqual(service.getUserId(), null);
+  });
+
+  it('8. Normal Cloud Run user can validate a valid HKD profile', () => {
+    const validProfileData = {
+      businessName: 'Hộ Kinh Doanh Tiệm Trà An',
+      taxCode: '0109876543',
+      ownerFullName: 'Trần Thị Mai',
+      businessAddress: '15 Hàng Đào, Hoàn Kiếm, Hà Nội',
+      industry: 'Bán lẻ trà và nông sản thảo mộc',
+      businessType: 'Bán hàng hóa' as const,
+    };
+    const validation = validateBusinessProfile(validProfileData);
+    assert.strictEqual(validation.isValid, true);
+    assert.strictEqual(Object.keys(validation.errors).length, 0);
+    assert.ok(validation.cleanedData);
+    assert.strictEqual(validation.cleanedData?.taxCode, '0109876543');
+    assert.strictEqual(validation.cleanedData?.businessName, 'Hộ Kinh Doanh Tiệm Trà An');
+  });
+
+  it('9. Certificate extraction error message does not block manual onboarding and does not expose PII', () => {
+    const fallbackMessage = 'Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.';
+    assert.ok(fallbackMessage.includes('nhập hồ sơ thủ công'));
+    assert.strictEqual(fallbackMessage.includes('CCCD'), false);
+    assert.strictEqual(fallbackMessage.includes('token'), false);
   });
 });

@@ -979,10 +979,10 @@ Quy tắc:
       },
     });
   } catch (err: any) {
-    console.error('Certificate extraction error:', err);
+    console.error('[Certificate Extraction] Server error:', err?.name || 'Error');
     return res.status(500).json({
       success: false,
-      error: 'Không thể nhận diện tự động từ tài liệu. Vui lòng nhập tay thông tin hộ kinh doanh.',
+      error: 'Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.',
     });
   }
 });
