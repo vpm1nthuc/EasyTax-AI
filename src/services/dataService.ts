@@ -28,48 +28,116 @@ import {
 import { BUILT_IN_TEMPLATES } from './excelExportService';
 
 /**
+ * Detects whether the app is running in AI Studio preview or production Cloud Run.
+ */
+export function getRuntimeEnvironment(): 'AI Studio Preview' | 'Production Cloud Run' {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname || '';
+    const isIframe = typeof window.self !== 'undefined' && typeof window.top !== 'undefined' && window.self !== window.top;
+    if (host.includes('ais-dev') || host.includes('ais-pre') || host.includes('localhost') || host === '127.0.0.1' || isIframe) {
+      return 'AI Studio Preview';
+    }
+    return 'Production Cloud Run';
+  }
+  return process.env.K_SERVICE ? 'Production Cloud Run' : 'AI Studio Preview';
+}
+
+export interface DiagnosticLogPayload {
+  operation: string;
+  durationMs?: number;
+  errorCode?: string;
+  environment: 'AI Studio Preview' | 'Production Cloud Run';
+  status: 'start' | 'success' | 'failure';
+}
+
+/**
  * Diagnostic logger for development and debugging.
- * Logs only operation name, duration, and error codes.
- * NEVER logs personal data (tax code, business name, address, certificate, UID, token).
+ * Logs only operation name, duration, Firebase error code, and runtime environment.
+ * NEVER logs personal data (UID, tax code, business name, address, certificate, tokens, or uploaded data).
  */
 export function logDiagnostic(
   operation: string,
   status: 'start' | 'success' | 'failure',
-  details?: { durationMs?: number; errorCode?: string; reason?: string }
-) {
-  if (process.env.NODE_ENV === 'test') return;
-  const durationText = details?.durationMs !== undefined ? ` [${details.durationMs}ms]` : '';
-  const codeText = details?.errorCode ? ` (code: ${details.errorCode})` : '';
-  const reasonText = details?.reason ? ` - ${details.reason}` : '';
+  details?: { durationMs?: number; errorCode?: string }
+): DiagnosticLogPayload {
+  const environment = getRuntimeEnvironment();
+  const payload: DiagnosticLogPayload = {
+    operation,
+    status,
+    environment,
+    ...(details?.durationMs !== undefined ? { durationMs: details.durationMs } : {}),
+    ...(details?.errorCode ? { errorCode: details.errorCode } : {}),
+  };
 
-  if (status === 'failure') {
-    console.error(`[KêDễ AI Diagnostic] ${operation} FAILED${durationText}${codeText}${reasonText}`);
-  } else if (status === 'success') {
-    console.log(`[KêDễ AI Diagnostic] ${operation} OK${durationText}`);
+  if (process.env.NODE_ENV !== 'test') {
+    const durationText = details?.durationMs !== undefined ? ` [${details.durationMs}ms]` : '';
+    const codeText = details?.errorCode ? ` [error: ${details.errorCode}]` : '';
+    const message = `[KêDễ AI Diagnostic] [${environment}] ${operation} ${status.toUpperCase()}${durationText}${codeText}`;
+
+    if (status === 'failure') {
+      console.error(message);
+    } else {
+      console.log(message);
+    }
   }
+
+  return payload;
 }
 
 /**
  * Maps Firestore and network error codes to user-friendly Vietnamese explanations.
+ * Detects and distinguishes deadline-exceeded, unavailable, permission-denied, and unauthenticated.
  */
 export function mapFirestoreError(err: any): string {
-  const code = err?.code || '';
-  if (code === 'permission-denied') {
+  const code = (err?.code || '').toString().toLowerCase();
+  const message = (err?.message || '').toString();
+
+  // 1. Deadline exceeded (Firestore query/write timed out)
+  if (
+    code === 'deadline-exceeded' || 
+    message.includes('deadline-exceeded') || 
+    message.includes('15 giây') ||
+    code === 'timeout' ||
+    message.toLowerCase().includes('timed out')
+  ) {
+    return 'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.';
+  }
+
+  // 2. Unavailable (network disconnected, offline, or backend service unavailable)
+  if (
+    code === 'unavailable' || 
+    message.includes('unavailable') || 
+    code === 'network-request-failed' ||
+    message.toLowerCase().includes('client is offline') ||
+    message.toLowerCase().includes('could not reach cloud firestore')
+  ) {
+    return 'Firestore hiện chưa thể kết nối. Vui lòng kiểm tra kết nối mạng và thử lại.';
+  }
+
+  // 3. Permission denied (insufficient privileges under firestore.rules)
+  if (
+    code === 'permission-denied' || 
+    message.includes('permission-denied') || 
+    message.includes('Missing or insufficient permissions')
+  ) {
     return 'Bạn chưa có quyền lưu hồ sơ trên Firestore. Vui lòng kiểm tra Firestore Rules và tài khoản đăng nhập.';
   }
-  if (code === 'unauthenticated') {
+
+  // 4. Unauthenticated (no authenticated user or token expired)
+  if (
+    code === 'unauthenticated' || 
+    message.includes('unauthenticated') || 
+    code === 'auth/user-token-expired'
+  ) {
     return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
   }
-  if (code === 'unavailable') {
-    return 'Firestore hiện chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
-  }
-  if (code === 'failed-precondition') {
+
+  // 5. Failed precondition (e.g. database does not exist or index missing)
+  if (code === 'failed-precondition' || message.includes('failed-precondition')) {
     return 'Firestore chưa được cấu hình đúng hoặc cơ sở dữ liệu chưa sẵn sàng.';
   }
-  if (code === 'deadline-exceeded' || err?.message?.includes('15 giây')) {
-    return 'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.';
-  }
-  return 'Không thể lưu hồ sơ lên hệ thống. Vui lòng thử lại sau.';
+
+  return message || 'Không thể lưu hồ sơ lên hệ thống. Vui lòng thử lại sau.';
 }
 
 /**
@@ -78,7 +146,7 @@ export function mapFirestoreError(err: any): string {
 export function withTimeout<T>(
   promise: Promise<T>,
   timeoutMs = 15000,
-  timeoutMessage = 'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
+  timeoutMessage = 'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
 ): Promise<T> {
   let timer: any;
   const timeoutPromise = new Promise<T>((_, reject) => {
@@ -183,7 +251,7 @@ export class DataService {
       const snap = await withTimeout(
         getDoc(docRef),
         15000,
-        'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
+        'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
       );
       if (snap.exists()) {
         const raw = snap.data();
@@ -204,7 +272,7 @@ export class DataService {
         logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime });
         return profile;
       }
-      logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime, reason: 'not_found' });
+      logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime });
       return null;
     } catch (e: any) {
       const durationMs = Date.now() - startTime;
@@ -273,14 +341,16 @@ export class DataService {
       await withTimeout(
         setDoc(docRef, docToSave),
         15000,
-        'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
+        'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
       );
       logDiagnostic('saveProfile', 'success', { durationMs: Date.now() - startTime });
     } catch (err: any) {
       const durationMs = Date.now() - startTime;
       const errorCode = err?.code || (err?.message?.includes('15 giây') ? 'deadline-exceeded' : 'unknown');
       logDiagnostic('saveProfile', 'failure', { durationMs, errorCode });
-      throw new Error(mapFirestoreError(err));
+      const customErr: any = new Error(mapFirestoreError(err));
+      customErr.code = errorCode;
+      throw customErr;
     }
 
     return {

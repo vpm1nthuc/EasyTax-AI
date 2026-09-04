@@ -74,54 +74,74 @@ describe('Vietnamese Accounting Utilities Tests', () => {
 import { 
   mapFirestoreError, 
   withTimeout, 
-  DataService 
+  DataService,
+  logDiagnostic,
+  getRuntimeEnvironment
 } from '../src/services/dataService';
 import { isProfileComplete } from '../src/utils/validation';
 import { BusinessProfile } from '../src/types';
 
 describe('Onboarding & Workspace Lifecycle Resilience Tests', () => {
-  it('1. Maps Firestore error codes to precise Vietnamese messages', () => {
+  it('1. Detects and distinguishes deadline-exceeded, unavailable, permission-denied, and unauthenticated', () => {
+    // deadline-exceeded
+    assert.strictEqual(
+      mapFirestoreError({ code: 'deadline-exceeded' }),
+      'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
+    );
+    assert.strictEqual(
+      mapFirestoreError(new Error('Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.')),
+      'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
+    );
+
+    // unavailable
+    assert.strictEqual(
+      mapFirestoreError({ code: 'unavailable' }),
+      'Firestore hiện chưa thể kết nối. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    );
+    assert.strictEqual(
+      mapFirestoreError({ message: 'Could not reach Cloud Firestore backend' }),
+      'Firestore hiện chưa thể kết nối. Vui lòng kiểm tra kết nối mạng và thử lại.'
+    );
+
+    // permission-denied
     assert.strictEqual(
       mapFirestoreError({ code: 'permission-denied' }),
       'Bạn chưa có quyền lưu hồ sơ trên Firestore. Vui lòng kiểm tra Firestore Rules và tài khoản đăng nhập.'
     );
+
+    // unauthenticated
     assert.strictEqual(
       mapFirestoreError({ code: 'unauthenticated' }),
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
     );
-    assert.strictEqual(
-      mapFirestoreError({ code: 'unavailable' }),
-      'Firestore hiện chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.'
-    );
+
+    // failed-precondition
     assert.strictEqual(
       mapFirestoreError({ code: 'failed-precondition' }),
       'Firestore chưa được cấu hình đúng hoặc cơ sở dữ liệu chưa sẵn sàng.'
     );
-    assert.strictEqual(
-      mapFirestoreError({ code: 'deadline-exceeded' }),
-      'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
-    );
-    assert.strictEqual(
-      mapFirestoreError(new Error('Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.')),
-      'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
-    );
+
+    // fallback
     assert.strictEqual(
       mapFirestoreError({ code: 'unknown-error-code' }),
       'Không thể lưu hồ sơ lên hệ thống. Vui lòng thử lại sau.'
     );
   });
 
-  it('2. Simulated timeout rejects with deadline-exceeded within specified threshold', async () => {
+  it('2. Simulated timeout rejects with deadline-exceeded within specified threshold and does not treat timeout as success', async () => {
     const hangingPromise = new Promise((resolve) => setTimeout(resolve, 2000));
     const startTime = Date.now();
 
     await assert.rejects(
       async () => {
-        await withTimeout(hangingPromise, 50, 'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.');
+        await withTimeout(hangingPromise, 50, 'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.');
       },
       (err: any) => {
         assert.strictEqual(err.code, 'deadline-exceeded');
-        assert.ok(err.message.includes('15 giây'));
+        assert.strictEqual(
+          err.message,
+          'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
+        );
         return true;
       }
     );
@@ -136,7 +156,31 @@ describe('Onboarding & Workspace Lifecycle Resilience Tests', () => {
     assert.deepStrictEqual(result, { success: true });
   });
 
-  it('4. Failure or empty inventory/moves/combos does not block workspace dashboard', async () => {
+  it('4. Diagnostic logging strictly omits PII and includes only operation, duration, error code, and environment', () => {
+    const env = getRuntimeEnvironment();
+    assert.ok(env === 'AI Studio Preview' || env === 'Production Cloud Run');
+
+    const logPayload = logDiagnostic('saveProfile', 'failure', {
+      durationMs: 15002,
+      errorCode: 'deadline-exceeded',
+    });
+
+    // Check allowed fields
+    assert.strictEqual(logPayload.operation, 'saveProfile');
+    assert.strictEqual(logPayload.status, 'failure');
+    assert.strictEqual(logPayload.durationMs, 15002);
+    assert.strictEqual(logPayload.errorCode, 'deadline-exceeded');
+    assert.strictEqual(logPayload.environment, env);
+
+    // Ensure NO PII is ever leaked in the diagnostic structure
+    const keys = Object.keys(logPayload);
+    const forbiddenKeys = ['uid', 'userId', 'taxCode', 'businessName', 'address', 'token', 'profile'];
+    for (const forbidden of forbiddenKeys) {
+      assert.strictEqual(keys.includes(forbidden), false, `Payload must not contain ${forbidden}`);
+    }
+  });
+
+  it('5. Failure or empty inventory/moves/combos does not block workspace dashboard', async () => {
     const service = new DataService();
     // When signed out or without db connection, load methods safely return empty arrays
     const inv = await service.loadInventory();
@@ -159,14 +203,14 @@ describe('Onboarding & Workspace Lifecycle Resilience Tests', () => {
     assert.strictEqual(isProfileComplete(testProfile), true);
   });
 
-  it('5. User cannot remain indefinitely in isProfileLoading on network failure', async () => {
+  it('6. User cannot remain indefinitely in isProfileLoading on network failure', async () => {
     const service = new DataService();
     // loadProfile safely returns null when user is not signed in or network is unreachable
     const profile = await service.loadProfile();
     assert.strictEqual(profile, null);
   });
 
-  it('6. Logout or account switch clears subscriptions and isolates session data', () => {
+  it('7. Logout or account switch clears subscriptions and isolates session data', () => {
     const service = new DataService();
     let listener1Unsubscribed = false;
     let listener2Unsubscribed = false;

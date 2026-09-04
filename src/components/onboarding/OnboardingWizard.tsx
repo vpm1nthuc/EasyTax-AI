@@ -12,7 +12,8 @@ import {
   Loader2, 
   UploadCloud, 
   X,
-  FileCheck
+  FileCheck,
+  RotateCcw
 } from 'lucide-react';
 
 interface OnboardingWizardProps {
@@ -148,8 +149,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) {
+      e.preventDefault();
+    }
+    if (isSaving) return;
 
     const validation = validateBusinessProfile({
       businessName,
@@ -211,6 +215,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleRetry = async () => {
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.form;
+      return next;
+    });
+    await handleSubmit();
   };
 
   return (
@@ -305,11 +318,29 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
           </div>
         )}
 
-        {/* GENERAL FORM ERROR */}
+        {/* GENERAL FORM ERROR WITH RETRY */}
         {errors.form && (
-          <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-[#C0392B] flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errors.form}</span>
+          <div 
+            className="p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-[#C0392B] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs" 
+            role="alert"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#C0392B]" />
+              <div className="space-y-0.5">
+                <span className="font-bold block text-sm text-[#C0392B]">Lỗi kết nối hoặc lưu dữ liệu</span>
+                <p className="leading-relaxed text-[#1F2937]">{errors.form}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="retry-save-profile-btn"
+              onClick={handleRetry}
+              disabled={isSaving}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#C0392B] hover:bg-[#A93226] transition-all shrink-0 cursor-pointer disabled:opacity-50 shadow-xs"
+            >
+              <RotateCcw className={`w-3.5 h-3.5 ${isSaving ? 'animate-spin' : ''}`} />
+              <span>Thử lại</span>
+            </button>
           </div>
         )}
 
@@ -486,6 +517,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   <span>Đang lưu thông tin...</span>
                   <span className="sr-only">Đang xử lý lưu thông tin</span>
+                </>
+              ) : errors.form ? (
+                <>
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Thử lại lưu hồ sơ</span>
                 </>
               ) : (
                 <span>{isEditMode ? 'Lưu thông tin hồ sơ' : 'Lưu và vào Dashboard'}</span>
