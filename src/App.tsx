@@ -107,40 +107,103 @@ export default function App() {
     }
   };
 
+  // Start workspace real-time subscriptions in the background
+  const startWorkspaceSubscriptions = (uid: string) => {
+    dataService.unsubscribeAll();
+
+    // Guard against stale user session
+    if (dataService.getUserId() !== uid) {
+      return;
+    }
+
+    // 1. Subscribe to Book Entries
+    dataService.subscribeBookEntries(
+      (loadedEntries) => {
+        if (dataService.getUserId() === uid) {
+          setEntries(loadedEntries);
+        }
+      },
+      (err) => {
+        console.warn('Background sync: book entries listener error', err?.code || err);
+        showToast(
+          'warning',
+          'Đồng bộ sổ S2a-HKD',
+          'Không thể kết nối dữ liệu sổ sách thời gian thực. Bạn vẫn có thể thao tác ngoại tuyến.'
+        );
+      }
+    );
+
+    // 2. Subscribe to Inventory Items
+    dataService.subscribeInventory(
+      (items) => {
+        if (dataService.getUserId() === uid) {
+          setInventoryItems(items);
+        }
+      },
+      (err) => {
+        console.warn('Background sync: inventory listener error', err?.code || err);
+        showToast(
+          'warning',
+          'Đồng bộ kho hàng',
+          'Không thể kết nối dữ liệu vật tư kho hàng thời gian thực.'
+        );
+      }
+    );
+
+    // 3. Subscribe to Inventory Moves
+    dataService.subscribeInventoryMoves(
+      (moves) => {
+        if (dataService.getUserId() === uid) {
+          setInventoryMoves(moves);
+        }
+      },
+      (err) => {
+        console.warn('Background sync: inventory moves listener error', err?.code || err);
+      }
+    );
+
+    // 4. Subscribe to Combo Recipes
+    dataService.subscribeCombos(
+      (cmb) => {
+        if (dataService.getUserId() === uid) {
+          setCombos(cmb);
+        }
+      },
+      (err) => {
+        console.warn('Background sync: combos listener error', err?.code || err);
+      }
+    );
+  };
+
   // Auth & Profile Lifecycle Listener
   useEffect(() => {
-    let unsubscribeEntries: (() => void) | null = null;
+    let activeSessionUid: string | null = null;
 
     const unsubscribeAuth = subscribeAuth(async (user) => {
       setIsAuthLoading(false);
       setCurrentUser(user);
 
       if (user) {
+        activeSessionUid = user.uid;
         dataService.setAuthUser(user.uid);
         setIsProfileLoading(true);
 
         try {
           const loadedProfile = await dataService.loadProfile();
+
+          // Guard against stale asynchronous results from a previous user session
+          if (activeSessionUid !== user.uid) {
+            return;
+          }
+
           setProfile(loadedProfile);
+          setIsProfileLoading(false);
 
           if (loadedProfile && isProfileComplete(loadedProfile)) {
-            // Load inventory and combos
-            const [inv, moves, cmb] = await Promise.all([
-              dataService.loadInventory(),
-              dataService.loadInventoryMoves(),
-              dataService.loadCombos(),
-            ]);
-            setInventoryItems(inv);
-            setInventoryMoves(moves);
-            setCombos(cmb);
-
-            // Subscribe to entries
-            unsubscribeEntries = dataService.subscribeBookEntries((loadedEntries) => {
-              setEntries(loadedEntries);
-            });
-
             // Set tab to overview if coming from public home
             setActiveTab((prev) => (prev === 'home' ? 'overview' : prev));
+            // Start real-time background subscriptions without blocking UI
+            startWorkspaceSubscriptions(user.uid);
           } else {
             // Needs onboarding
             setEntries([]);
@@ -150,18 +213,17 @@ export default function App() {
           }
         } catch (err) {
           console.error('Error initializing user workspace:', err);
-          setProfile(null);
-        } finally {
-          setIsProfileLoading(false);
+          if (activeSessionUid === user.uid) {
+            setProfile(null);
+            setIsProfileLoading(false);
+          }
         }
       } else {
         // Logged out
+        activeSessionUid = null;
         dataService.setAuthUser(null);
-        if (unsubscribeEntries) {
-          unsubscribeEntries();
-          unsubscribeEntries = null;
-        }
         setProfile(null);
+        setIsProfileLoading(false);
         setEntries([]);
         setInventoryItems([]);
         setInventoryMoves([]);
@@ -172,37 +234,23 @@ export default function App() {
 
     return () => {
       unsubscribeAuth();
-      if (unsubscribeEntries) {
-        unsubscribeEntries();
-      }
       dataService.unsubscribeAll();
     };
   }, []);
 
   // Completion of Onboarding Wizard
-  const handleOnboardingSuccess = async (savedProfile: BusinessProfile) => {
+  const handleOnboardingSuccess = (savedProfile: BusinessProfile) => {
+    // 1. Immediately set the saved profile in React state
     setProfile(savedProfile);
-    setIsProfileLoading(true);
+    // 2. Immediately set isProfileLoading to false
+    setIsProfileLoading(false);
+    // 3. Immediately set active tab to overview
+    setActiveTab('overview');
+    // 4. Render dashboard immediately
 
-    try {
-      const [inv, moves, cmb] = await Promise.all([
-        dataService.loadInventory(),
-        dataService.loadInventoryMoves(),
-        dataService.loadCombos(),
-      ]);
-      setInventoryItems(inv);
-      setInventoryMoves(moves);
-      setCombos(cmb);
-
-      dataService.subscribeBookEntries((loadedEntries) => {
-        setEntries(loadedEntries);
-      });
-
-      setActiveTab('overview');
-    } catch (err) {
-      console.error('Error activating workspace:', err);
-    } finally {
-      setIsProfileLoading(false);
+    // 5. Start background subscriptions without blocking the user
+    if (currentUser?.uid) {
+      startWorkspaceSubscriptions(currentUser.uid);
     }
   };
 

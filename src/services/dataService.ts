@@ -2,6 +2,7 @@ import {
   collection, 
   doc, 
   getDoc, 
+  getDocs,
   setDoc, 
   deleteDoc, 
   onSnapshot, 
@@ -25,6 +26,73 @@ import {
   validateTaxCode
 } from '../utils/validation';
 import { BUILT_IN_TEMPLATES } from './excelExportService';
+
+/**
+ * Diagnostic logger for development and debugging.
+ * Logs only operation name, duration, and error codes.
+ * NEVER logs personal data (tax code, business name, address, certificate, UID, token).
+ */
+export function logDiagnostic(
+  operation: string,
+  status: 'start' | 'success' | 'failure',
+  details?: { durationMs?: number; errorCode?: string; reason?: string }
+) {
+  if (process.env.NODE_ENV === 'test') return;
+  const durationText = details?.durationMs !== undefined ? ` [${details.durationMs}ms]` : '';
+  const codeText = details?.errorCode ? ` (code: ${details.errorCode})` : '';
+  const reasonText = details?.reason ? ` - ${details.reason}` : '';
+
+  if (status === 'failure') {
+    console.error(`[KêDễ AI Diagnostic] ${operation} FAILED${durationText}${codeText}${reasonText}`);
+  } else if (status === 'success') {
+    console.log(`[KêDễ AI Diagnostic] ${operation} OK${durationText}`);
+  }
+}
+
+/**
+ * Maps Firestore and network error codes to user-friendly Vietnamese explanations.
+ */
+export function mapFirestoreError(err: any): string {
+  const code = err?.code || '';
+  if (code === 'permission-denied') {
+    return 'Bạn chưa có quyền lưu hồ sơ trên Firestore. Vui lòng kiểm tra Firestore Rules và tài khoản đăng nhập.';
+  }
+  if (code === 'unauthenticated') {
+    return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+  }
+  if (code === 'unavailable') {
+    return 'Firestore hiện chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
+  }
+  if (code === 'failed-precondition') {
+    return 'Firestore chưa được cấu hình đúng hoặc cơ sở dữ liệu chưa sẵn sàng.';
+  }
+  if (code === 'deadline-exceeded' || err?.message?.includes('15 giây')) {
+    return 'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.';
+  }
+  return 'Không thể lưu hồ sơ lên hệ thống. Vui lòng thử lại sau.';
+}
+
+/**
+ * Wraps a promise in a bounded timeout
+ */
+export function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs = 15000,
+  timeoutMessage = 'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
+): Promise<T> {
+  let timer: any;
+  const timeoutPromise = new Promise<T>((_, reject) => {
+    timer = setTimeout(() => {
+      const err: any = new Error(timeoutMessage);
+      err.code = 'deadline-exceeded';
+      reject(err);
+    }, timeoutMs);
+  });
+
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
 
 export interface RealDashboardMetrics {
   totalDocumentsProcessed: number;
@@ -102,15 +170,21 @@ export class DataService {
   /**
    * Loads the business profile strictly from users/{uid}/profile/main.
    * Returns null if no profile exists yet. Never creates demo data automatically.
+   * Bounded by a 15-second timeout to prevent blocking profile loading.
    */
   public async loadProfile(): Promise<BusinessProfile | null> {
     if (!this.userId || !db) {
       return null;
     }
 
+    const startTime = Date.now();
     try {
       const docRef = doc(db, 'users', this.userId, 'profile', 'main');
-      const snap = await getDoc(docRef);
+      const snap = await withTimeout(
+        getDoc(docRef),
+        15000,
+        'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
+      );
       if (snap.exists()) {
         const raw = snap.data();
         const profile: BusinessProfile = {
@@ -127,17 +201,22 @@ export class DataService {
           createdAt: raw.createdAt,
           updatedAt: raw.updatedAt,
         };
+        logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime });
         return profile;
       }
+      logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime, reason: 'not_found' });
       return null;
-    } catch (e) {
-      console.error('Error loading profile from Firestore:', e);
+    } catch (e: any) {
+      const durationMs = Date.now() - startTime;
+      const errorCode = e?.code || (e?.message?.includes('15 giây') ? 'deadline-exceeded' : 'unknown');
+      logDiagnostic('loadProfile', 'failure', { durationMs, errorCode });
       return null;
     }
   }
 
   /**
    * Saves or updates the business profile strictly at users/{uid}/profile/main.
+   * Bounded by a 15-second timeout and maps all Firestore errors to user-friendly Vietnamese messages.
    */
   public async saveProfile(profileData: Partial<BusinessProfile>): Promise<BusinessProfile> {
     if (!this.userId || !db) {
@@ -153,16 +232,16 @@ export class DataService {
     const clean = validation.cleanedData;
     const docRef = doc(db, 'users', this.userId, 'profile', 'main');
 
-    // Check existing timestamps
+    // Check existing timestamps non-blockingly with a fast timeout
     let existingCreatedAt = profileData.createdAt;
     if (!existingCreatedAt) {
       try {
-        const snap = await getDoc(docRef);
+        const snap = await withTimeout(getDoc(docRef), 3000, 'timestamp-check');
         if (snap.exists()) {
           existingCreatedAt = snap.data().createdAt;
         }
-      } catch (err) {
-        // ignore
+      } catch {
+        // Safe fallback - proceed without blocking
       }
     }
 
@@ -189,7 +268,20 @@ export class DataService {
     docToSave.name = clean.businessName;
     docToSave.province = clean.businessAddress;
 
-    await setDoc(docRef, docToSave);
+    const startTime = Date.now();
+    try {
+      await withTimeout(
+        setDoc(docRef, docToSave),
+        15000,
+        'Không nhận được phản hồi từ Firestore trong 15 giây. Vui lòng kiểm tra mạng hoặc thử lại.'
+      );
+      logDiagnostic('saveProfile', 'success', { durationMs: Date.now() - startTime });
+    } catch (err: any) {
+      const durationMs = Date.now() - startTime;
+      const errorCode = err?.code || (err?.message?.includes('15 giây') ? 'deadline-exceeded' : 'unknown');
+      logDiagnostic('saveProfile', 'failure', { durationMs, errorCode });
+      throw new Error(mapFirestoreError(err));
+    }
 
     return {
       id: 'main',
@@ -204,28 +296,28 @@ export class DataService {
       return [];
     }
 
-    return new Promise((resolve) => {
-      if (!db || !this.userId) return resolve([]);
+    const startTime = Date.now();
+    try {
       const entriesRef = collection(db, 'users', this.userId, 'bookEntries');
       const q = query(entriesRef, orderBy('transactionDate', 'desc'));
-      
-      const unsubscribe = onSnapshot(
-        q,
-        (snapshot) => {
-          const list: BookEntry[] = [];
-          snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as BookEntry));
-          resolve(list);
-        },
-        (error) => {
-          console.error('Error loading book entries:', error);
-          resolve([]);
-        }
-      );
-      this.activeUnsubscribers.push(unsubscribe);
-    });
+      const snap = await withTimeout(getDocs(q), 8000, 'loadBookEntries timeout');
+      const list: BookEntry[] = [];
+      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as BookEntry));
+      logDiagnostic('loadBookEntries', 'success', { durationMs: Date.now() - startTime });
+      return list;
+    } catch (err: any) {
+      logDiagnostic('loadBookEntries', 'failure', {
+        durationMs: Date.now() - startTime,
+        errorCode: err?.code || 'unknown',
+      });
+      return [];
+    }
   }
 
-  public subscribeBookEntries(callback: (entries: BookEntry[]) => void): () => void {
+  public subscribeBookEntries(
+    callback: (entries: BookEntry[]) => void,
+    onError?: (err: any) => void
+  ): () => void {
     if (!this.userId || !db) {
       callback([]);
       return () => {};
@@ -242,8 +334,9 @@ export class DataService {
         callback(list);
       },
       (err) => {
-        console.error('Entries subscription error:', err);
-        callback([]);
+        logDiagnostic('subscribeBookEntries', 'failure', { errorCode: err?.code || 'unknown' });
+        if (onError) onError(err);
+        else callback([]);
       }
     );
 
@@ -309,7 +402,7 @@ export class DataService {
     };
 
     const docRef = doc(db, 'users', this.userId, 'bookEntries', entry.id);
-    await setDoc(docRef, savedEntry, { merge: true });
+    await withTimeout(setDoc(docRef, savedEntry, { merge: true }), 15000);
     return savedEntry;
   }
 
@@ -319,7 +412,7 @@ export class DataService {
     }
 
     const docRef = doc(db, 'users', this.userId, 'bookEntries', entryId);
-    await deleteDoc(docRef);
+    await withTimeout(deleteDoc(docRef), 15000);
   }
 
   // --- Inventory & Combos ---
@@ -329,20 +422,49 @@ export class DataService {
       return [];
     }
 
-    return new Promise((resolve) => {
-      if (!db || !this.userId) return resolve([]);
+    const startTime = Date.now();
+    try {
       const invRef = collection(db, 'users', this.userId, 'inventoryItems');
-      const unsub = onSnapshot(
-        invRef,
-        (snapshot) => {
-          const list: InventoryItem[] = [];
-          snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryItem));
-          resolve(list);
-        },
-        () => resolve([])
-      );
-      this.activeUnsubscribers.push(unsub);
-    });
+      const snap = await withTimeout(getDocs(invRef), 8000, 'loadInventory timeout');
+      const list: InventoryItem[] = [];
+      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryItem));
+      logDiagnostic('loadInventory', 'success', { durationMs: Date.now() - startTime });
+      return list;
+    } catch (err: any) {
+      logDiagnostic('loadInventory', 'failure', {
+        durationMs: Date.now() - startTime,
+        errorCode: err?.code || 'unknown',
+      });
+      return [];
+    }
+  }
+
+  public subscribeInventory(
+    callback: (items: InventoryItem[]) => void,
+    onError?: (err: any) => void
+  ): () => void {
+    if (!this.userId || !db) {
+      callback([]);
+      return () => {};
+    }
+
+    const invRef = collection(db, 'users', this.userId, 'inventoryItems');
+    const unsub = onSnapshot(
+      invRef,
+      (snapshot) => {
+        const list: InventoryItem[] = [];
+        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryItem));
+        callback(list);
+      },
+      (err) => {
+        logDiagnostic('subscribeInventory', 'failure', { errorCode: err?.code || 'unknown' });
+        if (onError) onError(err);
+        else callback([]);
+      }
+    );
+
+    this.activeUnsubscribers.push(unsub);
+    return unsub;
   }
 
   public async saveInventoryItem(item: InventoryItem): Promise<InventoryItem> {
@@ -351,7 +473,7 @@ export class DataService {
     }
 
     const docRef = doc(db, 'users', this.userId, 'inventoryItems', item.id);
-    await setDoc(docRef, { ...item, updatedAt: new Date().toISOString() }, { merge: true });
+    await withTimeout(setDoc(docRef, { ...item, updatedAt: new Date().toISOString() }, { merge: true }), 15000);
     return item;
   }
 
@@ -360,7 +482,7 @@ export class DataService {
       throw new Error('Vui lòng đăng nhập để xóa vật liệu.');
     }
     const docRef = doc(db, 'users', this.userId, 'inventoryItems', itemId);
-    await deleteDoc(docRef);
+    await withTimeout(deleteDoc(docRef), 15000);
   }
 
   public async loadInventoryMoves(): Promise<InventoryMove[]> {
@@ -368,20 +490,49 @@ export class DataService {
       return [];
     }
 
-    return new Promise((resolve) => {
-      if (!db || !this.userId) return resolve([]);
+    const startTime = Date.now();
+    try {
       const movesRef = collection(db, 'users', this.userId, 'inventoryMoves');
-      const unsub = onSnapshot(
-        movesRef,
-        (snapshot) => {
-          const list: InventoryMove[] = [];
-          snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryMove));
-          resolve(list);
-        },
-        () => resolve([])
-      );
-      this.activeUnsubscribers.push(unsub);
-    });
+      const snap = await withTimeout(getDocs(movesRef), 8000, 'loadInventoryMoves timeout');
+      const list: InventoryMove[] = [];
+      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryMove));
+      logDiagnostic('loadInventoryMoves', 'success', { durationMs: Date.now() - startTime });
+      return list;
+    } catch (err: any) {
+      logDiagnostic('loadInventoryMoves', 'failure', {
+        durationMs: Date.now() - startTime,
+        errorCode: err?.code || 'unknown',
+      });
+      return [];
+    }
+  }
+
+  public subscribeInventoryMoves(
+    callback: (moves: InventoryMove[]) => void,
+    onError?: (err: any) => void
+  ): () => void {
+    if (!this.userId || !db) {
+      callback([]);
+      return () => {};
+    }
+
+    const movesRef = collection(db, 'users', this.userId, 'inventoryMoves');
+    const unsub = onSnapshot(
+      movesRef,
+      (snapshot) => {
+        const list: InventoryMove[] = [];
+        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryMove));
+        callback(list);
+      },
+      (err) => {
+        logDiagnostic('subscribeInventoryMoves', 'failure', { errorCode: err?.code || 'unknown' });
+        if (onError) onError(err);
+        else callback([]);
+      }
+    );
+
+    this.activeUnsubscribers.push(unsub);
+    return unsub;
   }
 
   public async addInventoryMove(move: InventoryMove): Promise<InventoryMove> {
@@ -390,7 +541,7 @@ export class DataService {
     }
 
     const docRef = doc(db, 'users', this.userId, 'inventoryMoves', move.id);
-    await setDoc(docRef, { ...move, createdAt: new Date().toISOString() });
+    await withTimeout(setDoc(docRef, { ...move, createdAt: new Date().toISOString() }), 15000);
     return move;
   }
 
@@ -399,20 +550,49 @@ export class DataService {
       return [];
     }
 
-    return new Promise((resolve) => {
-      if (!db || !this.userId) return resolve([]);
+    const startTime = Date.now();
+    try {
       const combosRef = collection(db, 'users', this.userId, 'comboRecipes');
-      const unsub = onSnapshot(
-        combosRef,
-        (snapshot) => {
-          const list: ComboRecipe[] = [];
-          snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as ComboRecipe));
-          resolve(list);
-        },
-        () => resolve([])
-      );
-      this.activeUnsubscribers.push(unsub);
-    });
+      const snap = await withTimeout(getDocs(combosRef), 8000, 'loadCombos timeout');
+      const list: ComboRecipe[] = [];
+      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as ComboRecipe));
+      logDiagnostic('loadCombos', 'success', { durationMs: Date.now() - startTime });
+      return list;
+    } catch (err: any) {
+      logDiagnostic('loadCombos', 'failure', {
+        durationMs: Date.now() - startTime,
+        errorCode: err?.code || 'unknown',
+      });
+      return [];
+    }
+  }
+
+  public subscribeCombos(
+    callback: (combos: ComboRecipe[]) => void,
+    onError?: (err: any) => void
+  ): () => void {
+    if (!this.userId || !db) {
+      callback([]);
+      return () => {};
+    }
+
+    const combosRef = collection(db, 'users', this.userId, 'comboRecipes');
+    const unsub = onSnapshot(
+      combosRef,
+      (snapshot) => {
+        const list: ComboRecipe[] = [];
+        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as ComboRecipe));
+        callback(list);
+      },
+      (err) => {
+        logDiagnostic('subscribeCombos', 'failure', { errorCode: err?.code || 'unknown' });
+        if (onError) onError(err);
+        else callback([]);
+      }
+    );
+
+    this.activeUnsubscribers.push(unsub);
+    return unsub;
   }
 
   public async saveCombo(combo: ComboRecipe): Promise<ComboRecipe> {
@@ -421,7 +601,7 @@ export class DataService {
     }
 
     const docRef = doc(db, 'users', this.userId, 'comboRecipes', combo.id);
-    await setDoc(docRef, { ...combo, updatedAt: new Date().toISOString() }, { merge: true });
+    await withTimeout(setDoc(docRef, { ...combo, updatedAt: new Date().toISOString() }, { merge: true }), 15000);
     return combo;
   }
 
@@ -430,7 +610,7 @@ export class DataService {
       throw new Error('Vui lòng đăng nhập để xóa công thức.');
     }
     const docRef = doc(db, 'users', this.userId, 'comboRecipes', comboId);
-    await deleteDoc(docRef);
+    await withTimeout(deleteDoc(docRef), 15000);
   }
 
   public calculateCurrentStock(
@@ -538,20 +718,21 @@ export class DataService {
       return [...CURATED_PUBLIC_FEEDBACKS];
     }
 
-    return new Promise((resolve) => {
-      if (!db || !this.userId) return resolve([...CURATED_PUBLIC_FEEDBACKS]);
+    const startTime = Date.now();
+    try {
       const fbRef = collection(db, 'users', this.userId, 'feedback');
-      const unsub = onSnapshot(
-        fbRef,
-        (snapshot) => {
-          const userFeedbacks: UserFeedback[] = [];
-          snapshot.forEach((d) => userFeedbacks.push({ ...d.data(), id: d.id } as UserFeedback));
-          resolve([...userFeedbacks, ...CURATED_PUBLIC_FEEDBACKS]);
-        },
-        () => resolve([...CURATED_PUBLIC_FEEDBACKS])
-      );
-      this.activeUnsubscribers.push(unsub);
-    });
+      const snap = await withTimeout(getDocs(fbRef), 8000, 'loadFeedbacks timeout');
+      const userFeedbacks: UserFeedback[] = [];
+      snap.forEach((d) => userFeedbacks.push({ ...d.data(), id: d.id } as UserFeedback));
+      logDiagnostic('loadFeedbacks', 'success', { durationMs: Date.now() - startTime });
+      return [...userFeedbacks, ...CURATED_PUBLIC_FEEDBACKS];
+    } catch (err: any) {
+      logDiagnostic('loadFeedbacks', 'failure', {
+        durationMs: Date.now() - startTime,
+        errorCode: err?.code || 'unknown',
+      });
+      return [...CURATED_PUBLIC_FEEDBACKS];
+    }
   }
 
   // --- Export Templates ---

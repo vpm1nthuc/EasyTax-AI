@@ -476,16 +476,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
             )}
             <button
               type="submit"
+              id="submit-onboarding-btn"
               disabled={isSaving}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0B5AA7] hover:bg-[#083B66] transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              aria-busy={isSaving}
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0B5AA7] hover:bg-[#083B66] transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   <span>Đang lưu thông tin...</span>
+                  <span className="sr-only">Đang xử lý lưu thông tin</span>
                 </>
               ) : (
-                <span>{isEditMode ? 'Lưu thông tin hồ sơ' : 'Hoàn tất & Bắt đầu lập sổ'}</span>
+                <span>{isEditMode ? 'Lưu thông tin hồ sơ' : 'Lưu và vào Dashboard'}</span>
               )}
             </button>
           </div>

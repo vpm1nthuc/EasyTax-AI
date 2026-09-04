@@ -21,8 +21,9 @@ export interface FirebaseClientConfig {
 }
 
 export function getFirebaseConfig(): FirebaseClientConfig {
-  let authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '';
-  const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID || '';
+  const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (process.env as any || {});
+  let authDomain = env.VITE_FIREBASE_AUTH_DOMAIN || '';
+  const projectId = env.VITE_FIREBASE_PROJECT_ID || '';
 
   // Tự động chuẩn hóa authDomain:
   // authDomain của Firebase Auth bắt buộc phải là miền Firebase Hosting (<projectId>.firebaseapp.com hoặc <projectId>.web.app)
@@ -38,13 +39,13 @@ export function getFirebaseConfig(): FirebaseClientConfig {
   }
 
   return {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+    apiKey: env.VITE_FIREBASE_API_KEY || '',
     authDomain,
     projectId,
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
-    firestoreDatabaseId: import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
+    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+    appId: env.VITE_FIREBASE_APP_ID || '',
+    firestoreDatabaseId: env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
   };
 }
 
@@ -77,8 +78,9 @@ export function initFirebase() {
 
     authInstance = getAuth(appInstance);
     // Initialize Firestore with specific database ID if provided, otherwise default
-    const databaseId = config.firestoreDatabaseId && config.firestoreDatabaseId !== '(default)'
-      ? config.firestoreDatabaseId
+    const rawDbId = (config.firestoreDatabaseId || '').trim();
+    const databaseId = rawDbId && rawDbId !== '(default)' && rawDbId !== 'default'
+      ? rawDbId
       : undefined;
 
     dbInstance = databaseId ? getFirestore(appInstance, databaseId) : getFirestore(appInstance);
