@@ -3,7 +3,7 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
-import { initializeApp, getApps, deleteApp, App } from 'firebase-admin/app';
+import { initializeApp, getApps, deleteApp, App, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
@@ -27,28 +27,21 @@ function normalizeFirebaseProjectId(val?: string): string | undefined {
 }
 
 function resolveFirebaseAuthProjectId(): string | undefined {
-  // First, check environment variables
-  const authProjectId = normalizeFirebaseProjectId(process.env.FIREBASE_AUTH_PROJECT_ID);
-  if (authProjectId) return authProjectId;
+  // Priority 1: GOOGLE_CLOUD_PROJECT (Default on Cloud Run / GCP)
+  const gcpProject = normalizeFirebaseProjectId(process.env.GOOGLE_CLOUD_PROJECT);
+  if (gcpProject) return gcpProject;
 
+  // Priority 2: FIREBASE_PROJECT_ID
   const projectId = normalizeFirebaseProjectId(process.env.FIREBASE_PROJECT_ID);
   if (projectId) return projectId;
 
+  // Priority 3: FIREBASE_AUTH_PROJECT_ID
+  const authProjectId = normalizeFirebaseProjectId(process.env.FIREBASE_AUTH_PROJECT_ID);
+  if (authProjectId) return authProjectId;
+
+  // Optional fallback for local dev
   const viteProjectId = normalizeFirebaseProjectId(process.env.VITE_FIREBASE_PROJECT_ID);
   if (viteProjectId) return viteProjectId;
-  
-  // Fallback to firebase-applet-config.json if available
-  try {
-    const configPath = path.join(process.cwd(), 'firebase-applet-config.json');
-    if (fs.existsSync(configPath)) {
-      const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-      if (config.projectId) {
-        return normalizeFirebaseProjectId(config.projectId);
-      }
-    }
-  } catch (err) {
-    console.error('Error reading firebase-applet-config.json:', err);
-  }
 
   return undefined;
 }
@@ -58,7 +51,7 @@ function validateFirebaseProjectConfig(): { valid: boolean; error?: string } {
   if (!authProjectId) {
     return {
       valid: false,
-      error: 'Mã dự án Firebase chưa được cấu hình. Vui lòng thiết lập biến môi trường FIREBASE_AUTH_PROJECT_ID, FIREBASE_PROJECT_ID hoặc VITE_FIREBASE_PROJECT_ID.',
+      error: 'Mã dự án Firebase chưa được cấu hình. Vui lòng thiết lập biến môi trường GOOGLE_CLOUD_PROJECT, FIREBASE_PROJECT_ID hoặc FIREBASE_AUTH_PROJECT_ID.',
     };
   }
   return { valid: true };
@@ -90,12 +83,14 @@ function getFirebaseAuthAdmin(forceReset = false): App {
     deleteApp(existingApp);
   }
 
-  firebaseAuthAdminApp = initializeApp(
-    {
-      projectId,
-    },
-    FIREBASE_AUTH_APP_NAME
-  );
+  const appOptions: { projectId: string; credential?: any } = { projectId };
+  try {
+    appOptions.credential = applicationDefault();
+  } catch {
+    // In local development or testing environments without gcloud ADC, fall back without throwing
+  }
+
+  firebaseAuthAdminApp = initializeApp(appOptions, FIREBASE_AUTH_APP_NAME);
 
   return firebaseAuthAdminApp;
 }
@@ -143,9 +138,16 @@ function getSafeMimeCategory(mimeType?: string, fileName?: string): string {
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+// Health check endpoint (public, no auth required, strictly no secrets/PII)
+app.get('/api/health', (_req, res) => {
+  const commitSha = process.env.COMMIT_SHA || process.env.GIT_COMMIT_SHA || process.env.K_REVISION || 'production-v1';
+  const buildTime = process.env.BUILD_TIME || '2026-09-07T00:00:00.000Z';
+  res.json({
+    status: 'ok',
+    appVersion: '1.0.0',
+    commitSha,
+    buildTime,
+  });
 });
 
 // Deterministic Currency parser
@@ -381,7 +383,7 @@ app.post('/api/extract-document', async (req, res) => {
         if (excelResult.candidates.length > 0) {
           const first = excelResult.candidates[0];
           const duration = Date.now() - startTime;
-          console.log(`[Extraction] ReqId: ${reqId} | Type: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Confidence: ${first.overallConfidence}% | Kind: ${excelResult.documentKind} | Count: ${excelResult.candidates.length}`);
+          console.log(`[Extraction] ReqId: ${reqId} | Category: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Candidates: ${excelResult.candidates.length} | Confidence: ${first.overallConfidence}%`);
           return res.json({
             success: true,
             data: {
@@ -438,7 +440,7 @@ app.post('/api/extract-document', async (req, res) => {
         if (csvResult.candidates.length > 0 && csvResult.candidates.some(c => c.amount > 0 || c.description)) {
           const first = csvResult.candidates[0];
           const duration = Date.now() - startTime;
-          console.log(`[Extraction] ReqId: ${reqId} | Type: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Confidence: ${first.overallConfidence}% | Kind: ${csvResult.documentKind} | Count: ${csvResult.candidates.length}`);
+          console.log(`[Extraction] ReqId: ${reqId} | Category: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Candidates: ${csvResult.candidates.length} | Confidence: ${first.overallConfidence}%`);
           return res.json({
             success: true,
             data: {
@@ -829,7 +831,7 @@ QUY TẮC BẮT BUỘC:
     const finalKind = normalizedCandidates.length > 1 && detectedKind === 'single_document' ? 'transaction_list' : detectedKind;
 
     const duration = Date.now() - startTime;
-    console.log(`[Extraction] ReqId: ${reqId} | Type: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Confidence: ${first.overallConfidence}% | Kind: ${finalKind} | Count: ${normalizedCandidates.length}`);
+    console.log(`[Extraction] ReqId: ${reqId} | Category: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Candidates: ${normalizedCandidates.length} | Confidence: ${first.overallConfidence}%`);
 
     return res.json({
       success: true,
@@ -856,7 +858,7 @@ QUY TẮC BẮT BUỘC:
     });
   } catch (error: any) {
     const duration = Date.now() - startTime;
-    console.error(`[Extraction] ReqId: ${reqId} | Type: ${mimeCategory} | Duration: ${duration}ms | Status: 500`);
+    console.error(`[Extraction] ReqId: ${reqId} | Category: ${mimeCategory} | Duration: ${duration}ms | Status: 500`);
     
     let errorMessage = 'Không thể trích xuất dữ liệu từ chứng từ. Vui lòng kiểm tra lại ảnh chụp hoặc tệp tải lên.';
     
@@ -919,6 +921,15 @@ app.post('/api/extract-certificate', async (req, res) => {
       });
     }
 
+    const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/, '');
+    const actualSizeBytes = Buffer.byteLength(cleanBase64, 'base64');
+    if (actualSizeBytes > 10 * 1024 * 1024) {
+      return res.status(413).json({
+        success: false,
+        error: 'Dung lượng tệp vượt quá giới hạn cho phép (tối đa 10MB).',
+      });
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(500).json({
@@ -937,7 +948,6 @@ app.post('/api/extract-certificate', async (req, res) => {
       },
     });
 
-    const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/, '');
     const prompt = `Bạn là trợ lý AI đọc Giấy chứng nhận đăng ký hộ kinh doanh tại Việt Nam.
 Hãy trích xuất thông tin thành JSON chuẩn:
 {
@@ -993,7 +1003,8 @@ Quy tắc:
       },
     });
   } catch (err: any) {
-    console.error('[Certificate Extraction] Server error:', err?.name || 'Error');
+    const duration = Date.now() - startTime;
+    console.error(`[Certificate] ReqId: ${reqId} | Category: certificate | Duration: ${duration}ms | Status: 500`);
     return res.status(500).json({
       success: false,
       error: 'Không thể đọc tự động tài liệu lúc này. Bạn vẫn có thể nhập hồ sơ thủ công.',

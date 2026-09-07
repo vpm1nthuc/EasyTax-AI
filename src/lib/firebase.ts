@@ -20,39 +20,40 @@ export interface FirebaseClientConfig {
   firestoreDatabaseId?: string;
 }
 
-import appletConfig from '../../firebase-applet-config.json';
+function getEnv(): Record<string, string | undefined> {
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    return import.meta.env as unknown as Record<string, string | undefined>;
+  }
+  if (typeof process !== 'undefined' && process.env) {
+    return process.env;
+  }
+  return {};
+}
 
 export function getFirebaseConfig(): FirebaseClientConfig {
-  const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (process.env as any || {});
-  
-  // Prefer firebase-applet-config.json if available
-  let authDomain = appletConfig.authDomain || env.VITE_FIREBASE_AUTH_DOMAIN || '';
-  const projectId = appletConfig.projectId || env.VITE_FIREBASE_PROJECT_ID || '';
-  
-  // Tự động chuẩn hóa authDomain:
-  if (authDomain && (authDomain.includes('.ai.studio') || authDomain.includes('.run.app') || authDomain === 'smooth-clone-2xctm.firebaseapp.com')) {
-    authDomain = 'smooth-clone-2xctm-69626.firebaseapp.com';
-  }
-  
-  // Fallback nếu authDomain rỗng
-  if (!authDomain) {
-    authDomain = 'smooth-clone-2xctm-69626.firebaseapp.com';
-  }
-
+  const env = getEnv();
   return {
-    apiKey: appletConfig.apiKey || env.VITE_FIREBASE_API_KEY || '',
-    authDomain,
-    projectId,
-    storageBucket: appletConfig.storageBucket || env.VITE_FIREBASE_STORAGE_BUCKET || '',
-    messagingSenderId: appletConfig.messagingSenderId || env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-    appId: appletConfig.appId || env.VITE_FIREBASE_APP_ID || '',
-    firestoreDatabaseId: appletConfig.firestoreDatabaseId || env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
+    apiKey: env.VITE_FIREBASE_API_KEY || '',
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
+    projectId: env.VITE_FIREBASE_PROJECT_ID || '',
+    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+    appId: env.VITE_FIREBASE_APP_ID || '',
+    firestoreDatabaseId: env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || '(default)',
   };
 }
 
+export function getMissingFirebaseConfig(): string[] {
+  const env = getEnv();
+  const missing: string[] = [];
+  if (!env.VITE_FIREBASE_API_KEY) missing.push('VITE_FIREBASE_API_KEY');
+  if (!env.VITE_FIREBASE_AUTH_DOMAIN) missing.push('VITE_FIREBASE_AUTH_DOMAIN');
+  if (!env.VITE_FIREBASE_PROJECT_ID) missing.push('VITE_FIREBASE_PROJECT_ID');
+  return missing;
+}
+
 export function isFirebaseConfigured(): boolean {
-  const config = getFirebaseConfig();
-  return Boolean(config.apiKey && config.authDomain && config.projectId);
+  return getMissingFirebaseConfig().length === 0;
 }
 
 let appInstance: FirebaseApp | null = null;

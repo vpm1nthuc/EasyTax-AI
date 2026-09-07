@@ -29,7 +29,7 @@ import {
   TrendingUp,
   TrendingDown
 } from 'lucide-react';
-import { mockApi } from '../services/mockApi';
+import { documentExtractionService } from '../services/documentExtractionService';
 import { useAppContext } from '../context/AppContext';
 import { auth } from '../lib/firebase';
 import { ExtractedTransaction, NewInventoryMove } from '../types';
@@ -154,7 +154,7 @@ export default function DocumentProcessor() {
         isDemo: false,
       });
 
-      const result = await mockApi.extractRealDocument({
+      const result = await documentExtractionService.extractRealDocument({
         fileName: file.name,
         fileMimeType: file.type || 'application/octet-stream',
         base64Data,
@@ -240,74 +240,6 @@ export default function DocumentProcessor() {
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processUploadedFile(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleDemoUpload = async () => {
-    setIsUploading(true);
-    setUploadError(null);
-    setIsAuthError(false);
-    setHasAcknowledgedLowConfidence(false);
-    setConfirmNegativeStock(false);
-    setSelectedComboId('');
-    setComboQuantity(1);
-    setRecordExpenseInventory(false);
-    setExpenseMaterials([]);
-
-    try {
-      const mockDoc = {
-        id: 'doc-demo',
-        fileName: 'hoa_don_demo.jpg',
-        fileType: 'image' as const,
-        size: 1024,
-        uploadedAt: new Date().toISOString(),
-        status: 'processing' as const,
-      };
-      setSelectedFile({
-        file: new File([''], 'hoa_don_ban_hang_demo.jpg', { type: 'image/jpeg' }),
-        name: 'hoa_don_ban_hang_demo.jpg',
-        type: 'image/jpeg',
-        size: 245000,
-        isDemo: true,
-      });
-
-      const data = await mockApi.extractDocument(mockDoc);
-      setExtractedData(data);
-      setFormData({
-        transactionDate: data.transactionDate.value,
-        documentNumber: data.documentNumber.value,
-        description: data.description.value,
-        transactionType: data.transactionType.value,
-        paymentMethod: data.paymentMethod.value,
-        amount: data.amount.value,
-        partnerName: data.partnerName?.value || '',
-        partnerTaxCode: data.partnerTaxCode.value,
-      });
-
-      const candidates = data.candidates || [
-        {
-          sourceSheetName: data.sourceSheetName || 'Sheet1',
-          rowNumber: data.rowNumber || 1,
-          documentNumber: data.documentNumber.value,
-          transactionDate: data.transactionDate.value,
-          description: data.description.value,
-          transactionType: data.transactionType.value,
-          paymentMethod: data.paymentMethod.value,
-          amount: data.amount.value,
-          partnerName: data.partnerName?.value || '',
-          partnerTaxCode: data.partnerTaxCode.value,
-          overallConfidence: data.overallConfidence,
-        },
-      ];
-      setCandidateList(candidates);
-      setSelectedCandidateIndices(new Set(candidates.map((_, i) => i)));
-      setSelectedCandidateIndex(0);
-
-      setStep(3);
-    } catch (e) {
-      setUploadError('Có lỗi xảy ra khi tải dữ liệu chứng từ mẫu.');
-    } finally {
-      setIsUploading(false);
     }
   };
 
@@ -746,35 +678,9 @@ export default function DocumentProcessor() {
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Thử lại với tệp khác</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={handleDemoUpload}
-                        className="text-xs font-semibold bg-white border border-rose-200 text-[#C0392B] px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors"
-                      >
-                        Sử dụng chứng từ mẫu
-                      </button>
                     </div>
                   </div>
                 )}
-
-                <div className="relative py-2">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-[#D9E2EC]"></div>
-                  </div>
-                  <div className="relative flex justify-center text-xs">
-                    <span className="px-4 bg-white text-[#64748B] font-medium">Hoặc trải nghiệm nhanh với dữ liệu mẫu</span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row justify-center items-center gap-3">
-                  <button 
-                    onClick={handleDemoUpload}
-                    className="bg-[#0F8B8D] hover:bg-[#0c6e70] text-white px-6 py-3.5 rounded-xl font-bold shadow-sm hover:shadow transition-all flex items-center space-x-2 text-base w-full sm:w-auto justify-center"
-                  >
-                    <FileImage className="w-5 h-5" />
-                    <span>Dùng chứng từ mẫu (Hóa đơn mẫu)</span>
-                  </button>
-                </div>
               </div>
             )}
           </div>

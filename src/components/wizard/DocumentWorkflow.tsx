@@ -155,7 +155,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
       if (!token) {
         setIsProcessing(false);
         setNeedsReauth(true);
-        setErrorMsg('Để trích xuất chứng từ thực tế qua AI máy chủ, vui lòng đăng nhập tài khoản Google. Bạn cũng có thể chọn "Dùng chứng từ mẫu" bên dưới để trải nghiệm ngay.');
+        setErrorMsg('Để trích xuất chứng từ qua AI máy chủ, vui lòng đăng nhập tài khoản Google.');
         return;
       }
 
@@ -193,7 +193,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
 
       if (response.status === 429) {
         const retryAfter = response.headers.get('Retry-After') || '60';
-        setErrorMsg(`Đã đạt giới hạn yêu cầu (5 lần/5 phút). Vui lòng thử lại sau ${retryAfter} giây hoặc dùng chức năng chứng từ mẫu.`);
+        setErrorMsg(`Đã đạt giới hạn yêu cầu (5 lần/5 phút). Vui lòng thử lại sau ${retryAfter} giây.`);
         setIsProcessing(false);
         return;
       }
@@ -206,7 +206,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
       handleExtractionSuccess(result.data);
     } catch (err: any) {
       console.error('Extract error:', err);
-      setErrorMsg(err.message || 'Lỗi khi gửi chứng từ lên máy chủ. Bạn có thể sử dụng tính năng "Dùng chứng từ mẫu" để tiếp tục trải nghiệm.');
+      setErrorMsg(err.message || 'Lỗi khi gửi chứng từ lên máy chủ. Vui lòng thử lại sau hoặc nhập liệu thủ công.');
     } finally {
       setIsProcessing(false);
     }

@@ -101,6 +101,9 @@ export function mapFirestoreError(err: any, forceEnvironment?: 'AI Studio Previe
     code === 'timeout' ||
     message.toLowerCase().includes('timed out')
   ) {
+    if (env === 'AI Studio Preview') {
+      return 'Kết nối môi trường xem trước đang không ổn định. Vui lòng mở bản đã triển khai để thử lại.';
+    }
     return 'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.';
   }
 
