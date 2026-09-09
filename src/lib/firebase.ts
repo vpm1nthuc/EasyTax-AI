@@ -205,3 +205,11 @@ export async function getRefreshedIdToken(): Promise<string | null> {
   }
   return await auth.currentUser.getIdToken(true);
 }
+
+export async function getCurrentUserIdToken(forceRefresh = false): Promise<string | null> {
+  const { auth } = initFirebase();
+  if (!auth || !auth.currentUser) {
+    return null;
+  }
+  return await auth.currentUser.getIdToken(forceRefresh);
+}

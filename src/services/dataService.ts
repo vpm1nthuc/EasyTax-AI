@@ -9,7 +9,7 @@ import {
   query, 
   orderBy 
 } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { db, getCurrentUserIdToken } from '../lib/firebase';
 import { 
   BookEntry, 
   BusinessProfile, 
@@ -237,61 +237,59 @@ export class DataService {
     return this.userId;
   }
 
-  // --- Profile Operations ---
+  // --- Profile Operations (Server-Side Firebase Admin API) ---
 
   /**
-   * Loads the business profile strictly from users/{uid}/profile/main.
-   * Returns null if no profile exists yet. Never creates demo data automatically.
-   * Bounded by a 15-second timeout to prevent blocking profile loading.
+   * TECHNICAL NOTE (TRANSPORT RESILIENCE):
+   * Profile load and save operations have been migrated from direct client Firestore Web SDK
+   * to authenticated backend REST APIs (/api/profile) powered by Firebase Admin SDK.
+   * This completely eliminates browser transport failures (QUIC/WebSocket/deadline-exceeded) in AI Studio Preview.
+   *
+   * Real-time snapshot listeners for book entries, inventory items, and recipes are retained for active collaboration,
+   * but should also be migrated to authenticated backend APIs if browser transport failures affect client listeners in preview environments.
+   */
+
+  /**
+   * Loads the business profile strictly via authenticated backend REST API (GET /api/profile)
+   * using Firebase Admin SDK on the server.
+   * Returns null if no profile exists yet.
    */
   public async loadProfile(): Promise<BusinessProfile | null> {
-    if (!this.userId || !db) {
+    if (!this.userId) {
       return null;
     }
 
     const startTime = Date.now();
     try {
-      const docRef = doc(db, 'users', this.userId, 'profile', 'main');
-      const snap = await withTimeout(
-        getDoc(docRef),
-        15000,
-        'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
-      );
-      if (snap.exists()) {
-        const raw = snap.data();
-        const profile: BusinessProfile = {
-          id: 'main',
-          businessName: raw.businessName || raw.name || '',
-          taxCode: raw.taxCode || '',
-          ownerFullName: raw.ownerFullName || '',
-          businessAddress: raw.businessAddress || raw.province || '',
-          industry: raw.industry || '',
-          registrationNumber: raw.registrationNumber || '',
-          businessType: raw.businessType || undefined,
-          name: raw.businessName || raw.name || '',
-          province: raw.businessAddress || raw.province || '',
-          createdAt: raw.createdAt,
-          updatedAt: raw.updatedAt,
-        };
-        logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime });
-        return profile;
+      const res = await this.fetchWithAuth('/api/profile', { method: 'GET' }, 12000);
+      if (res.status === 401) {
+        logDiagnostic('loadProfile', 'failure', { durationMs: Date.now() - startTime, errorCode: 'unauthenticated' });
+        return null;
       }
+      if (!res.ok) {
+        logDiagnostic('loadProfile', 'failure', { durationMs: Date.now() - startTime, errorCode: `http-${res.status}` });
+        return null;
+      }
+
+      const json = await res.json();
       logDiagnostic('loadProfile', 'success', { durationMs: Date.now() - startTime });
-      return null;
+      return json.profile || null;
     } catch (e: any) {
       const durationMs = Date.now() - startTime;
-      const errorCode = e?.code || (e?.message?.includes('15 giây') ? 'deadline-exceeded' : 'unknown');
+      const errorCode = e?.name === 'AbortError' ? 'deadline-exceeded' : (e?.code || 'unknown');
       logDiagnostic('loadProfile', 'failure', { durationMs, errorCode });
       return null;
     }
   }
 
   /**
-   * Saves or updates the business profile strictly at users/{uid}/profile/main.
-   * Bounded by a 15-second timeout and maps all Firestore errors to user-friendly Vietnamese messages.
+   * Saves or updates the business profile strictly via authenticated backend REST API (PUT /api/profile)
+   * using Firebase Admin SDK on the server.
+   * On ambiguous timeout, performs a single reconciliation GET /api/profile to verify if the profile
+   * was already persisted before reporting deadline-exceeded.
    */
   public async saveProfile(profileData: Partial<BusinessProfile>): Promise<BusinessProfile> {
-    if (!this.userId || !db) {
+    if (!this.userId) {
       throw new Error('Vui lòng đăng nhập để lưu thông tin hộ kinh doanh.');
     }
 
@@ -302,65 +300,135 @@ export class DataService {
     }
 
     const clean = validation.cleanedData;
-    const docRef = doc(db, 'users', this.userId, 'profile', 'main');
+    const startTime = Date.now();
 
-    // Check existing timestamps non-blockingly with a fast timeout
-    let existingCreatedAt = profileData.createdAt;
-    if (!existingCreatedAt) {
-      try {
-        const snap = await withTimeout(getDoc(docRef), 3000, 'timestamp-check');
-        if (snap.exists()) {
-          existingCreatedAt = snap.data().createdAt;
-        }
-      } catch {
-        // Safe fallback - proceed without blocking
-      }
-    }
-
-    const now = new Date().toISOString();
-    const docToSave: Record<string, any> = {
-      id: 'main',
+    const payload: Record<string, any> = {
       businessName: clean.businessName,
       taxCode: clean.taxCode,
       ownerFullName: clean.ownerFullName,
       businessAddress: clean.businessAddress,
       industry: clean.industry,
-      updatedAt: now,
-      createdAt: existingCreatedAt || now,
     };
 
     if (clean.registrationNumber) {
-      docToSave.registrationNumber = clean.registrationNumber;
+      payload.registrationNumber = clean.registrationNumber;
     }
     if (clean.businessType) {
-      docToSave.businessType = clean.businessType;
+      payload.businessType = clean.businessType;
     }
 
-    // Set aliases for backwards compatibility with export templates
-    docToSave.name = clean.businessName;
-    docToSave.province = clean.businessAddress;
+    let isAmbiguousTimeout = false;
+    let customErrorToThrow: any = null;
 
-    const startTime = Date.now();
     try {
-      await withTimeout(
-        setDoc(docRef, docToSave),
-        15000,
-        'Không thể kết nối Firestore trong 15 giây. Vui lòng kiểm tra mạng, tắt VPN/proxy nếu có, sau đó thử lại.'
+      const res = await this.fetchWithAuth(
+        '/api/profile',
+        {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        },
+        15000
       );
-      logDiagnostic('saveProfile', 'success', { durationMs: Date.now() - startTime });
+
+      if (res.ok) {
+        const json = await res.json();
+        logDiagnostic('saveProfile', 'success', { durationMs: Date.now() - startTime });
+        return json.profile as BusinessProfile;
+      }
+
+      const errorData = await res.json().catch(() => ({}));
+      const errMsg = errorData.error || `Không thể lưu thông tin (Mã lỗi: ${res.status}).`;
+      const err: any = new Error(errMsg);
+      err.code = errorData.errorCode || `http-${res.status}`;
+      err.status = res.status;
+
+      if (res.status === 503 || err.code === 'deadline-exceeded') {
+        isAmbiguousTimeout = true;
+        customErrorToThrow = err;
+      } else {
+        logDiagnostic('saveProfile', 'failure', { durationMs: Date.now() - startTime, errorCode: err.code });
+        throw err;
+      }
     } catch (err: any) {
-      const durationMs = Date.now() - startTime;
-      const errorCode = err?.code || (err?.message?.includes('15 giây') ? 'deadline-exceeded' : 'unknown');
-      logDiagnostic('saveProfile', 'failure', { durationMs, errorCode });
-      const customErr: any = new Error(mapFirestoreError(err));
-      customErr.code = errorCode;
-      throw customErr;
+      if (err.status && err.status !== 503) {
+        throw err;
+      }
+      isAmbiguousTimeout = true;
+      customErrorToThrow = err;
     }
 
-    return {
-      id: 'main',
-      ...docToSave,
-    } as BusinessProfile;
+    // Step 6: After an ambiguous network timeout, call GET /api/profile once;
+    // if the exact submitted profile was actually saved, treat it as success;
+    // otherwise throw deadline-exceeded error so UI displays retry button.
+    if (isAmbiguousTimeout) {
+      try {
+        const reconciliation = await this.loadProfile();
+        if (
+          reconciliation &&
+          reconciliation.taxCode === clean.taxCode &&
+          reconciliation.businessName === clean.businessName
+        ) {
+          logDiagnostic('saveProfile', 'success', { durationMs: Date.now() - startTime });
+          return reconciliation;
+        }
+      } catch {
+        // Reconciliation check did not confirm save, proceed to surface timeout
+      }
+
+      const durationMs = Date.now() - startTime;
+      logDiagnostic('saveProfile', 'failure', { durationMs, errorCode: 'deadline-exceeded' });
+      const timeoutErr: any = new Error(
+        'Không thể kết nối đến máy chủ trong 15 giây. Vui lòng kiểm tra mạng và bấm Thử lại.'
+      );
+      timeoutErr.code = 'deadline-exceeded';
+      throw timeoutErr;
+    }
+
+    throw customErrorToThrow || new Error('Không thể lưu thông tin.');
+  }
+
+  /**
+   * Helper to perform authenticated HTTP requests with token auto-refresh on 401.
+   */
+  private async fetchWithAuth(
+    url: string,
+    options: RequestInit = {},
+    timeoutMs = 15000
+  ): Promise<Response> {
+    const token = await getCurrentUserIdToken(false);
+    if (!token) {
+      throw new Error('Vui lòng đăng nhập để thực hiện thao tác.');
+    }
+
+    const doFetch = async (bearer: string): Promise<Response> => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const headers = new Headers(options.headers || {});
+        headers.set('Authorization', `Bearer ${bearer}`);
+        if (!headers.has('Content-Type') && options.body) {
+          headers.set('Content-Type', 'application/json');
+        }
+        return await fetch(url, {
+          ...options,
+          headers,
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    let response = await doFetch(token);
+    // Refresh token and retry exactly once only when the first response is 401
+    if (response.status === 401) {
+      const refreshedToken = await getCurrentUserIdToken(true);
+      if (refreshedToken) {
+        response = await doFetch(refreshedToken);
+      }
+    }
+
+    return response;
   }
 
   // --- Book Entry Operations ---

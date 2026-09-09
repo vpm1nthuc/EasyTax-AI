@@ -448,27 +448,25 @@ export const saveMetrics = async (uid: string, metrics: ImpactMetrics) => {
   }
 };
 
-export const getProfile = async (uid: string): Promise<BusinessProfile | null> => {
-  const path = `users/${uid}/profile/main`;
+export const getProfile = async (_uid?: string): Promise<BusinessProfile | null> => {
+  const path = `users/profile/main`;
   try {
-    const docRef = doc(db, path);
-    const snapshot = await getDoc(docRef);
-    if (snapshot.exists()) {
-      return { id: snapshot.id, ...snapshot.data() } as BusinessProfile;
-    }
-    return null;
+    const { dataService } = await import('./dataService');
+    return await dataService.loadProfile();
   } catch (error: any) {
     handleFirestoreError(error, OperationType.GET, path);
+    return null;
   }
 };
 
-export const saveProfile = async (uid: string, profile: Omit<BusinessProfile, 'id'>) => {
-  const path = `users/${uid}/profile/main`;
+export const saveProfile = async (_uid: string, profile: Omit<BusinessProfile, 'id'>) => {
+  const path = `users/profile/main`;
   try {
-    const docRef = doc(db, path);
-    await setDoc(docRef, profile, { merge: true });
+    const { dataService } = await import('./dataService');
+    await dataService.saveProfile(profile);
   } catch (error: any) {
     handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
   }
 };
 

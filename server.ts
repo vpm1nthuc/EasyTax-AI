@@ -5,6 +5,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { initializeApp, getApps, deleteApp, App, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import {
@@ -13,7 +14,7 @@ import {
   parseExcelTransactions,
   ExtractedCandidate,
 } from './src/utils/documentParser';
-import { parseBankDate } from './src/utils/validation';
+import { parseBankDate, validateTaxCode } from './src/utils/validation';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -148,6 +149,515 @@ app.get('/api/health', (_req, res) => {
     commitSha,
     buildTime,
   });
+});
+
+// ==================== FIREBASE ADMIN FIRESTORE & PROFILE API ====================
+
+function resolveFirestoreDatabaseId(): string {
+  const envVal = (process.env.FIREBASE_FIRESTORE_DATABASE_ID || '').trim();
+  if (envVal && envVal !== 'default') {
+    return envVal;
+  }
+  return '(default)';
+}
+
+let customAdminFirestore: any = null;
+function setCustomAdminFirestoreForTesting(mockDb: any) {
+  customAdminFirestore = mockDb;
+}
+
+function getAdminFirestore(): FirebaseFirestore.Firestore {
+  if (customAdminFirestore) {
+    return customAdminFirestore;
+  }
+  const adminApp = getFirebaseAuthAdmin();
+  const databaseId = resolveFirestoreDatabaseId();
+  return getFirestore(adminApp, databaseId);
+}
+
+let customTokenVerifier: ((token: string) => Promise<{ uid: string }>) | null = null;
+function setCustomTokenVerifierForTesting(verifier: ((token: string) => Promise<{ uid: string }>) | null) {
+  customTokenVerifier = verifier;
+}
+
+interface AuthenticatedRequest extends express.Request {
+  verifiedUid?: string;
+}
+
+async function authenticateToken(
+  req: AuthenticatedRequest,
+  res: express.Response,
+  next: express.NextFunction
+) {
+  const reqId = crypto.randomUUID();
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'unauthenticated',
+      error: 'Yêu cầu mã xác thực đăng nhập (Bearer Token).',
+    });
+  }
+
+  const token = authHeader.split('Bearer ')[1]?.trim();
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'unauthenticated',
+      error: 'Mã xác thực không được để trống.',
+    });
+  }
+
+  try {
+    let decodedUid: string;
+    if (customTokenVerifier) {
+      const decoded = await customTokenVerifier(token);
+      if (!decoded || !decoded.uid) {
+        throw new Error('INVALID_TOKEN');
+      }
+      decodedUid = decoded.uid;
+    } else {
+      const adminApp = getFirebaseAuthAdmin();
+      const auth = getAuth(adminApp);
+      const decoded = await auth.verifyIdToken(token);
+      if (!decoded || !decoded.uid) {
+        throw new Error('INVALID_TOKEN');
+      }
+      decodedUid = decoded.uid;
+    }
+
+    // UID obtained EXCLUSIVELY from decoded token, never client input
+    req.verifiedUid = decodedUid;
+    next();
+  } catch (err: any) {
+    const code = String(err?.code || '');
+    const msg = String(err?.message || '');
+
+    if (
+      code === 'app/network-error' ||
+      code === 'auth/network-request-failed' ||
+      code === 'unavailable' ||
+      msg.includes('ETIMEDOUT') ||
+      msg.includes('ECONNREFUSED')
+    ) {
+      return res.status(503).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'unavailable',
+        error: 'Dịch vụ xác thực tạm thời không khả dụng. Vui lòng thử lại sau.',
+      });
+    }
+
+    return res.status(401).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'unauthenticated',
+      error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.',
+    });
+  }
+}
+
+function normalizeProfileData(docId: string, rawData: Record<string, any>) {
+  let createdAtStr: string | undefined = undefined;
+  if (rawData.createdAt) {
+    if (typeof rawData.createdAt.toDate === 'function') {
+      createdAtStr = rawData.createdAt.toDate().toISOString();
+    } else if (typeof rawData.createdAt === 'string') {
+      createdAtStr = rawData.createdAt;
+    }
+  }
+
+  let updatedAtStr: string | undefined = undefined;
+  if (rawData.updatedAt) {
+    if (typeof rawData.updatedAt.toDate === 'function') {
+      updatedAtStr = rawData.updatedAt.toDate().toISOString();
+    } else if (typeof rawData.updatedAt === 'string') {
+      updatedAtStr = rawData.updatedAt;
+    }
+  }
+
+  const businessName = String(rawData.businessName || rawData.name || '').trim();
+  const taxCode = String(rawData.taxCode || '').trim();
+  const ownerFullName = String(rawData.ownerFullName || '').trim();
+  const businessAddress = String(rawData.businessAddress || rawData.province || '').trim();
+  const industry = String(rawData.industry || '').trim();
+  const registrationNumber = rawData.registrationNumber ? String(rawData.registrationNumber).trim() : undefined;
+  const businessType = rawData.businessType && ['Bán hàng hóa', 'Dịch vụ', 'Sản xuất', 'Khác'].includes(rawData.businessType)
+    ? rawData.businessType
+    : undefined;
+
+  return {
+    id: docId || 'main',
+    businessName,
+    taxCode,
+    ownerFullName,
+    businessAddress,
+    industry,
+    ...(registrationNumber ? { registrationNumber } : {}),
+    ...(businessType ? { businessType } : {}),
+    name: businessName,
+    province: businessAddress,
+    ...(createdAtStr ? { createdAt: createdAtStr } : {}),
+    ...(updatedAtStr ? { updatedAt: updatedAtStr } : {}),
+  };
+}
+
+async function withDbTimeout<T>(promise: Promise<T>, timeoutMs = 8000): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const err: any = new Error('DATABASE_DEADLINE_EXCEEDED');
+      err.code = 'deadline-exceeded';
+      reject(err);
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([promise, timeoutPromise]);
+  } finally {
+    clearTimeout(timer!);
+  }
+}
+
+// Safe diagnostic endpoint (no secrets, no credentials, no user PII)
+app.get('/api/config-check', async (_req, res) => {
+  const reqId = crypto.randomUUID();
+  try {
+    const projectId = resolveFirebaseAuthProjectId();
+    if (!projectId) {
+      return res.status(500).json({
+        success: false,
+        requestId: reqId,
+        firebaseAdminInitialized: false,
+        projectIdResolved: false,
+        firestoreReachable: false,
+        error: 'Mã dự án Firebase chưa được cấu hình.',
+      });
+    }
+
+    const adminApp = getFirebaseAuthAdmin();
+    const db = getAdminFirestore();
+    const databaseId = resolveFirestoreDatabaseId();
+
+    let firestoreReachable = false;
+    try {
+      const testTimeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('TIMEOUT')), 4000)
+      );
+      await Promise.race([
+        db.collection('_health').doc('ping').get(),
+        testTimeout,
+      ]);
+      firestoreReachable = true;
+    } catch {
+      firestoreReachable = false;
+    }
+
+    return res.json({
+      success: true,
+      requestId: reqId,
+      firebaseAdminInitialized: !!adminApp,
+      projectIdResolved: true,
+      firestoreReachable,
+      databaseId,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      requestId: reqId,
+      firebaseAdminInitialized: false,
+      projectIdResolved: false,
+      firestoreReachable: false,
+      error: 'Lỗi kiểm tra cấu hình.',
+    });
+  }
+});
+
+// GET /api/profile
+app.get('/api/profile', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  const reqId = crypto.randomUUID();
+  const startTime = Date.now();
+  const verifiedUid = req.verifiedUid!;
+
+  try {
+    const db = getAdminFirestore();
+    const docRef = db.collection('users').doc(verifiedUid).collection('profile').doc('main');
+    const docSnap = await withDbTimeout(docRef.get(), 8000);
+
+    const duration = Date.now() - startTime;
+    console.log(`[Profile] ReqId: ${reqId} | Op: GET | Duration: ${duration}ms | Status: 200 | Exists: ${docSnap.exists}`);
+
+    if (!docSnap.exists) {
+      return res.status(200).json({
+        success: true,
+        profile: null,
+      });
+    }
+
+    const normalized = normalizeProfileData('main', docSnap.data() || {});
+    return res.status(200).json({
+      success: true,
+      profile: normalized,
+    });
+  } catch (err: any) {
+    const duration = Date.now() - startTime;
+    const code = err?.code || '';
+    const msg = err?.message || '';
+
+    if (code === 'deadline-exceeded' || msg.includes('DEADLINE_EXCEEDED') || msg.includes('DATABASE_DEADLINE_EXCEEDED') || msg.includes('timeout')) {
+      console.warn(`[Profile] ReqId: ${reqId} | Op: GET | Duration: ${duration}ms | Status: 503 | Code: deadline-exceeded`);
+      return res.status(503).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'deadline-exceeded',
+        error: 'Không thể kết nối đến cơ sở dữ liệu trong thời gian cho phép. Vui lòng thử lại.',
+      });
+    }
+
+    if (code === 'permission-denied' || code === 7 || msg.includes('PERMISSION_DENIED')) {
+      console.warn(`[Profile] ReqId: ${reqId} | Op: GET | Duration: ${duration}ms | Status: 403 | Code: permission-denied`);
+      return res.status(403).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'permission-denied',
+        error: 'Từ chối quyền truy cập cơ sở dữ liệu.',
+      });
+    }
+
+    if (code === 'unavailable' || code === 14 || msg.includes('UNAVAILABLE')) {
+      console.warn(`[Profile] ReqId: ${reqId} | Op: GET | Duration: ${duration}ms | Status: 503 | Code: unavailable`);
+      return res.status(503).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'unavailable',
+        error: 'Cơ sở dữ liệu tạm thời không khả dụng. Vui lòng thử lại sau.',
+      });
+    }
+
+    console.error(`[Profile] ReqId: ${reqId} | Op: GET | Duration: ${duration}ms | Status: 500 | Code: internal`);
+    return res.status(500).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'unexpected-error',
+      error: 'Đã xảy ra lỗi máy chủ khi truy vấn hồ sơ.',
+    });
+  }
+});
+
+const ALLOWED_PROFILE_KEYS = new Set([
+  'businessName',
+  'taxCode',
+  'ownerFullName',
+  'businessAddress',
+  'industry',
+  'registrationNumber',
+  'businessType',
+  'name',
+  'province',
+  'id',
+  'uid',
+]);
+
+// PUT /api/profile
+app.put('/api/profile', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  const reqId = crypto.randomUUID();
+  const startTime = Date.now();
+  const verifiedUid = req.verifiedUid!;
+
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: 'Dữ liệu hồ sơ gửi lên không đúng định dạng JSON.',
+    });
+  }
+
+  // 1. Reject unknown fields
+  const bodyKeys = Object.keys(body);
+  const unknownKey = bodyKeys.find((k) => !ALLOWED_PROFILE_KEYS.has(k));
+  if (unknownKey) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: `Trường dữ liệu không hợp lệ: ${unknownKey}`,
+    });
+  }
+
+  // 2. Normalize and validate businessName
+  const rawBusinessName = body.businessName !== undefined ? body.businessName : body.name;
+  const businessName = typeof rawBusinessName === 'string' ? rawBusinessName.trim() : '';
+  if (!businessName || businessName.length < 2 || businessName.length > 250) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: 'Tên hộ kinh doanh phải từ 2 đến 250 ký tự.',
+    });
+  }
+
+  // 3. Normalize and validate taxCode (10 or 13 digits)
+  const rawTaxCode = typeof body.taxCode === 'string' ? body.taxCode.trim() : '';
+  const taxCheck = validateTaxCode(rawTaxCode);
+  if (!taxCheck.isValid) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: taxCheck.error || 'Mã số thuế phải có đúng 10 hoặc 13 chữ số.',
+    });
+  }
+  const cleanTaxCode = taxCheck.normalized;
+
+  // 4. Validate ownerFullName
+  const ownerFullName = typeof body.ownerFullName === 'string' ? body.ownerFullName.trim() : '';
+  if (!ownerFullName || ownerFullName.length > 200) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: 'Họ và tên chủ hộ/người đại diện không được để trống và không quá 200 ký tự.',
+    });
+  }
+
+  // 5. Validate businessAddress
+  const rawAddress = body.businessAddress !== undefined ? body.businessAddress : body.province;
+  const businessAddress = typeof rawAddress === 'string' ? rawAddress.trim() : '';
+  if (!businessAddress || businessAddress.length > 500) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: 'Địa chỉ kinh doanh không được để trống và không quá 500 ký tự.',
+    });
+  }
+
+  // 6. Validate industry
+  const industry = typeof body.industry === 'string' ? body.industry.trim() : '';
+  if (!industry || industry.length > 300) {
+    return res.status(400).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'invalid_profile',
+      error: 'Ngành nghề kinh doanh chính không được để trống và không quá 300 ký tự.',
+    });
+  }
+
+  // 7. Optional registrationNumber
+  const registrationNumber = typeof body.registrationNumber === 'string' && body.registrationNumber.trim()
+    ? body.registrationNumber.trim()
+    : undefined;
+
+  // 8. businessType restricted to: 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác'
+  let businessType: string | undefined = undefined;
+  if (body.businessType !== undefined && body.businessType !== null && body.businessType !== '') {
+    const rawType = typeof body.businessType === 'string' ? body.businessType.trim() : '';
+    const VALID_TYPES = ['Bán hàng hóa', 'Dịch vụ', 'Sản xuất', 'Khác'];
+    if (!VALID_TYPES.includes(rawType)) {
+      return res.status(400).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'invalid_profile',
+        error: 'Loại hình kinh doanh phải là một trong: Bán hàng hóa, Dịch vụ, Sản xuất, Khác.',
+      });
+    }
+    businessType = rawType;
+  }
+
+  try {
+    const db = getAdminFirestore();
+    const docRef = db.collection('users').doc(verifiedUid).collection('profile').doc('main');
+
+    // Read existing doc to preserve createdAt
+    const existingSnap = await withDbTimeout(docRef.get(), 8000);
+    let existingCreatedAt: any = null;
+    if (existingSnap.exists) {
+      const existingData = existingSnap.data();
+      existingCreatedAt = existingData?.createdAt || null;
+    }
+
+    const docToWrite: Record<string, any> = {
+      id: 'main',
+      businessName,
+      taxCode: cleanTaxCode,
+      ownerFullName,
+      businessAddress,
+      industry,
+      name: businessName,
+      province: businessAddress,
+      updatedAt: FieldValue.serverTimestamp(),
+      createdAt: existingCreatedAt || FieldValue.serverTimestamp(),
+    };
+
+    if (registrationNumber) {
+      docToWrite.registrationNumber = registrationNumber;
+    }
+    if (businessType) {
+      docToWrite.businessType = businessType;
+    }
+
+    // Write to Firestore with timeout
+    await withDbTimeout(docRef.set(docToWrite, { merge: true }), 10000);
+
+    // Read back after write confirms
+    const savedSnap = await withDbTimeout(docRef.get(), 5000);
+    const savedData = savedSnap.exists ? savedSnap.data()! : docToWrite;
+
+    const normalized = normalizeProfileData('main', savedData);
+
+    const duration = Date.now() - startTime;
+    console.log(`[Profile] ReqId: ${reqId} | Op: PUT | Duration: ${duration}ms | Status: 200`);
+
+    return res.status(200).json({
+      success: true,
+      profile: normalized,
+    });
+  } catch (err: any) {
+    const duration = Date.now() - startTime;
+    const code = err?.code || '';
+    const msg = err?.message || '';
+
+    if (code === 'deadline-exceeded' || msg.includes('DEADLINE_EXCEEDED') || msg.includes('DATABASE_DEADLINE_EXCEEDED') || msg.includes('timeout')) {
+      console.warn(`[Profile] ReqId: ${reqId} | Op: PUT | Duration: ${duration}ms | Status: 503 | Code: deadline-exceeded`);
+      return res.status(503).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'deadline-exceeded',
+        error: 'Không thể kết nối đến cơ sở dữ liệu trong thời gian cho phép. Vui lòng thử lại.',
+      });
+    }
+
+    if (code === 'permission-denied' || code === 7 || msg.includes('PERMISSION_DENIED')) {
+      console.warn(`[Profile] ReqId: ${reqId} | Op: PUT | Duration: ${duration}ms | Status: 403 | Code: permission-denied`);
+      return res.status(403).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'permission-denied',
+        error: 'Từ chối quyền lưu vào cơ sở dữ liệu.',
+      });
+    }
+
+    if (code === 'unavailable' || code === 14 || msg.includes('UNAVAILABLE')) {
+      console.warn(`[Profile] ReqId: ${reqId} | Op: PUT | Duration: ${duration}ms | Status: 503 | Code: unavailable`);
+      return res.status(503).json({
+        success: false,
+        requestId: reqId,
+        errorCode: 'unavailable',
+        error: 'Cơ sở dữ liệu tạm thời không khả dụng. Vui lòng thử lại sau.',
+      });
+    }
+
+    console.error(`[Profile] ReqId: ${reqId} | Op: PUT | Duration: ${duration}ms | Status: 500 | Code: internal`);
+    return res.status(500).json({
+      success: false,
+      requestId: reqId,
+      errorCode: 'unexpected-error',
+      error: 'Đã xảy ra lỗi máy chủ khi lưu hồ sơ.',
+    });
+  }
 });
 
 // Deterministic Currency parser
@@ -1050,5 +1560,11 @@ export {
   getFirebaseAdmin, 
   resolveFirebaseAuthProjectId, 
   validateFirebaseProjectConfig,
-  normalizeFirebaseProjectId
+  normalizeFirebaseProjectId,
+  authenticateToken,
+  resolveFirestoreDatabaseId,
+  getAdminFirestore,
+  setCustomAdminFirestoreForTesting,
+  setCustomTokenVerifierForTesting,
+  normalizeProfileData
 };
