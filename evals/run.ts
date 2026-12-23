@@ -104,7 +104,7 @@ const summary = summarize(rows.map((r) => r.score));
 const latencies = done.map((r) => r.usage.latencyMs);
 const costs = done.map((r) => r.usage.costUsd);
 const report = {
-  variant: args.variant, model: args.model, split: args.split, ranAt: new Date().toISOString().slice(0, 10),
+  variant: args.variant, model: args.model, split: args.split, ranAt: new Date().toLocaleDateString('sv'),
   ...summary,
   callsFailed: failed.length,
   latencyMs: { p50: percentile(latencies, 50), p95: percentile(latencies, 95) },
@@ -116,7 +116,10 @@ const report = {
   errors: rows.flatMap((r) => r.score.errors.map((e: any) => ({ document: r.doc.id, ...e }))),
   wrongKind: rows.filter((r) => !r.score.kindCorrect).map((r) => r.doc.id),
 };
-if (!args.limit) {
+// Quá nhiều lần gọi hỏng thì đó là số đo của đường truyền, không phải của mô hình.
+const tooManyFailures = failed.length > rows.length * 0.02;
+if (tooManyFailures) console.log(`\n${failed.length}/${rows.length} lần gọi hỏng, không lưu kết quả. Chạy lại để bù, phần đã xong nằm trong cache.`);
+if (!args.limit && !tooManyFailures) {
   fs.mkdirSync(path.join(ROOT, 'results'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'results', `${args.variant}-${args.model}-${args.split}.json`), JSON.stringify(report, null, 1) + '\n');
 }

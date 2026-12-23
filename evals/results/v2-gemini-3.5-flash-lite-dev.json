@@ -1,0 +1,64 @@
+{
+ "variant": "v2",
+ "model": "gemini-3.5-flash-lite",
+ "split": "dev",
+ "ranAt": "2026-12-23",
+ "documents": 27,
+ "documentsAllCorrect": 27,
+ "kindCorrect": 27,
+ "rows": {
+  "expected": 72,
+  "matched": 72,
+  "extra": 0
+ },
+ "fieldsCorrect": 435,
+ "fieldsTotal": 435,
+ "fields": {
+  "transactionDate": {
+   "correct": 72,
+   "total": 72
+  },
+  "documentNumber": {
+   "correct": 72,
+   "total": 72
+  },
+  "amount": {
+   "correct": 72,
+   "total": 72
+  },
+  "transactionType": {
+   "correct": 72,
+   "total": 72
+  },
+  "paymentMethod": {
+   "correct": 48,
+   "total": 48
+  },
+  "partnerName": {
+   "correct": 45,
+   "total": 45
+  },
+  "partnerTaxCode": {
+   "correct": 21,
+   "total": 21
+  },
+  "direction": {
+   "correct": 33,
+   "total": 33
+  }
+ },
+ "silentErrors": 0,
+ "needlessReviews": 0,
+ "callsFailed": 0,
+ "latencyMs": {
+  "p50": 1781,
+  "p95": 9243
+ },
+ "tokensPerDocument": {
+  "input": 1810,
+  "output": 392
+ },
+ "costUsdPer1000Documents": 1.52,
+ "errors": [],
+ "wrongKind": []
+}

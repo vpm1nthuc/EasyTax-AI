@@ -28,16 +28,43 @@ Mở `http://localhost:3000`, bấm **Dùng thử, không cần đăng nhập**.
 
 Để đăng nhập Google, đồng bộ qua Firestore và đọc chứng từ bằng AI, chép `.env.example` thành `.env` rồi điền theo [CONFIGURATION.md](CONFIGURATION.md).
 
+## Đọc chứng từ chính xác đến đâu
+
+| Trên 45 chứng từ holdout | Bản cũ | Bản hiện tại |
+| --- | --- | --- |
+| Chứng từ đúng hoàn toàn | 29/45 | 45/45 |
+| Trường đúng | 88,0% (797/906) | 100,0% (906/906) |
+| Loại giao dịch đúng | 49,0% | 100,0% |
+| Số tiền đúng | 91,4% | 100,0% |
+| Trường sai mà không nhắc | 22 | 0 |
+| Chi phí mỗi 1.000 chứng từ | 2,88 USD | 2,06 USD |
+| Độ trễ trung vị | 6,4 giây | 6,5 giây |
+
+Mô hình `gemini-3.5-flash-lite`. Chứng từ thử nghiệm là ảnh **tự tạo**, sinh từ cùng bộ mẫu với tập dùng để chỉnh prompt. Con số 100% vì vậy không có nghĩa là ứng dụng đọc đúng mọi hóa đơn: trên ảnh chụp thật kết quả có thể thấp hơn. Dữ liệu, cách chấm và lệnh chạy lại: [evals/README.md](evals/README.md).
+
+Sau khi mô hình đọc, mã đối chiếu lại trước khi đưa cho người dùng:
+
+- số tiền bằng số với số tiền bằng chữ, và trước thuế + VAT − giảm giá với tổng;
+- số dư từng dòng sao kê, để phát hiện dòng thiếu hoặc sai số tiền;
+- chữ số kiểm tra của mã số thuế;
+- khoản chuyển tiền không nêu lý do thì để trống loại giao dịch cho người dùng chọn.
+
+Trường không khớp được gắn nhãn **Cần kiểm tra** và dòng sao kê đó chỉ được lưu nháp. Mỗi lần gọi AI ghi một dòng log gồm số token, độ trễ và chi phí, không kèm nội dung chứng từ.
+
 ## Cách tổ chức
 
 | Phần | Vai trò |
 | --- | --- |
 | `src/utils/taxEngine.ts` | Công thức thuế, không phụ thuộc giao diện |
 | `src/utils/documentParser.ts` | Đọc sao kê, chuẩn hóa ngày và số tiền |
+| `src/server/extraction.ts` | Prompt, schema và bước chuẩn hóa kết quả AI |
+| `src/utils/crossChecks.ts` | Đối chiếu số tiền, số dư, mã số thuế |
+| `src/server/gemini.ts` | Gọi Gemini, thử lại, tính token và chi phí |
 | `src/services/dataService.ts` | Lưu chứng từ, kho; dùng Firestore hoặc trình duyệt |
 | `src/services/excelExportService.ts` | Tạo sổ Excel |
 | `src/data/legalRules.ts` | Văn bản áp dụng và hạn nộp |
 | `server.ts` | Xác thực token Firebase, gọi Gemini, phục vụ giao diện |
+| `evals/` | Bộ chứng từ thử nghiệm và script chấm điểm |
 | `firestore.rules` | Mỗi tài khoản chỉ đọc và ghi được dữ liệu của mình |
 
 React 19, TypeScript, Vite, Tailwind CSS, Express, Firebase, ExcelJS.
