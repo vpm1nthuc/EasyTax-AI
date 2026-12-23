@@ -14,15 +14,29 @@ import {
   resolveDocumentMime,
 } from './src/utils/documentParser';
 import {
-  EXTRACTION_PROMPT,
-  EXTRACTION_REMINDER,
+  buildExtractionParts,
   EXTRACTION_SCHEMA,
+  LedgerOwner,
   normalizeExtraction,
   parseDeterministicAmount,
 } from './src/server/extraction';
+import { AiUsage, generateJson } from './src/server/gemini';
 import { validateTaxCode } from './src/utils/validation';
 
 export { parseDeterministicAmount };
+
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+
+function resolveGeminiModel(): string {
+  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  // Chủ dự án không cho dùng gemini-3.7-flash
+  return model === 'gemini-3.7-flash' ? DEFAULT_GEMINI_MODEL : model;
+}
+
+/** Một dòng JSON cho mỗi lần gọi AI để Cloud Logging lọc và cộng được. Không ghi nội dung chứng từ. */
+function logAiCall(task: string, reqId: string, usage: AiUsage, extra: Record<string, unknown> = {}) {
+  console.log(JSON.stringify({ event: 'ai_call', task, reqId, ...usage, ...extra }));
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -949,67 +963,32 @@ app.post('/api/extract-document', async (req, res) => {
       });
     }
     
-    // Default to gemini-3.5-flash-lite as recommended free-tier model
-    let model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-    if (model === 'gemini-3.7-flash') {
-      // User explicitly forbade using gemini-3.7-flash
-      model = 'gemini-3.5-flash-lite';
-    }
-
-    // 7. Initialize Gemini SDK
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
+    // 7. Gọi Gemini
+    const model = resolveGeminiModel();
+    const ai = new GoogleGenAI({ apiKey });
+    const owner: LedgerOwner | undefined = req.body.owner && typeof req.body.owner === 'object' ? req.body.owner : undefined;
+    const { parsed, usage } = await generateJson({
+      ai,
+      model,
+      schema: EXTRACTION_SCHEMA,
+      parts: buildExtractionParts(
+        {
+          text: normalizedTextContent || undefined,
+          mimeType: resolveDocumentMime(fileMimeType, fileName),
+          base64: base64Data?.replace(/^data:[^;]+;base64,/, ''),
         },
-      },
+        owner
+      ),
     });
 
-    // 8. Build Content Parts for Gemini
-    const parts: any[] = [{ text: EXTRACTION_PROMPT }];
-
-    if (normalizedTextContent) {
-      parts.push({ text: `Dữ liệu văn bản từ tệp chứng từ/DOCX/bảng tính:\n\n${normalizedTextContent}` });
-    } else if (base64Data) {
-      const resolvedMime = resolveDocumentMime(fileMimeType, fileName);
-      const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/, '');
-
-      parts.push({
-        inlineData: {
-          mimeType: resolvedMime,
-          data: cleanBase64,
-        },
-      });
-      parts.push({
-        text: 'Hãy phân tích tệp chứng từ đính kèm và trích xuất dữ liệu kế toán vào JSON theo đúng schema đã hướng dẫn.',
-      });
-    }
-
-    parts.push({ text: EXTRACTION_REMINDER });
-
-    // 9. Request Structured Output via Gemini API
-    const response = await ai.models.generateContent({
-      model: model,
-      contents: { parts },
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: EXTRACTION_SCHEMA,
-      },
+    // 8. Chuẩn hóa và đối chiếu, không dùng AI
+    const data = normalizeExtraction(parsed, owner);
+    logAiCall('extract-document', reqId, usage, {
+      category: mimeCategory,
+      rows: data.candidates.length,
+      warnings: data.candidates.reduce((sum, c) => sum + c.warnings.length, 0),
+      needsReview: data.candidates.filter((c) => c.overallConfidence < 80).length,
     });
-
-    const rawJsonText = response.text;
-    if (!rawJsonText) {
-      throw new Error('Gemini AI không trả về dữ liệu văn bản.');
-    }
-
-    const parsedData = JSON.parse(rawJsonText);
-
-    // 10. Deterministic Validation & Normalization
-    const data = normalizeExtraction(parsedData);
-
-    const duration = Date.now() - startTime;
-    console.log(`[Extraction] ReqId: ${reqId} | Category: ${mimeCategory} | Duration: ${duration}ms | Status: 200 | Candidates: ${data.candidates.length} | Confidence: ${data.overallConfidence}%`);
 
     return res.json({ success: true, data });
   } catch (error: any) {
@@ -1094,16 +1073,6 @@ app.post('/api/extract-certificate', async (req, res) => {
       });
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-
     const prompt = `Bạn là trợ lý AI đọc Giấy chứng nhận đăng ký hộ kinh doanh tại Việt Nam.
 Hãy trích xuất thông tin thành JSON chuẩn:
 {
@@ -1120,31 +1089,18 @@ Quy tắc:
 - Không thu thập CCCD, ngày sinh, giới tính hay tài khoản ngân hàng.
 - Chỉ trả về duy nhất khối JSON hợp lệ.`;
 
-    const response = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            {
-              inlineData: {
-                data: cleanBase64,
-                mimeType: mimeType || 'image/jpeg',
-              },
-            },
-            {
-              text: prompt,
-            },
-          ],
-        },
-      ],
-      config: {
-        responseMimeType: 'application/json',
+    const certificateFields = ['businessName', 'taxCode', 'ownerFullName', 'businessAddress', 'industry', 'registrationNumber', 'businessType'];
+    const { parsed, usage } = await generateJson({
+      ai: new GoogleGenAI({ apiKey }),
+      model: resolveGeminiModel(),
+      schema: {
+        type: 'OBJECT',
+        properties: Object.fromEntries(certificateFields.map((field) => [field, { type: 'STRING' }])),
+        required: ['businessName', 'taxCode', 'ownerFullName'],
       },
+      parts: [{ inlineData: { data: cleanBase64, mimeType: mimeType || 'image/jpeg' } }, { text: prompt }],
     });
-
-    const text = response.text || '';
-    const parsed = JSON.parse(text);
+    logAiCall('extract-certificate', reqId, usage);
 
     return res.json({
       success: true,
