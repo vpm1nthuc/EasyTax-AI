@@ -38,7 +38,7 @@ service cloud.firestore {
       return data.keys().hasOnly(['id', 'businessName', 'taxCode', 'ownerFullName', 'businessAddress', 'industry', 'registrationNumber', 'businessType', 'name', 'province', 'createdAt', 'updatedAt']) &&
              (!('id' in data) || data.id == 'main') &&
              data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 250 &&
-             data.taxCode is string && (data.taxCode.size() == 10 || data.taxCode.size() == 13) &&
+             data.taxCode is string && (data.taxCode.size() == 10 || data.taxCode.size() == 12 || data.taxCode.size() == 13) &&
              data.ownerFullName is string && data.ownerFullName.size() > 0 && data.ownerFullName.size() <= 200 &&
              data.businessAddress is string && data.businessAddress.size() > 0 && data.businessAddress.size() <= 500 &&
              data.industry is string && data.industry.size() > 0 && data.industry.size() <= 300 &&
@@ -219,7 +219,7 @@ service cloud.firestore {
         allow delete: if isOwner(uid) && isValidId(docId);
       }
 
-      // Book Entries Collection (Sổ kế toán S1-HKD / S2a-HKD)
+      // Book Entries Collection (Chứng từ, nguồn của các sổ S1a/S2a/S2c-HKD)
       match /bookEntries/{entryId} {
         allow get, list: if isOwner(uid);
         allow create, update: if isOwner(uid) && isValidId(entryId) && isValidBookEntry(incoming());

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookEntry, NavigationTab, BusinessProfile, ExportTemplate } from '../../types';
+import { BookEntry, BusinessProfile, ExportTemplate } from '../../types';
 import { formatVND } from '../../utils/formatters';
 import { 
   Download, 
@@ -15,33 +15,55 @@ import {
   Layers,
   ChevronDown,
   Loader2,
-  CheckCircle2
+  Pencil,
+  Plus
 } from 'lucide-react';
-import { BUILT_IN_TEMPLATES, generateAndDownloadExcel } from '../../services/excelExportService';
-import { dataService } from '../../services/dataService';
+import {
+  LEDGER_TEMPLATES,
+  entriesInPeriod,
+  formatDateVN,
+  generateAndDownloadExcel,
+} from '../../services/excelExportService';
 
 interface LedgerBookTabProps {
   entries: BookEntry[];
   profile: BusinessProfile;
-  onNavigate: (tab: NavigationTab) => void;
   onShowToast: (type: 'success' | 'warning' | 'info', title: string, message: string) => void;
-  onDeleteEntry?: (id: string) => void;
+  onEditEntry: (entry: BookEntry) => void;
+  onAddEntry: () => void;
+  onDeleteEntry: (id: string) => Promise<void>;
 }
 
 export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
   entries,
   profile,
-  onNavigate,
   onShowToast,
+  onEditEntry,
+  onAddEntry,
   onDeleteEntry,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | 'Doanh thu' | 'Chi phí'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'draft'>('all');
-  const [selectedTemplate, setSelectedTemplate] = useState<ExportTemplate>(BUILT_IN_TEMPLATES[0]);
+  const [selectedTemplate, setSelectedTemplate] = useState<ExportTemplate>(LEDGER_TEMPLATES[0]);
   const [includeDraftsInExport, setIncludeDraftsInExport] = useState(false);
+  const [exportYear, setExportYear] = useState(new Date().getFullYear());
+  const [exportQuarter, setExportQuarter] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [isExporting, setIsExporting] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+
+  const exportOptions = {
+    year: exportYear,
+    quarter: exportQuarter || undefined,
+    includeDrafts: includeDraftsInExport,
+  };
+  const exportCount = entriesInPeriod(entries, exportOptions).length;
+  const years = [
+    ...new Set([
+      new Date().getFullYear(),
+      ...entries.map((e) => Number((e.transactionDate || '').slice(0, 4))).filter(Boolean),
+    ]),
+  ].sort((a, b) => b - a);
 
   // Filter entries
   const filteredEntries = entries.filter((e) => {
@@ -75,7 +97,7 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
         selectedTemplate,
         profile,
         entries,
-        { includeDrafts: includeDraftsInExport }
+        exportOptions
       );
       setShowExportModal(false);
       onShowToast(
@@ -93,13 +115,7 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
 
   const handleDelete = async (id: string, docNum: string) => {
     if (window.confirm(`Bạn có chắc muốn xóa chứng từ ${docNum} khỏi sổ kế toán?`)) {
-      try {
-        await dataService.deleteBookEntry(id);
-        if (onDeleteEntry) onDeleteEntry(id);
-        onShowToast('info', 'Đã xóa chứng từ', `Chứng từ ${docNum} đã được xóa thành công.`);
-      } catch (e: any) {
-        onShowToast('warning', 'Lỗi xóa', e.message);
-      }
+      await onDeleteEntry(id);
     }
   };
 
@@ -135,7 +151,7 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
             <p className={`text-xl font-bold ${netBalance >= 0 ? 'text-[#0B5AA7]' : 'text-red-600'}`}>
               {formatVND(netBalance)}
             </p>
-            <span className="text-[11px] text-slate-400">Ước tính lợi nhuận gộp</span>
+            <span className="text-[11px] text-slate-400">Tổng của các dòng đang lọc</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#0B5AA7] flex items-center justify-center">
             <DollarSign className="w-6 h-6" />
@@ -155,10 +171,17 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Mẫu số S2a-HKD (Ban hành theo Thông tư 88/2021/TT-BTC ngày 11/10/2021 của Bộ Tài chính)
+              Tất cả giao dịch. Khi xuất Excel, chọn mẫu S1a, S2a hoặc S2c-HKD theo Thông tư 152/2025/TT-BTC.
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={onAddEntry}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#0B5AA7] rounded-xl text-xs font-bold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Thêm chứng từ
+            </button>
             <button
               onClick={() => setShowExportModal(true)}
               className="flex items-center gap-2 px-4 py-2.5 bg-[#0B5AA7] hover:bg-[#083B66] text-white rounded-xl text-xs font-bold shadow-sm transition-all cursor-pointer"
@@ -239,7 +262,7 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
                   return (
                     <tr key={entry.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-3 py-3 text-center text-slate-400 font-medium">{idx + 1}</td>
-                      <td className="px-3 py-3 font-medium text-slate-900">{entry.transactionDate}</td>
+                      <td className="px-3 py-3 font-medium text-slate-900">{formatDateVN(entry.transactionDate)}</td>
                       <td className="px-3 py-3 text-slate-700 font-mono text-[11px]">{entry.documentNumber}</td>
                       <td
                         className="px-4 py-3 text-slate-800 max-w-[280px] truncate"
@@ -253,8 +276,10 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
                       <td className="px-3 py-3 text-right font-bold text-amber-700">
                         {isExp ? formatVND(entry.amount) : '-'}
                       </td>
-                      <td className="px-3 py-3 text-slate-600 max-w-[150px] truncate">
-                        {entry.partnerName || entry.paymentMethod || '-'}
+                      <td className="px-3 py-3 text-slate-600 max-w-[190px] truncate">
+                        {!isRev && !isExp && entry.amount > 0
+                          ? `${formatVND(entry.amount)}, chưa phân loại`
+                          : entry.partnerName || entry.paymentMethod || '-'}
                       </td>
                       <td className="px-3 py-3 text-center">
                         <span
@@ -269,11 +294,20 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
                       </td>
                       <td className="px-3 py-3 text-center">
                         <button
-                          onClick={() => handleDelete(entry.id, entry.documentNumber)}
-                          className="text-slate-400 hover:text-red-600 transition-colors p-1 cursor-pointer"
-                          title="Xóa dòng này"
+                          onClick={() => onEditEntry(entry)}
+                          className="text-slate-500 hover:text-[#0B5AA7] transition-colors p-1.5 cursor-pointer"
+                          title="Sửa dòng này"
+                          aria-label={`Sửa chứng từ ${entry.documentNumber}`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(entry.id, entry.documentNumber)}
+                          className="text-slate-500 hover:text-red-600 transition-colors p-1.5 cursor-pointer"
+                          title="Xóa dòng này"
+                          aria-label={`Xóa chứng từ ${entry.documentNumber}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </td>
                     </tr>
@@ -310,7 +344,7 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
       {/* EXPORT EXCEL MODAL */}
       {showExportModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 space-y-5">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="w-5 h-5 text-[#0B5AA7]" />
@@ -330,11 +364,11 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
                   Chọn mẫu biểu sổ kế toán quy định
                 </label>
                 <div className="space-y-2">
-                  {BUILT_IN_TEMPLATES.map((tpl) => (
+                  {LEDGER_TEMPLATES.map((tpl) => (
                     <label
-                      key={tpl.id}
+                      key={tpl.code}
                       className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
-                        selectedTemplate.id === tpl.id
+                        selectedTemplate.code === tpl.code
                           ? 'border-[#0B5AA7] bg-blue-50/40 shadow-xs'
                           : 'border-slate-200 hover:bg-slate-50'
                       }`}
@@ -342,25 +376,58 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
                       <input
                         type="radio"
                         name="exportTemplate"
-                        checked={selectedTemplate.id === tpl.id}
+                        checked={selectedTemplate.code === tpl.code}
                         onChange={() => setSelectedTemplate(tpl)}
                         className="mt-1 text-[#0B5AA7]"
                       />
                       <div className="space-y-0.5">
-                        <p className="text-xs font-bold text-slate-900">{tpl.templateName}</p>
-                        <p className="text-[11px] text-slate-500">{tpl.legalReferenceNumber} • {tpl.applicableScenario}</p>
+                        <p className="text-xs font-bold text-slate-900">{tpl.code}: {tpl.name}</p>
+                        <p className="text-[11px] text-slate-500">{tpl.applicableScenario}</p>
                       </div>
                     </label>
                   ))}
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs font-bold text-slate-700 space-y-1">
+                  <span>Năm</span>
+                  <select
+                    value={exportYear}
+                    onChange={(e) => setExportYear(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-normal bg-white"
+                  >
+                    {years.map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-xs font-bold text-slate-700 space-y-1">
+                  <span>Kỳ</span>
+                  <select
+                    value={exportQuarter}
+                    onChange={(e) => setExportQuarter(Number(e.target.value) as 0 | 1 | 2 | 3 | 4)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-normal bg-white"
+                  >
+                    <option value={0}>Cả năm (có dòng thuế)</option>
+                    {[1, 2, 3, 4].map((q) => (
+                      <option key={q} value={q}>Quý {q}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p className="text-xs text-slate-600">
+                {exportCount > 0
+                  ? `Kỳ này có ${exportCount} giao dịch.`
+                  : 'Kỳ này chưa có giao dịch nào để xuất.'}
+              </p>
+
               <div className="space-y-2 pt-2 border-t border-slate-100">
                 <label className="text-xs font-bold text-slate-700 uppercase">Thông tin hộ kinh doanh trên sổ</label>
                 <div className="p-3 bg-slate-50 rounded-xl text-xs space-y-1 text-slate-600 border border-slate-200">
-                  <p><span className="font-semibold text-slate-800">Tên hộ KD:</span> {profile.name || '(Chưa cập nhật)'}</p>
+                  <p><span className="font-semibold text-slate-800">Tên hộ KD:</span> {profile.businessName || '(Chưa cập nhật)'}</p>
                   <p><span className="font-semibold text-slate-800">Mã số thuế:</span> {profile.taxCode || '(Chưa cập nhật)'}</p>
-                  <p><span className="font-semibold text-slate-800">Địa chỉ:</span> {profile.province || '(Chưa cập nhật)'}</p>
+                  <p><span className="font-semibold text-slate-800">Địa chỉ:</span> {profile.businessAddress || '(Chưa cập nhật)'}</p>
                 </div>
               </div>
 
@@ -387,7 +454,7 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
               </button>
               <button
                 onClick={handleExport}
-                disabled={isExporting}
+                disabled={isExporting || exportCount === 0}
                 className="px-5 py-2.5 bg-[#0B5AA7] hover:bg-[#083B66] text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}

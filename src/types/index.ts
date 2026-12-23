@@ -1,4 +1,6 @@
-export type NavigationTab = 'home' | 'overview' | 'workflow' | 'ledger' | 'inventory' | 'regulations' | 'feedback' | 'impact';
+import type { BusinessTaxCategory } from '../utils/taxEngine';
+
+export type NavigationTab = 'home' | 'overview' | 'workflow' | 'ledger' | 'inventory' | 'regulations' | 'feedback';
 
 export type BusinessType = 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác';
 
@@ -18,6 +20,9 @@ export interface BusinessProfile {
   updatedAt?: string;
 }
 
+/** Các nhóm chi phí hợp lý của Mẫu S2c-HKD, Thông tư 152/2025/TT-BTC. */
+export type ExpenseCategory = 'materials' | 'labour' | 'depreciation' | 'services' | 'interest' | 'other';
+
 export interface BookEntry {
   id: string;
   transactionDate: string; // YYYY-MM-DD
@@ -31,6 +36,10 @@ export interface BookEntry {
   status: 'confirmed' | 'draft';
   source?: 'upload' | 'sample' | 'manual' | 'gemini';
   documentFingerprint?: string;
+  /** Nhóm ngành nghề tính thuế, chỉ dùng cho doanh thu. */
+  taxCategory?: BusinessTaxCategory;
+  /** Nhóm chi phí, chỉ dùng cho chi phí. */
+  expenseCategory?: ExpenseCategory;
   linkedComboId?: string;
   linkedComboName?: string;
   linkedComboQuantity?: number;
@@ -86,19 +95,6 @@ export interface ComboRecipe {
   updatedAt?: string | number;
 }
 
-export interface ImpactMetrics {
-  id?: string;
-  totalDocumentsProcessed: number;
-  confirmedEntries: number;
-  minutesSaved: number;
-  estimatedCostSavedVND?: number;
-  fieldsCorrected: number;
-  fieldsCorrectedByHumans?: number;
-  workflowCompletionRate: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 export interface LegalRule {
   id: string;
   title: string;
@@ -133,22 +129,9 @@ export interface UserFeedback {
 }
 
 export interface ExportTemplate {
-  id: string;
-  templateId: string;
-  templateCode: string;
-  templateName: string;
-  legalReferenceTitle: string;
-  legalReferenceNumber: string;
-  effectiveFrom: string;
-  effectiveTo: string;
-  officialSourceTitle: string;
-  officialSourceUrl: string;
-  reviewStatus: 'verified' | 'draft' | 'review_required';
+  code: 'S1a-HKD' | 'S2a-HKD' | 'S2c-HKD';
+  name: string;
   applicableScenario: string;
-  requiredProfileFields: string[];
-  requiredEntryFields: string[];
-  groupingRule: 'daily' | 'monthly' | 'custom';
-  layoutDefinition?: any;
 }
 
 export interface ExtractedCandidate {
@@ -167,6 +150,8 @@ export interface ExtractedCandidate {
   fieldConfidence: Record<string, number>;
   warnings: string[];
   missingFields: string[];
+  taxCategory?: BusinessTaxCategory;
+  expenseCategory?: ExpenseCategory;
 }
 
 export interface StatementMetadata {
@@ -195,36 +180,3 @@ export interface DocumentExtractionResult {
   missingFields: string[];
   candidates?: ExtractedCandidate[];
 }
-
-export interface ExtractedField<T> {
-  value: T;
-  confidence: number;
-}
-
-export interface ExtractedTransaction {
-  documentKind?: 'single_document' | 'bank_statement' | 'transaction_list';
-  statementMetadata?: StatementMetadata;
-  sourceSheetName?: string;
-  rowNumber?: number;
-  transactionDate: ExtractedField<string>;
-  documentNumber: ExtractedField<string>;
-  description: ExtractedField<string>;
-  direction?: ExtractedField<'credit' | 'debit' | 'unknown'>;
-  transactionType: ExtractedField<'Doanh thu' | 'Chi phí' | ''>;
-  paymentMethod: ExtractedField<'Chuyển khoản' | 'Tiền mặt' | ''>;
-  amount: ExtractedField<number>;
-  partnerName: ExtractedField<string>;
-  partnerTaxCode: ExtractedField<string>;
-  overallConfidence: number;
-  warnings: string[];
-  missingFields: string[];
-  fieldConfidence?: Record<string, number>;
-  candidates?: any[];
-}
-
-export type SourceDocument = DocumentExtractionResult;
-export type InventoryMoveType = 'opening' | 'in' | 'out' | 'adjustment';
-export type NewInventoryMove = Omit<InventoryMove, 'id'> & { id?: string };
-export type ComboRecipeInput = Omit<ComboRecipe, 'id'> & { id?: string };
-export type InventoryItemInput = Omit<InventoryItem, 'id'> & { id?: string };
-

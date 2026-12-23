@@ -257,6 +257,7 @@ export function normalizeTaxCode(rawTaxCode: string): string {
 /**
  * Validates a Vietnamese tax code according to national tax regulations:
  * - 10 digits for household business / main entity
+ * - 12 digits: số định danh cá nhân, thay mã số thuế của hộ kinh doanh từ 01/07/2025
  * - 13 digits for branches / dependent locations (can be formatted as 10 digits - 3 digits)
  */
 export function validateTaxCode(rawTaxCode: string): { isValid: boolean; normalized: string; error?: string } {
@@ -266,21 +267,21 @@ export function validateTaxCode(rawTaxCode: string): { isValid: boolean; normali
   }
 
   // Allow 10 digits, 13 digits, or 10 digits - 3 digits
-  const pattern = /^(\d{10}|\d{13}|\d{10}-\d{3})$/;
+  const pattern = /^(\d{10}|\d{12}|\d{13}|\d{10}-\d{3})$/;
   if (!pattern.test(trimmed)) {
     return {
       isValid: false,
       normalized: '',
-      error: 'Mã số thuế phải gồm 10 chữ số (hộ kinh doanh/doanh nghiệp) hoặc 13 chữ số (chi nhánh/địa điểm, có thể có dấu gạch ngang dạng 10 số - 3 số).',
+      error: 'Mã số thuế phải gồm 10 chữ số, 12 chữ số (số định danh cá nhân) hoặc 13 chữ số (địa điểm, có thể viết dạng 10 số - 3 số).',
     };
   }
 
   const digitsOnly = normalizeTaxCode(trimmed);
-  if (digitsOnly.length !== 10 && digitsOnly.length !== 13) {
+  if (![10, 12, 13].includes(digitsOnly.length)) {
     return {
       isValid: false,
       normalized: '',
-      error: 'Mã số thuế phải có độ dài đúng 10 hoặc 13 chữ số.',
+      error: 'Mã số thuế phải có độ dài đúng 10, 12 hoặc 13 chữ số.',
     };
   }
 

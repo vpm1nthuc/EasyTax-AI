@@ -7,7 +7,7 @@
       "properties": {
         "id": { "type": "string", "description": "Định danh hồ sơ, luôn là main" },
         "businessName": { "type": "string", "maxLength": 250, "description": "Tên hộ kinh doanh" },
-        "taxCode": { "type": "string", "maxLength": 14, "description": "Mã số thuế 10 hoặc 13 số" },
+        "taxCode": { "type": "string", "maxLength": 14, "description": "Mã số thuế 10, 12 hoặc 13 số" },
         "ownerFullName": { "type": "string", "maxLength": 200, "description": "Họ và tên chủ hộ hoặc người đại diện" },
         "businessAddress": { "type": "string", "maxLength": 500, "description": "Địa chỉ địa điểm kinh doanh" },
         "industry": { "type": "string", "maxLength": 300, "description": "Ngành nghề kinh doanh chính" },
@@ -20,7 +20,7 @@
     },
     "BookEntry": {
       "title": "BookEntry",
-      "description": "Bản ghi sổ kế toán Mẫu S1-HKD theo Thông tư 152/2025/TT-BTC",
+      "description": "Chứng từ doanh thu, chi phí; là nguồn để xuất sổ S1a, S2a, S2c-HKD",
       "type": "object",
       "properties": {
         "transactionDate": { "type": "string", "maxLength": 10, "description": "Ngày giao dịch YYYY-MM-DD" },
@@ -127,7 +127,7 @@
     },
     "/users/{userId}/bookEntries/{entryId}": {
       "schema": "BookEntry",
-      "description": "Các dòng sổ kế toán S1-HKD của hộ kinh doanh"
+      "description": "Chứng từ doanh thu, chi phí của hộ kinh doanh"
     },
     "/users/{userId}/inventoryItems/{itemId}": {
       "schema": "InventoryItem",

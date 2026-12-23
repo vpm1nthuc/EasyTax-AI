@@ -29,7 +29,7 @@ Các biến này được Node.js/Express đọc từ `process.env` khi máy ch�
 | Tên biến | Bắt buộc | Mô tả |
 | :--- | :---: | :--- |
 | `GEMINI_API_KEY` | Có | Google Gemini AI API Key dùng để trích xuất hóa đơn và chứng từ qua Gemini model |
-| `GEMINI_MODEL` | Tùy chọn | Model AI sử dụng (mặc định: `gemini-2.5-flash`) |
+| `GEMINI_MODEL` | Tùy chọn | Model AI sử dụng (mặc định: `gemini-3.5-flash-lite`) |
 | `GOOGLE_CLOUD_PROJECT` | Tự động | Tự động gán bởi hạ tầng Google Cloud Run khi dịch vụ chạy |
 | `FIREBASE_PROJECT_ID` | Tùy chọn | Dự phòng cho Firebase Admin nếu không dùng `GOOGLE_CLOUD_PROJECT` |
 | `FIREBASE_AUTH_PROJECT_ID`| Tùy chọn | Dự phòng xác thực ID Token người dùng cho Firebase Admin |
@@ -55,7 +55,7 @@ Các biến này được Node.js/Express đọc từ `process.env` khi máy ch�
 1. Vào **Google Cloud Console** > **Cloud Run** > Chọn service `kede-ai`.
 2. Bấm **Edit & Deploy New Revision** > Thẻ **Variables & Secrets**:
    * **Variables**:
-     * `GEMINI_MODEL`: `gemini-2.5-flash`
+     * `GEMINI_MODEL`: `gemini-3.5-flash-lite`
      * `NODE_ENV`: `production`
    * **Secrets** (khuyến nghị dùng Secret Manager):
      * `GEMINI_API_KEY`: Tham chiếu secret đã lưu trong Secret Manager.

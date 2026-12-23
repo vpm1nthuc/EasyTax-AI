@@ -1,13 +1,10 @@
-import { 
-  collection, 
-  doc, 
-  getDoc, 
+import {
+  collection,
+  doc,
   getDocs,
-  setDoc, 
-  deleteDoc, 
-  onSnapshot, 
-  query, 
-  orderBy 
+  onSnapshot,
+  setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 import { db, getCurrentUserIdToken } from '../lib/firebase';
 import { 
@@ -16,16 +13,17 @@ import {
   InventoryItem, 
   InventoryMove, 
   ComboRecipe, 
-  UserFeedback,
-  ExportTemplate 
+  UserFeedback
 } from '../types';
 import { 
   computeDocumentFingerprint, 
   validateConfirmedEntry,
-  validateBusinessProfile,
-  validateTaxCode
+  validateBusinessProfile
 } from '../utils/validation';
-import { BUILT_IN_TEMPLATES } from './excelExportService';
+import { LocalWorkspace, WorkspaceCollection } from './localWorkspace';
+
+/** uid giả dùng khi làm việc với sổ lưu trong trình duyệt. */
+export const LOCAL_USER_ID = 'local';
 
 /**
  * Detects whether the app is running in AI Studio preview or production Cloud Run.
@@ -178,33 +176,25 @@ export interface RealDashboardMetrics {
   currentMonthDraftCount: number;
 }
 
-export const CURATED_PUBLIC_FEEDBACKS: UserFeedback[] = [
-  {
-    id: 'fb_pub_01',
-    rating: 5,
-    feedbackText: 'Trích xuất hóa đơn điện tử và phiếu chi rất chuẩn xác. Tự động gom dữ liệu vào mẫu S2a-HKD theo Thông tư 88. Rất tiện lợi cho hộ kinh doanh đồ uống của tôi!',
-    category: 'Trích xuất chứng từ & Lập sổ',
-    submittedAt: '15/08/2026',
-  },
-  {
-    id: 'fb_pub_02',
-    rating: 5,
-    feedbackText: 'Tính năng xuất file Excel chuẩn mẫu biểu của Bộ Tài chính, đầy đủ công thức và thông tin hộ kinh doanh. Nộp số liệu báo cáo thuế nhanh hơn hẳn.',
-    category: 'Xuất file Excel S2a-HKD',
-    submittedAt: '22/08/2026',
-  },
-  {
-    id: 'fb_pub_03',
-    rating: 5,
-    feedbackText: 'Giao diện thuần Việt, dễ hiểu, không bắt khai báo thông tin cá nhân nhạy cảm như CCCD hay tài khoản ngân hàng. Rất an tâm khi sử dụng.',
-    category: 'Bảo mật & Quyền riêng tư',
-    submittedAt: '28/08/2026',
-  },
-];
+const sortByDateDesc = (entries: BookEntry[]) =>
+  [...entries].sort((a, b) => (b.transactionDate || '').localeCompare(a.transactionDate || ''));
+
+const linkedMoveId = (entryId: string, materialId: string) => `mv_${entryId}_${materialId}`;
+
+function isMoveOfEntry(move: InventoryMove, entry: BookEntry): boolean {
+  if (move.id.startsWith(`mv_${entry.id}_`)) return true;
+  // Phiếu tạo bởi phiên bản cũ chỉ liên kết qua số chứng từ.
+  return (
+    /^move_(in|out)_/.test(move.id) &&
+    Boolean(move.relatedDocumentId) &&
+    move.relatedDocumentId === entry.documentNumber
+  );
+}
 
 export class DataService {
   private userId: string | null = null;
   private activeUnsubscribers: Array<() => void> = [];
+  private local: LocalWorkspace | null = null;
 
   /**
    * Set authenticated user UID.
@@ -214,7 +204,20 @@ export class DataService {
     if (this.userId !== uid) {
       this.unsubscribeAll();
       this.userId = uid;
+      this.local = null;
     }
+  }
+
+  // --- Sổ lưu trong trình duyệt (không đăng nhập) ---
+
+  public openLocalWorkspace(workspace: LocalWorkspace): void {
+    this.setAuthUser(null);
+    this.userId = LOCAL_USER_ID;
+    this.local = workspace;
+  }
+
+  public isLocal(): boolean {
+    return this.local !== null;
   }
 
   /**
@@ -255,6 +258,7 @@ export class DataService {
    * Returns null if no profile exists yet.
    */
   public async loadProfile(): Promise<BusinessProfile | null> {
+    if (this.local) return this.local.profile;
     if (!this.userId) {
       return null;
     }
@@ -300,6 +304,17 @@ export class DataService {
     }
 
     const clean = validation.cleanedData;
+    if (this.local) {
+      const now = new Date().toISOString();
+      const saved: BusinessProfile = {
+        id: 'main',
+        ...clean,
+        createdAt: this.local.profile?.createdAt || now,
+        updatedAt: now,
+      };
+      this.local.setProfile(saved);
+      return saved;
+    }
     const startTime = Date.now();
 
     const payload: Record<string, any> = {
@@ -431,24 +446,30 @@ export class DataService {
     return response;
   }
 
-  // --- Book Entry Operations ---
+  // --- Truy cập dữ liệu dùng chung cho Firestore và sổ trong trình duyệt ---
 
-  public async loadBookEntries(): Promise<BookEntry[]> {
-    if (!this.userId || !db) {
-      return [];
+  private requireStore(action: string): void {
+    if (!this.local && (!this.userId || !db)) {
+      throw new Error(`Vui lòng đăng nhập để ${action}.`);
     }
+  }
+
+  private async loadCollection<T extends { id: string }>(name: WorkspaceCollection): Promise<T[]> {
+    if (this.local) return this.local.list<T>(name);
+    if (!this.userId || !db) return [];
 
     const startTime = Date.now();
     try {
-      const entriesRef = collection(db, 'users', this.userId, 'bookEntries');
-      const q = query(entriesRef, orderBy('transactionDate', 'desc'));
-      const snap = await withTimeout(getDocs(q), 8000, 'loadBookEntries timeout');
-      const list: BookEntry[] = [];
-      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as BookEntry));
-      logDiagnostic('loadBookEntries', 'success', { durationMs: Date.now() - startTime });
+      const snap = await withTimeout(
+        getDocs(collection(db, 'users', this.userId, name)),
+        8000,
+        `load ${name} timeout`
+      );
+      const list = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as T);
+      logDiagnostic(`load:${name}`, 'success', { durationMs: Date.now() - startTime });
       return list;
     } catch (err: any) {
-      logDiagnostic('loadBookEntries', 'failure', {
+      logDiagnostic(`load:${name}`, 'failure', {
         durationMs: Date.now() - startTime,
         errorCode: err?.code || 'unknown',
       });
@@ -456,68 +477,113 @@ export class DataService {
     }
   }
 
-  public subscribeBookEntries(
-    callback: (entries: BookEntry[]) => void,
+  private subscribeCollection<T extends { id: string }>(
+    name: WorkspaceCollection,
+    callback: (items: T[]) => void,
     onError?: (err: any) => void
   ): () => void {
-    if (!this.userId || !db) {
+    let unsub: () => void;
+    if (this.local) {
+      unsub = this.local.subscribe(name, callback);
+    } else if (this.userId && db) {
+      unsub = onSnapshot(
+        collection(db, 'users', this.userId, name),
+        (snapshot) => callback(snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as T)),
+        (err) => {
+          logDiagnostic(`subscribe:${name}`, 'failure', { errorCode: err?.code || 'unknown' });
+          if (onError) onError(err);
+          else callback([]);
+        }
+      );
+    } else {
       callback([]);
       return () => {};
     }
-
-    const entriesRef = collection(db, 'users', this.userId, 'bookEntries');
-    const q = query(entriesRef, orderBy('transactionDate', 'desc'));
-
-    const unsub = onSnapshot(
-      q,
-      (snapshot) => {
-        const list: BookEntry[] = [];
-        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as BookEntry));
-        callback(list);
-      },
-      (err) => {
-        logDiagnostic('subscribeBookEntries', 'failure', { errorCode: err?.code || 'unknown' });
-        if (onError) onError(err);
-        else callback([]);
-      }
-    );
-
     this.activeUnsubscribers.push(unsub);
     return unsub;
   }
 
-  public async checkDuplicateEntry(entry: {
+  /** Ghi và xóa trong một giao dịch, để sổ và kho không lệch nhau khi mất mạng giữa chừng. */
+  private async applyChanges(
+    put: Array<{ collection: WorkspaceCollection; item: { id: string } }>,
+    remove: Array<{ collection: WorkspaceCollection; id: string }> = []
+  ): Promise<void> {
+    if (this.local) {
+      this.local.apply({ put, remove });
+      return;
+    }
+    const batch = writeBatch(db!);
+    for (const { collection: name, id } of remove) {
+      batch.delete(doc(db!, 'users', this.userId!, name, id));
+    }
+    for (const { collection: name, item } of put) {
+      // Firestore từ chối giá trị undefined.
+      const clean = Object.fromEntries(Object.entries(item).filter(([, v]) => v !== undefined));
+      batch.set(doc(db!, 'users', this.userId!, name, item.id), clean);
+    }
+    await withTimeout(batch.commit(), 15000);
+  }
+
+  // --- Chứng từ ---
+
+  public async loadBookEntries(): Promise<BookEntry[]> {
+    return sortByDateDesc(await this.loadCollection<BookEntry>('bookEntries'));
+  }
+
+  public subscribeBookEntries(
+    callback: (entries: BookEntry[]) => void,
+    onError?: (err: any) => void
+  ): () => void {
+    return this.subscribeCollection<BookEntry>(
+      'bookEntries',
+      (entries) => callback(sortByDateDesc(entries)),
+      onError
+    );
+  }
+
+  /** Dấu vân tay của các chứng từ đã ghi sổ, để phát hiện trùng. */
+  public async loadConfirmedFingerprints(): Promise<Map<string, BookEntry>> {
+    const result = new Map<string, BookEntry>();
+    for (const entry of await this.loadBookEntries()) {
+      if (entry.status === 'confirmed') result.set(await this.fingerprint(entry), entry);
+    }
+    return result;
+  }
+
+  public fingerprint(entry: {
     transactionDate: string;
     documentNumber: string;
     amount: number;
     description: string;
-  }): Promise<{ isDuplicate: boolean; existingEntry?: BookEntry }> {
-    if (!this.userId) {
-      return { isDuplicate: false };
-    }
-
-    const entries = await this.loadBookEntries();
-    const targetFp = await computeDocumentFingerprint(
-      this.userId,
+  }): Promise<string> {
+    return computeDocumentFingerprint(
+      this.userId || '',
       entry.transactionDate,
       entry.documentNumber,
       entry.amount,
       entry.description
     );
-
-    const match = entries.find(
-      (e) => e.status === 'confirmed' && e.documentFingerprint === targetFp
-    );
-    return {
-      isDuplicate: Boolean(match),
-      existingEntry: match,
-    };
   }
 
-  public async saveBookEntry(entry: BookEntry): Promise<BookEntry> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để lưu chứng từ vào sổ.');
-    }
+  public async checkDuplicateEntry(entry: {
+    id?: string;
+    transactionDate: string;
+    documentNumber: string;
+    amount: number;
+    description: string;
+  }): Promise<{ isDuplicate: boolean; existingEntry?: BookEntry }> {
+    if (!this.userId) return { isDuplicate: false };
+    const match = (await this.loadConfirmedFingerprints()).get(await this.fingerprint(entry));
+    const isDuplicate = Boolean(match && match.id !== entry.id);
+    return { isDuplicate, existingEntry: isDuplicate ? match : undefined };
+  }
+
+  /**
+   * Lưu chứng từ cùng các phiếu kho đi kèm. Phiếu kho cũ của chứng từ được thay thế,
+   * nên sửa hoặc lưu lại không trừ kho hai lần. Bản nháp không động đến kho.
+   */
+  public async saveBookEntry(entry: BookEntry, moves: InventoryMove[] = []): Promise<BookEntry> {
+    this.requireStore('lưu chứng từ vào sổ');
 
     const isConfirmed = entry.status === 'confirmed';
     if (isConfirmed) {
@@ -527,232 +593,108 @@ export class DataService {
       }
     }
 
-    // Compute fingerprint for confirmed entries
-    const fingerprint = await computeDocumentFingerprint(
-      this.userId,
-      entry.transactionDate,
-      entry.documentNumber,
-      entry.amount,
-      entry.description
-    );
-
-    const savedEntry: BookEntry = {
+    const now = new Date().toISOString();
+    const saved: BookEntry = {
       ...entry,
-      documentFingerprint: fingerprint,
-      updatedAt: new Date().toISOString(),
-      createdAt: entry.createdAt || new Date().toISOString(),
+      documentFingerprint: await this.fingerprint(entry),
+      updatedAt: now,
+      createdAt: entry.createdAt || now,
     };
+    const linkedMoves = isConfirmed
+      ? moves.map((m) => ({ ...m, id: linkedMoveId(entry.id, m.materialId), createdAt: now }))
+      : [];
 
-    const docRef = doc(db, 'users', this.userId, 'bookEntries', entry.id);
-    await withTimeout(setDoc(docRef, savedEntry, { merge: true }), 15000);
-    return savedEntry;
+    await this.applyChanges(
+      [
+        { collection: 'bookEntries', item: saved },
+        ...linkedMoves.map((item) => ({ collection: 'inventoryMoves' as const, item })),
+      ],
+      await this.linkedMoveRemovals(entry.id)
+    );
+    return saved;
   }
 
+  /** Xóa chứng từ và hoàn lại các phiếu kho sinh ra từ nó. */
   public async deleteBookEntry(entryId: string): Promise<void> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để xóa chứng từ.');
-    }
-
-    const docRef = doc(db, 'users', this.userId, 'bookEntries', entryId);
-    await withTimeout(deleteDoc(docRef), 15000);
+    this.requireStore('xóa chứng từ');
+    await this.applyChanges(
+      [],
+      [{ collection: 'bookEntries', id: entryId }, ...(await this.linkedMoveRemovals(entryId))]
+    );
   }
 
-  // --- Inventory & Combos ---
+  private async linkedMoveRemovals(entryId: string) {
+    const entry = (await this.loadBookEntries()).find((e) => e.id === entryId);
+    if (!entry) return [];
+    return (await this.loadInventoryMoves())
+      .filter((move) => isMoveOfEntry(move, entry))
+      .map((move) => ({ collection: 'inventoryMoves' as const, id: move.id }));
+  }
 
-  public async loadInventory(): Promise<InventoryItem[]> {
-    if (!this.userId || !db) {
-      return [];
-    }
+  // --- Kho & định mức ---
 
-    const startTime = Date.now();
-    try {
-      const invRef = collection(db, 'users', this.userId, 'inventoryItems');
-      const snap = await withTimeout(getDocs(invRef), 8000, 'loadInventory timeout');
-      const list: InventoryItem[] = [];
-      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryItem));
-      logDiagnostic('loadInventory', 'success', { durationMs: Date.now() - startTime });
-      return list;
-    } catch (err: any) {
-      logDiagnostic('loadInventory', 'failure', {
-        durationMs: Date.now() - startTime,
-        errorCode: err?.code || 'unknown',
-      });
-      return [];
-    }
+  public loadInventory(): Promise<InventoryItem[]> {
+    return this.loadCollection<InventoryItem>('inventoryItems');
   }
 
   public subscribeInventory(
     callback: (items: InventoryItem[]) => void,
     onError?: (err: any) => void
   ): () => void {
-    if (!this.userId || !db) {
-      callback([]);
-      return () => {};
-    }
-
-    const invRef = collection(db, 'users', this.userId, 'inventoryItems');
-    const unsub = onSnapshot(
-      invRef,
-      (snapshot) => {
-        const list: InventoryItem[] = [];
-        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryItem));
-        callback(list);
-      },
-      (err) => {
-        logDiagnostic('subscribeInventory', 'failure', { errorCode: err?.code || 'unknown' });
-        if (onError) onError(err);
-        else callback([]);
-      }
-    );
-
-    this.activeUnsubscribers.push(unsub);
-    return unsub;
+    return this.subscribeCollection<InventoryItem>('inventoryItems', callback, onError);
   }
 
   public async saveInventoryItem(item: InventoryItem): Promise<InventoryItem> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để quản lý kho.');
-    }
-
-    const docRef = doc(db, 'users', this.userId, 'inventoryItems', item.id);
-    await withTimeout(setDoc(docRef, { ...item, updatedAt: new Date().toISOString() }, { merge: true }), 15000);
-    return item;
+    this.requireStore('quản lý kho');
+    const saved = { ...item, updatedAt: new Date().toISOString() };
+    await this.applyChanges([{ collection: 'inventoryItems', item: saved }]);
+    return saved;
   }
 
   public async deleteInventoryItem(itemId: string): Promise<void> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để xóa vật liệu.');
-    }
-    const docRef = doc(db, 'users', this.userId, 'inventoryItems', itemId);
-    await withTimeout(deleteDoc(docRef), 15000);
+    this.requireStore('xóa vật liệu');
+    await this.applyChanges([], [{ collection: 'inventoryItems', id: itemId }]);
   }
 
-  public async loadInventoryMoves(): Promise<InventoryMove[]> {
-    if (!this.userId || !db) {
-      return [];
-    }
-
-    const startTime = Date.now();
-    try {
-      const movesRef = collection(db, 'users', this.userId, 'inventoryMoves');
-      const snap = await withTimeout(getDocs(movesRef), 8000, 'loadInventoryMoves timeout');
-      const list: InventoryMove[] = [];
-      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryMove));
-      logDiagnostic('loadInventoryMoves', 'success', { durationMs: Date.now() - startTime });
-      return list;
-    } catch (err: any) {
-      logDiagnostic('loadInventoryMoves', 'failure', {
-        durationMs: Date.now() - startTime,
-        errorCode: err?.code || 'unknown',
-      });
-      return [];
-    }
+  public loadInventoryMoves(): Promise<InventoryMove[]> {
+    return this.loadCollection<InventoryMove>('inventoryMoves');
   }
 
   public subscribeInventoryMoves(
     callback: (moves: InventoryMove[]) => void,
     onError?: (err: any) => void
   ): () => void {
-    if (!this.userId || !db) {
-      callback([]);
-      return () => {};
-    }
-
-    const movesRef = collection(db, 'users', this.userId, 'inventoryMoves');
-    const unsub = onSnapshot(
-      movesRef,
-      (snapshot) => {
-        const list: InventoryMove[] = [];
-        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as InventoryMove));
-        callback(list);
-      },
-      (err) => {
-        logDiagnostic('subscribeInventoryMoves', 'failure', { errorCode: err?.code || 'unknown' });
-        if (onError) onError(err);
-        else callback([]);
-      }
-    );
-
-    this.activeUnsubscribers.push(unsub);
-    return unsub;
+    return this.subscribeCollection<InventoryMove>('inventoryMoves', callback, onError);
   }
 
   public async addInventoryMove(move: InventoryMove): Promise<InventoryMove> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để ghi phiếu nhập/xuất kho.');
-    }
-
-    const docRef = doc(db, 'users', this.userId, 'inventoryMoves', move.id);
-    await withTimeout(setDoc(docRef, { ...move, createdAt: new Date().toISOString() }), 15000);
-    return move;
+    this.requireStore('ghi phiếu nhập/xuất kho');
+    const saved = { ...move, createdAt: new Date().toISOString() };
+    await this.applyChanges([{ collection: 'inventoryMoves', item: saved }]);
+    return saved;
   }
 
-  public async loadCombos(): Promise<ComboRecipe[]> {
-    if (!this.userId || !db) {
-      return [];
-    }
-
-    const startTime = Date.now();
-    try {
-      const combosRef = collection(db, 'users', this.userId, 'comboRecipes');
-      const snap = await withTimeout(getDocs(combosRef), 8000, 'loadCombos timeout');
-      const list: ComboRecipe[] = [];
-      snap.forEach((d) => list.push({ ...d.data(), id: d.id } as ComboRecipe));
-      logDiagnostic('loadCombos', 'success', { durationMs: Date.now() - startTime });
-      return list;
-    } catch (err: any) {
-      logDiagnostic('loadCombos', 'failure', {
-        durationMs: Date.now() - startTime,
-        errorCode: err?.code || 'unknown',
-      });
-      return [];
-    }
+  public loadCombos(): Promise<ComboRecipe[]> {
+    return this.loadCollection<ComboRecipe>('comboRecipes');
   }
 
   public subscribeCombos(
     callback: (combos: ComboRecipe[]) => void,
     onError?: (err: any) => void
   ): () => void {
-    if (!this.userId || !db) {
-      callback([]);
-      return () => {};
-    }
-
-    const combosRef = collection(db, 'users', this.userId, 'comboRecipes');
-    const unsub = onSnapshot(
-      combosRef,
-      (snapshot) => {
-        const list: ComboRecipe[] = [];
-        snapshot.forEach((d) => list.push({ ...d.data(), id: d.id } as ComboRecipe));
-        callback(list);
-      },
-      (err) => {
-        logDiagnostic('subscribeCombos', 'failure', { errorCode: err?.code || 'unknown' });
-        if (onError) onError(err);
-        else callback([]);
-      }
-    );
-
-    this.activeUnsubscribers.push(unsub);
-    return unsub;
+    return this.subscribeCollection<ComboRecipe>('comboRecipes', callback, onError);
   }
 
   public async saveCombo(combo: ComboRecipe): Promise<ComboRecipe> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để lưu công thức định mức.');
-    }
-
-    const docRef = doc(db, 'users', this.userId, 'comboRecipes', combo.id);
-    await withTimeout(setDoc(docRef, { ...combo, updatedAt: new Date().toISOString() }, { merge: true }), 15000);
-    return combo;
+    this.requireStore('lưu công thức định mức');
+    const saved = { ...combo, updatedAt: new Date().toISOString() };
+    await this.applyChanges([{ collection: 'comboRecipes', item: saved }]);
+    return saved;
   }
 
   public async deleteCombo(comboId: string): Promise<void> {
-    if (!this.userId || !db) {
-      throw new Error('Vui lòng đăng nhập để xóa công thức.');
-    }
-    const docRef = doc(db, 'users', this.userId, 'comboRecipes', comboId);
-    await withTimeout(deleteDoc(docRef), 15000);
+    this.requireStore('xóa công thức');
+    await this.applyChanges([], [{ collection: 'comboRecipes', id: comboId }]);
   }
 
   public calculateCurrentStock(
@@ -855,31 +797,17 @@ export class DataService {
     return newFeedback;
   }
 
+  /** Góp ý do chính người đang đăng nhập đã gửi. */
   public async loadFeedbacks(): Promise<UserFeedback[]> {
-    if (!this.userId || !db) {
-      return [...CURATED_PUBLIC_FEEDBACKS];
-    }
-
-    const startTime = Date.now();
+    if (!this.userId || !db || this.local) return [];
     try {
       const fbRef = collection(db, 'users', this.userId, 'feedback');
       const snap = await withTimeout(getDocs(fbRef), 8000, 'loadFeedbacks timeout');
-      const userFeedbacks: UserFeedback[] = [];
-      snap.forEach((d) => userFeedbacks.push({ ...d.data(), id: d.id } as UserFeedback));
-      logDiagnostic('loadFeedbacks', 'success', { durationMs: Date.now() - startTime });
-      return [...userFeedbacks, ...CURATED_PUBLIC_FEEDBACKS];
+      return snap.docs.map((d) => ({ ...d.data(), id: d.id }) as UserFeedback);
     } catch (err: any) {
-      logDiagnostic('loadFeedbacks', 'failure', {
-        durationMs: Date.now() - startTime,
-        errorCode: err?.code || 'unknown',
-      });
-      return [...CURATED_PUBLIC_FEEDBACKS];
+      logDiagnostic('loadFeedbacks', 'failure', { errorCode: err?.code || 'unknown' });
+      return [];
     }
-  }
-
-  // --- Export Templates ---
-  public getTemplates(): ExportTemplate[] {
-    return [...BUILT_IN_TEMPLATES];
   }
 }
 

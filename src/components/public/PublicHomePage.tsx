@@ -7,20 +7,18 @@ import {
   ArrowRight, 
   Sparkles,
   Lock,
-  MessageSquare,
   FileText
 } from 'lucide-react';
-import { NavigationTab } from '../../types';
 
 interface PublicHomePageProps {
   onLogin: () => void;
-  onNavigate: (tab: NavigationTab) => void;
+  onTry: () => void;
   isLoggingIn?: boolean;
 }
 
 export const PublicHomePage: React.FC<PublicHomePageProps> = ({
   onLogin,
-  onNavigate,
+  onTry,
   isLoggingIn = false,
 }) => {
   return (
@@ -33,11 +31,11 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-extrabold text-[#083B66] tracking-tight leading-tight max-w-3xl mx-auto">
-          Đơn giản hóa việc lập Sổ kế toán và Kê khai thuế cho Hộ kinh doanh
+          Ghi sổ và ước tính thuế cho hộ kinh doanh
         </h1>
 
         <p className="text-base sm:text-lg text-[#64748B] max-w-2xl mx-auto leading-relaxed">
-          Tự động trích xuất hóa đơn, phiếu thu chi và sao kê ngân hàng vào Sổ chi tiết doanh thu - chi phí (Mẫu S2a-HKD) theo chuẩn Thông tư 88/2021/TT-BTC và Thông tư 152/2025/TT-BTC.
+          Đọc hóa đơn, phiếu thu chi và sao kê, ghi sổ theo mẫu của Thông tư 152/2025/TT-BTC và ước tính thuế theo quy định năm 2026.
         </p>
 
         {/* PRIMARY CALL TO ACTION */}
@@ -69,18 +67,18 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
           </button>
 
           <button
-            onClick={() => onNavigate('feedback')}
-            className="w-full sm:w-auto px-6 py-4 rounded-xl text-sm font-semibold text-[#0B5AA7] bg-white border border-[#D9E2EC] hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            onClick={onTry}
+            className="w-full sm:w-auto px-8 py-4 rounded-xl text-base font-bold text-[#0B5AA7] bg-white border-2 border-[#0B5AA7] hover:bg-blue-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
-            <MessageSquare className="w-4 h-4" />
-            <span>Xem đánh giá cộng đồng</span>
+            <span>Dùng thử, không cần đăng nhập</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
         {/* PRIVACY BADGE */}
         <div className="pt-2 flex items-center justify-center gap-2 text-xs text-[#64748B]">
           <Lock className="w-3.5 h-3.5 text-[#16875B]" />
-          <span>Bảo mật dữ liệu riêng tư trên tài khoản của bạn. Không chia sẻ bên thứ ba.</span>
+          <span>Dùng thử lưu sổ ngay trên trình duyệt. Khi đăng nhập, ảnh và PDF bạn tải lên được gửi tới Google Gemini để đọc.</span>
         </div>
       </section>
 
@@ -92,10 +90,10 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
             <FileText className="w-5 h-5" />
           </div>
           <h3 className="font-bold text-[#083B66] text-base">
-            Tự động trích xuất chứng từ
+            Đọc chứng từ
           </h3>
           <p className="text-xs text-[#64748B] leading-relaxed">
-            Hỗ trợ hình ảnh, tệp PDF hóa đơn điện tử, phiếu thu chi và sao kê ngân hàng. Trích xuất chính xác ngày tháng, số tiền, nội dung diễn giải và đối tác.
+            Sao kê Excel và CSV được đọc ngay trên máy bạn. Ảnh, PDF và DOCX do AI đọc sau khi đăng nhập. Mọi trường đều sửa được trước khi ghi sổ.
           </p>
         </div>
 
@@ -105,10 +103,10 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <h3 className="font-bold text-[#083B66] text-base">
-            Chuẩn Mẫu S2a-HKD Bộ Tài chính
+            Sổ S1a, S2a và S2c-HKD
           </h3>
           <p className="text-xs text-[#64748B] leading-relaxed">
-            Dữ liệu được hạch toán minh bạch vào Sổ chi tiết doanh thu - chi phí. Xuất tệp Excel .XLSX đầy đủ tiêu đề, mã số thuế và công thức tính toán sẵn sàng nộp thuế.
+            Xuất Excel theo bố cục in trong Thông tư 152, có công thức cộng và dòng thuế theo nhóm ngành nghề.
           </p>
         </div>
 
@@ -118,19 +116,12 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <h3 className="font-bold text-[#083B66] text-base">
-            Bảo mật & Riêng tư tuyệt đối
+            Dữ liệu tách theo tài khoản
           </h3>
           <p className="text-xs text-[#64748B] leading-relaxed">
-            Dữ liệu sổ sách và chứng từ được phân quyền độc lập theo từng tài khoản. KêDễ AI cam kết không thu thập CCCD, ngày sinh, hay tài khoản ngân hàng cá nhân.
+            Mỗi tài khoản chỉ đọc được sổ của mình. KêDễ AI không lưu tệp gốc bạn tải lên.
           </p>
         </div>
-      </section>
-
-      {/* STATUTORY DISCLAIMER */}
-      <section className="px-4 text-center">
-        <p className="text-xs text-[#64748B] italic bg-[#F4F7FA] p-3 rounded-xl border border-[#D9E2EC] max-w-2xl mx-auto">
-          “Thông tin dùng để hỗ trợ tham khảo, cần đối chiếu nguồn chính thức trước khi thực hiện.”
-        </p>
       </section>
     </div>
   );

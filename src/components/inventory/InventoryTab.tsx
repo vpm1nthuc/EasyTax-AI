@@ -189,7 +189,7 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             <h2 className="text-xl font-bold text-slate-900">Quản Lý Kho & Định Mức Combo</h2>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Tính toán tồn kho tất định (Deterministic Math), tự động xuất nguyên vật liệu khi bán combo
+            Theo dõi nhập, xuất, tồn. Bán combo thì nguyên liệu tự trừ theo định mức.
           </p>
         </div>
 
@@ -520,8 +520,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             <h3 className="font-bold text-slate-900 text-base">Thêm vật tư / hàng hóa mới</h3>
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Tên vật tư <span className="text-red-500">*</span></label>
-                <input
+                <label htmlFor="stock-field-1" className="font-bold text-slate-700">Tên vật tư <span className="text-red-500">*</span></label>
+                <input id="stock-field-1"
                   type="text"
                   placeholder="Ví dụ: Chè búp Tân Cương, Hộp thiếc..."
                   value={itemForm.name || ''}
@@ -531,8 +531,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Đơn vị tính</label>
-                  <input
+                  <label htmlFor="stock-field-2" className="font-bold text-slate-700">Đơn vị tính</label>
+                  <input id="stock-field-2"
                     type="text"
                     placeholder="Kg, Hộp, Túi..."
                     value={itemForm.unit || ''}
@@ -541,8 +541,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Tồn kho đầu kỳ</label>
-                  <input
+                  <label htmlFor="stock-field-3" className="font-bold text-slate-700">Tồn kho đầu kỳ</label>
+                  <input id="stock-field-3"
                     type="number"
                     min="0"
                     value={itemForm.openingQuantity || ''}
@@ -552,8 +552,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Mức tồn tối thiểu (Cảnh báo)</label>
-                <input
+                <label htmlFor="stock-field-4" className="font-bold text-slate-700">Mức tồn tối thiểu (Cảnh báo)</label>
+                <input id="stock-field-4"
                   type="number"
                   min="0"
                   value={itemForm.minimumQuantity || ''}
@@ -587,8 +587,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             <h3 className="font-bold text-slate-900 text-base">Thêm công thức định mức Combo</h3>
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Tên Combo sản phẩm <span className="text-red-500">*</span></label>
-                <input
+                <label htmlFor="stock-field-5" className="font-bold text-slate-700">Tên Combo sản phẩm <span className="text-red-500">*</span></label>
+                <input id="stock-field-5"
                   type="text"
                   placeholder="Ví dụ: Set Quà Trà Sen Thượng Hạng"
                   value={comboForm.name || ''}
@@ -598,8 +598,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Đơn vị bán</label>
-                <input
+                <label htmlFor="stock-field-6" className="font-bold text-slate-700">Đơn vị bán</label>
+                <input id="stock-field-6"
                   type="text"
                   placeholder="Hộp, Set, Bộ..."
                   value={comboForm.sellingUnit || ''}
@@ -610,9 +610,9 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
 
               {/* Add Ingredient to Combo */}
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-                <label className="font-bold text-slate-700">Thêm vật tư thành phần:</label>
+                <label htmlFor="stock-field-7" className="font-bold text-slate-700">Thêm vật tư thành phần:</label>
                 <div className="flex gap-2">
-                  <select
+                  <select id="stock-field-7"
                     value={newMatId}
                     onChange={(e) => setNewMatId(e.target.value)}
                     className="flex-1 p-2 rounded-lg border border-slate-300 bg-white"
@@ -709,8 +709,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
             <h3 className="font-bold text-slate-900 text-base">Ghi nhận biến động kho thủ công</h3>
             <div className="space-y-3 text-xs">
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Chọn vật tư</label>
-                <select
+                <label htmlFor="stock-field-8" className="font-bold text-slate-700">Chọn vật tư</label>
+                <select id="stock-field-8"
                   value={moveForm.materialId}
                   onChange={(e) => setMoveForm({ ...moveForm, materialId: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-slate-300 focus:outline-none"
@@ -725,8 +725,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Loại biến động</label>
-                  <select
+                  <label htmlFor="stock-field-9" className="font-bold text-slate-700">Loại biến động</label>
+                  <select id="stock-field-9"
                     value={moveForm.type}
                     onChange={(e) => setMoveForm({ ...moveForm, type: e.target.value as any })}
                     className="w-full p-2.5 rounded-xl border border-slate-300 focus:outline-none"
@@ -737,8 +737,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-700">Số lượng</label>
-                  <input
+                  <label htmlFor="stock-field-10" className="font-bold text-slate-700">Số lượng</label>
+                  <input id="stock-field-10"
                     type="number"
                     step="0.1"
                     min="0.01"
@@ -750,8 +750,8 @@ export const InventoryTab: React.FC<InventoryTabProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-700">Lý do / Ghi chú</label>
-                <input
+                <label htmlFor="stock-field-11" className="font-bold text-slate-700">Lý do / Ghi chú</label>
+                <input id="stock-field-11"
                   type="text"
                   placeholder="Ví dụ: Kiểm kê cuối tháng, hao hụt tự nhiên..."
                   value={moveForm.note}

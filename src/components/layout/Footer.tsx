@@ -14,12 +14,10 @@ export const Footer: React.FC<FooterProps> = ({ onTabChange, isSignedIn = false 
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-white">
           <span>KêDễ AI — Kế toán & Thuế Hộ Kinh Doanh Việt Nam</span>
           <span>•</span>
-          <span>Mẫu S2a-HKD Thông tư 88/2021/TT-BTC</span>
+          <span>Mẫu sổ theo Thông tư 152/2025/TT-BTC</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-          {isSignedIn ? (
-            <>
               <button
                 onClick={() => onTabChange('regulations')}
                 className="hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-xs"
@@ -27,23 +25,15 @@ export const Footer: React.FC<FooterProps> = ({ onTabChange, isSignedIn = false 
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0F8B8D]" />
                 <span>Tra cứu quy định pháp lý</span>
               </button>
-              <button
-                onClick={() => onTabChange('feedback')}
-                className="hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-xs"
-              >
-                <MessageSquare className="w-3.5 h-3.5 text-[#0F8B8D]" />
-                <span>Đánh giá & Góp ý</span>
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={() => onTabChange('feedback')}
-              className="hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-xs"
-            >
-              <MessageSquare className="w-3.5 h-3.5 text-[#0F8B8D]" />
-              <span>Xem đánh giá cộng đồng</span>
-            </button>
-          )}
+              {isSignedIn && (
+                <button
+                  onClick={() => onTabChange('feedback')}
+                  className="hover:text-white transition-colors cursor-pointer flex items-center gap-1 text-xs"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#0F8B8D]" />
+                  <span>Góp ý</span>
+                </button>
+              )}
         </div>
 
         <p className="text-[11px] text-blue-200/70 italic max-w-xl mx-auto pt-2">
