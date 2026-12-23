@@ -70,6 +70,28 @@ Sau khi mô hình đọc, mã đối chiếu lại trước khi đưa cho ngư�
 
 Trường không khớp được gắn nhãn **Cần kiểm tra** và dòng sao kê đó chỉ được lưu nháp. Mỗi lần gọi AI ghi một dòng log gồm số token, độ trễ và chi phí, không kèm nội dung chứng từ.
 
+## Trợ lý hỏi đáp
+
+Tab **Hỏi đáp** trả lời về quy định kèm điều khoản, tra số liệu trong sổ và soạn bản nháp chứng từ.
+
+![Tab Hỏi đáp: trả lời kèm điều khoản và bản nháp chờ duyệt](docs/hoi-dap.png)
+
+- **Quy định**: tìm trong toàn văn Thông tư 152/2025 và danh sách văn bản của ứng dụng (BM25). Máy chủ bỏ mọi nguồn mà mô hình chưa thật sự được đọc.
+- **Số liệu và thuế**: mô hình gọi hàm tra sổ và công thức thuế có sẵn, không tự tính. Các hàm này chạy trong trình duyệt, chỉ kết quả được gửi đi.
+- **Ghi sổ**: trợ lý chỉ soạn nháp. Người dùng mở ra, kiểm tra rồi tự bấm ghi.
+
+| Nhóm câu hỏi | Đạt |
+| --- | --- |
+| Hỏi quy định, phải dẫn đúng nguồn | 10/10 |
+| Hỏi số liệu trong sổ và ước tính thuế | 6/6 |
+| Soạn bản nháp | 4/4 |
+| Từ chối, thiếu tài liệu, câu lệnh cài trong sổ | 5/5 |
+| **Tổng** | **25/25** |
+
+Bộ 25 câu hỏi chấm bằng quy tắc trong `evals/assistant.ts`, chạy lại bằng `npm run eval:assistant`. Mô hình `gemini-3.5-flash-lite`, khoảng 1,24 USD cho 1.000 câu. Bộ câu hỏi nhỏ và cũng được dùng để chỉnh trợ lý, nên đây là kiểm tra hồi quy, không phải tỷ lệ đúng cho mọi câu hỏi.
+
+Để thử trên máy mà không cần đăng nhập, đặt `ALLOW_LOCAL_AI=true` cùng `GEMINI_API_KEY` trong `.env`. Biến này chỉ nhận yêu cầu từ chính máy đó và không có tác dụng ở production.
+
 ## Cách tổ chức
 
 | Phần | Vai trò |
@@ -77,6 +99,8 @@ Trường không khớp được gắn nhãn **Cần kiểm tra** và dòng sao 
 | `src/utils/taxEngine.ts` | Công thức thuế, không phụ thuộc giao diện |
 | `src/utils/documentParser.ts` | Đọc sao kê, chuẩn hóa ngày và số tiền |
 | `src/server/extraction.ts` | Prompt, schema và bước chuẩn hóa kết quả AI |
+| `src/server/assistant.ts`, `retrieval.ts` | Trợ lý: vòng lặp công cụ, tìm quy định, lọc nguồn |
+| `src/services/assistantTools.ts` | Công cụ tra sổ và tính thuế, chạy trong trình duyệt |
 | `src/utils/crossChecks.ts` | Đối chiếu số tiền, số dư, mã số thuế |
 | `src/server/gemini.ts` | Gọi Gemini, thử lại, tính token và chi phí |
 | `src/services/dataService.ts` | Lưu chứng từ, kho; dùng Firestore hoặc trình duyệt |

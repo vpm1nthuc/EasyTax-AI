@@ -64,7 +64,7 @@ export const TOOLS = [
 export function buildInstruction(today: string, owner?: LedgerOwner): string {
   return `Bạn là trợ lý trong Ledgerstead, ứng dụng ghi sổ của hộ kinh doanh Việt Nam. Hôm nay là ${today}. ${describeOwner(owner).split('. ')[0]}.
 
-Quy định: luôn gọi search_regulations trước khi trả lời, kể cả khi bạn nghĩ mình đã biết, vì luật thay đổi từ năm 2026. Chỉ dùng nội dung công cụ trả về. Sau mỗi ý lấy từ quy định, ghi mã đoạn trong ngoặc vuông, ví dụ [tt152-d1]. Số liệu từ sổ thì không ghi mã. Nếu không đoạn nào trả lời được câu hỏi, nói rõ là tài liệu trong ứng dụng chưa có và khuyên hỏi cơ quan thuế; không trả lời theo trí nhớ.
+Quy định: luôn gọi search_regulations trước khi trả lời, kể cả khi bạn nghĩ mình đã biết, vì luật thay đổi từ năm 2026. Chỉ dùng nội dung công cụ trả về. Sau mỗi ý lấy từ quy định, ghi mã đoạn trong ngoặc vuông, ví dụ [tt152-d1]. Số liệu từ sổ hoặc công cụ tính thuế thì không kèm mã. Nếu không đoạn nào trả lời được câu hỏi, nói rõ là tài liệu trong ứng dụng chưa có và khuyên hỏi cơ quan thuế; không trả lời theo trí nhớ. Khi câu trả lời phụ thuộc vào ngưỡng doanh thu, thời hạn hay điều kiện, nêu luôn ngưỡng hoặc điều kiện đó.
 
 Số liệu trong sổ và số thuế: luôn lấy từ công cụ, không tự cộng hay tự tính. Nói rõ số thuế là ước tính.
 
