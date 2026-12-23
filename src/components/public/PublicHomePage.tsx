@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 interface PublicHomePageProps {
-  onLogin: () => void;
+  onLogin?: () => void;
   onTry: () => void;
   isLoggingIn?: boolean;
 }
@@ -40,7 +40,7 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
 
         {/* PRIMARY CALL TO ACTION */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
+          {onLogin && <button
             onClick={onLogin}
             disabled={isLoggingIn}
             className="w-full sm:w-auto px-8 py-4 rounded-xl text-base font-bold text-white bg-[#0B5AA7] hover:bg-[#083B66] transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60"
@@ -64,7 +64,7 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
               />
             </svg>
             <span>{isLoggingIn ? 'Đang kết nối Google...' : 'Đăng nhập với Google để bắt đầu'}</span>
-          </button>
+          </button>}
 
           <button
             onClick={onTry}
@@ -78,7 +78,11 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
         {/* PRIVACY BADGE */}
         <div className="pt-2 flex items-center justify-center gap-2 text-xs text-[#64748B]">
           <Lock className="w-3.5 h-3.5 text-[#16875B]" />
-          <span>Dùng thử lưu sổ ngay trên trình duyệt. Khi đăng nhập, ảnh và PDF bạn tải lên được gửi tới Google Gemini để đọc.</span>
+          <span>
+            {onLogin
+              ? 'Dùng thử lưu sổ ngay trên trình duyệt. Khi đăng nhập, ảnh và PDF bạn tải lên được gửi tới Google Gemini để đọc.'
+              : 'Bản dùng thử lưu sổ ngay trên trình duyệt và không gửi dữ liệu đi đâu.'}
+          </span>
         </div>
       </section>
 
@@ -93,7 +97,7 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
             Đọc chứng từ
           </h3>
           <p className="text-xs text-[#64748B] leading-relaxed">
-            Sao kê Excel và CSV được đọc ngay trên máy bạn. Ảnh, PDF và DOCX do AI đọc sau khi đăng nhập. Mọi trường đều sửa được trước khi ghi sổ.
+            Sao kê Excel và CSV được đọc ngay trên máy bạn. {onLogin ? 'Ảnh, PDF và DOCX do AI đọc sau khi đăng nhập.' : 'Bản đầy đủ có thêm AI đọc ảnh, PDF và DOCX.'} Mọi trường đều sửa được trước khi ghi sổ.
           </p>
         </div>
 

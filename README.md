@@ -28,6 +28,25 @@ Mở `http://localhost:3000`, bấm **Dùng thử, không cần đăng nhập**.
 
 Để đăng nhập Google, đồng bộ qua Firestore và đọc chứng từ bằng AI, chép `.env.example` thành `.env` rồi điền theo [CONFIGURATION.md](CONFIGURATION.md).
 
+## Triển khai
+
+**Bản dùng thử tĩnh**, không cần máy chủ hay khóa API:
+
+```bash
+npm run build:demo   # tạo dist-demo/, đặt được ở bất kỳ đường dẫn nào
+```
+
+Workflow `Publish trial demo to GitHub Pages` đăng bản này khi được chạy tay trong tab Actions. Khi không có cấu hình Firebase, nút đăng nhập tự ẩn.
+
+**Bản đầy đủ bằng Docker:**
+
+```bash
+docker build -f docker/Dockerfile -t ledgerstead .
+docker run --rm -p 8080:8080 --env-file .env -e PORT=8080 ledgerstead
+```
+
+Muốn có đăng nhập Google thì truyền thêm các `--build-arg VITE_FIREBASE_*`. CI build image và gọi thử `/api/health` ở mỗi pull request. Cloud Run: xem [CONFIGURATION.md](CONFIGURATION.md).
+
 ## Cách tổ chức
 
 | Phần | Vai trò |

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/server.cjs",
+    "build:demo": "vite build --base=./ --outDir=dist-demo",
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "test": "node --import tsx --import ./tests/setup.ts --test tests/app.test.ts tests/bookkeeping.test.ts",
