@@ -16,3 +16,4 @@ coverage
 *.log
 .DS_Store
 evals/.cache
+dist-demo

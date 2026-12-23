@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+dist
+dist-demo
+.env
+.env.*
+firebase-applet-config.json
+service-account*.json
+serviceAccountKey*.json
+credentials.json
+*.pem
+*.key
+evals
+tests
+docs
