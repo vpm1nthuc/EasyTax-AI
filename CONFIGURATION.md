@@ -1,6 +1,6 @@
-# Hướng dẫn cấu hình hệ thống KêDễ AI (EasyTax-AI)
+# Hướng dẫn cấu hình hệ thống Ledgerstead
 
-Tài liệu này cung cấp toàn bộ quy trình thiết lập và triển khai KêDễ AI khi di chuyển mã nguồn từ môi trường phát triển sang tài khoản chính kết nối với GitHub, Firebase và Google Cloud Run.
+Tài liệu này cung cấp toàn bộ quy trình thiết lập và triển khai Ledgerstead khi di chuyển mã nguồn từ môi trường phát triển sang tài khoản chính kết nối với GitHub, Firebase và Google Cloud Run.
 
 ---
 

@@ -289,7 +289,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 {isEditMode ? 'Cập nhật Hồ sơ Hộ Kinh Doanh' : 'Thiết lập Hồ sơ Hộ Kinh Doanh'}
               </h2>
               <p className="text-sm text-blue-100/90 mt-1">
-                KêDễ AI sử dụng thông tin này để khởi tạo sổ kế toán và chọn nhóm ngành nghề tính thuế.
+                Ledgerstead sử dụng thông tin này để khởi tạo sổ kế toán và chọn nhóm ngành nghề tính thuế.
               </p>
             </div>
           </div>

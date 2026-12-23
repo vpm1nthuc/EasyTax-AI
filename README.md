@@ -1,4 +1,6 @@
-# KêDễ AI
+# Ledgerstead
+
+Tên cũ: KêDễ AI (EasyTax-AI).
 
 Ứng dụng web giúp hộ kinh doanh ghi sổ doanh thu, chi phí, theo dõi kho và ước tính thuế theo quy định áp dụng từ 01/01/2026.
 

@@ -71,12 +71,12 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-3 cursor-pointer select-none"
             >
               <div className="w-10 h-10 rounded-xl bg-[#0B5AA7] flex items-center justify-center text-white font-bold text-xl shadow-xs shrink-0">
-                K
+                L
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-lg sm:text-xl font-bold text-[#083B66] tracking-tight">
-                    KêDễ AI
+                    Ledgerstead
                   </h1>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F8B8D]/10 text-[#0F8B8D]">
                     Thông tư 152/2025

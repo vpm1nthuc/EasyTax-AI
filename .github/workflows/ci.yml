@@ -1,4 +1,4 @@
-name: KêDễ AI CI
+name: Ledgerstead CI
 
 on:
   push:

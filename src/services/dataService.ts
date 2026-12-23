@@ -70,7 +70,7 @@ export function logDiagnostic(
   if (process.env.NODE_ENV !== 'test') {
     const durationText = details?.durationMs !== undefined ? ` [${details.durationMs}ms]` : '';
     const codeText = details?.errorCode ? ` [error: ${details.errorCode}]` : '';
-    const message = `[KêDễ AI Diagnostic] [${environment}] ${operation} ${status.toUpperCase()}${durationText}${codeText}`;
+    const message = `[Ledgerstead Diagnostic] [${environment}] ${operation} ${status.toUpperCase()}${durationText}${codeText}`;
 
     if (status === 'failure') {
       console.error(message);

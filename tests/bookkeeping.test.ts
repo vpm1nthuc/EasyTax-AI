@@ -200,6 +200,20 @@ describe('Sổ lưu trên trình duyệt', () => {
     assert.strictEqual((await reopened.loadBookEntries()).length, 1);
   });
 
+  it('sổ lưu dưới tên cũ được chuyển sang khóa mới', async () => {
+    await service.saveBookEntry(entry({}));
+    const saved = storage.getItem('ledgerstead:workspace')!;
+    storage.clear();
+    storage.setItem('kede-ai:workspace', saved);
+    assert.ok(LocalWorkspace.exists(storage));
+    const reopened = new DataService();
+    reopened.openLocalWorkspace(LocalWorkspace.open(storage));
+    assert.strictEqual((await reopened.loadBookEntries()).length, 1);
+    assert.strictEqual(storage.getItem('kede-ai:workspace'), null);
+    LocalWorkspace.remove(storage);
+    assert.strictEqual(LocalWorkspace.exists(storage), false);
+  });
+
   it('sửa chứng từ không trừ kho hai lần, xóa thì hoàn kho', async () => {
     await service.saveBookEntry(entry({}), [move({})]);
     await service.saveBookEntry(entry({ documentNumber: 'HD001B' }), [move({ quantity: 3 })]);

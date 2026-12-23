@@ -68,7 +68,7 @@ export const LEGAL_RULES: LegalRule[] = [
     appliesTo: 'Hộ kinh doanh có doanh thu năm trên 1 tỷ đồng.',
     keyTakeaways: [
       'Đăng ký khi doanh thu lũy kế trong năm vượt 1 tỷ đồng.',
-      'KêDễ AI không phát hành hóa đơn, chỉ ghi sổ từ hóa đơn đã có.',
+      'Ledgerstead không phát hành hóa đơn, chỉ ghi sổ từ hóa đơn đã có.',
     ],
     officialSource: 'Báo Nhân Dân',
     officialSourceUrl:

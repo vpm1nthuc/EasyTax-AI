@@ -27,7 +27,7 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
       <section className="text-center space-y-6 px-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0B5AA7] text-xs font-bold uppercase tracking-wider">
           <Sparkles className="w-3.5 h-3.5 text-[#0F8B8D]" />
-          <span>KêDễ AI • Kế toán & Thuế Hộ Kinh Doanh Việt Nam</span>
+          <span>Ledgerstead • Kế toán & Thuế Hộ Kinh Doanh Việt Nam</span>
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-extrabold text-[#083B66] tracking-tight leading-tight max-w-3xl mx-auto">
@@ -119,7 +119,7 @@ export const PublicHomePage: React.FC<PublicHomePageProps> = ({
             Dữ liệu tách theo tài khoản
           </h3>
           <p className="text-xs text-[#64748B] leading-relaxed">
-            Mỗi tài khoản chỉ đọc được sổ của mình. KêDễ AI không lưu tệp gốc bạn tải lên.
+            Mỗi tài khoản chỉ đọc được sổ của mình. Ledgerstead không lưu tệp gốc bạn tải lên.
           </p>
         </div>
       </section>

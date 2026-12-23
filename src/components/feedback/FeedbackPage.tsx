@@ -194,7 +194,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
               <textarea
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
-                placeholder="Ví dụ: Tính năng trích xuất rất tiện lợi, mong KêDễ AI hỗ trợ thêm mẫu báo cáo thuế theo quý..."
+                placeholder="Ví dụ: Tính năng trích xuất rất tiện lợi, mong Ledgerstead hỗ trợ thêm mẫu báo cáo thuế theo quý..."
                 rows={3}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9E2EC] text-sm text-[#1F2937] placeholder:text-slate-400 bg-white focus:outline-none focus:border-[#0B5AA7] focus:ring-2 focus:ring-[#0B5AA7]/20 transition-all resize-none"
               />
@@ -232,7 +232,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
               Bạn muốn gửi đánh giá hoặc góp ý?
             </h3>
             <p className="text-xs text-[#64748B]">
-              Vui lòng đăng nhập bằng tài khoản Google để gửi đánh giá hoặc góp ý cho KêDễ AI.
+              Vui lòng đăng nhập bằng tài khoản Google để gửi đánh giá hoặc góp ý cho Ledgerstead.
             </p>
           </div>
           {onLogin && (
