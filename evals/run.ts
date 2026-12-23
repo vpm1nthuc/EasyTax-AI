@@ -104,7 +104,7 @@ const summary = summarize(rows.map((r) => r.score));
 const latencies = done.map((r) => r.usage.latencyMs);
 const costs = done.map((r) => r.usage.costUsd);
 const report = {
-  variant: args.variant, model: args.model, split: args.split, ranAt: new Date().toISOString().slice(0, 10),
+  variant: args.variant, model: args.model, split: args.split, ranAt: new Date().toLocaleDateString('sv'),
   ...summary,
   callsFailed: failed.length,
   latencyMs: { p50: percentile(latencies, 50), p95: percentile(latencies, 95) },

@@ -137,7 +137,7 @@ const passed = (rs: typeof results) => rs.filter((r) => r.failures.length === 0)
 const withSource = cases.filter((c) => c.cites);
 const report = {
   model: args.model,
-  ranAt: new Date().toISOString().slice(0, 10),
+  ranAt: new Date().toLocaleDateString('sv'),
   passed: passed(results),
   total: results.length,
   groups: Object.fromEntries(groups.map((g) => [g, `${passed(results.filter((r) => r.group === g))}/${results.filter((r) => r.group === g).length}`])),
@@ -154,4 +154,4 @@ if (!args.only) {
 }
 const { cases: _cases, ...head } = report;
 console.log(head);
-for (const r of report.cases.filter((x) => !x.passed || args.only)) console.log(`\n✗ ${r.id}: ${r.failures.join('; ')}\n  ${r.answer?.replace(/\n/g, '\n  ')}\n  nguồn: ${r.citations} | công cụ: ${r.tools}`);
+for (const r of report.cases.filter((x) => !x.passed || args.only)) console.log(`\n${r.passed ? '✓' : '✗'} ${r.id}: ${r.failures.join('; ')}\n  ${r.answer?.replace(/\n/g, '\n  ')}\n  nguồn: ${r.citations} | công cụ: ${r.tools}`);

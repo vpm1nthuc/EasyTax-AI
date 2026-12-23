@@ -85,6 +85,7 @@ describe('Vòng lặp của trợ lý', () => {
 
   it('không nhận nguồn mà mô hình chưa từng đọc', () => {
     assert.deepStrictEqual(resolveCitations('Đúng [tt152-d1]', []).citations, []);
+    assert.strictEqual(resolveCitations('Thuế 5.000 đ [estimate_tax]. Mục [1].', []).text, 'Thuế 5.000 đ. Mục [1].');
   });
 
   it('công cụ tra sổ chạy phía trình duyệt, máy chủ chỉ nhận kết quả', async () => {

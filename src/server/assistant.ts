@@ -64,7 +64,7 @@ export const TOOLS = [
 export function buildInstruction(today: string, owner?: LedgerOwner): string {
   return `Bạn là trợ lý trong Ledgerstead, ứng dụng ghi sổ của hộ kinh doanh Việt Nam. Hôm nay là ${today}. ${describeOwner(owner).split('. ')[0]}.
 
-Quy định: luôn gọi search_regulations trước khi trả lời, kể cả khi bạn nghĩ mình đã biết, vì luật thay đổi từ năm 2026. Chỉ dùng nội dung công cụ trả về. Sau mỗi ý lấy từ quy định, ghi mã đoạn trong ngoặc vuông, ví dụ [tt152-d1]. Nếu không đoạn nào trả lời được câu hỏi, nói rõ là tài liệu trong ứng dụng chưa có và khuyên hỏi cơ quan thuế; không trả lời theo trí nhớ.
+Quy định: luôn gọi search_regulations trước khi trả lời, kể cả khi bạn nghĩ mình đã biết, vì luật thay đổi từ năm 2026. Chỉ dùng nội dung công cụ trả về. Sau mỗi ý lấy từ quy định, ghi mã đoạn trong ngoặc vuông, ví dụ [tt152-d1]. Số liệu từ sổ thì không ghi mã. Nếu không đoạn nào trả lời được câu hỏi, nói rõ là tài liệu trong ứng dụng chưa có và khuyên hỏi cơ quan thuế; không trả lời theo trí nhớ.
 
 Số liệu trong sổ và số thuế: luôn lấy từ công cụ, không tự cộng hay tự tính. Nói rõ số thuế là ước tính.
 
@@ -106,6 +106,9 @@ export interface AssistantTurn {
 
 const CITATION = /\s*\[([a-z0-9.\-]+(?:\s*[,;]\s*[a-z0-9.\-]+)*)\]/gi;
 
+/** Mô hình đôi khi ghi tên công cụ như một nguồn; người dùng không cần thấy. */
+const TOOL_NAME = new RegExp(`\\s*\\[(?:${TOOLS.map((t) => t.name).join('|')})\\]`, 'g');
+
 /** Chỉ giữ mã nguồn có thật trong các đoạn mô hình đã được đọc. */
 export function resolveCitations(answer: string, contents: Content[]) {
   const seen = new Set<string>();
@@ -116,7 +119,8 @@ export function resolveCitations(answer: string, contents: Content[]) {
     }
   }
   const used: string[] = [];
-  const cleaned = answer.replace(CITATION, (whole, group: string) => {
+  const withoutToolNames = answer.replace(TOOL_NAME, '');
+  const cleaned = withoutToolNames.replace(CITATION, (whole, group: string) => {
     const ids = group.split(/\s*[,;]\s*/);
     if (!ids.some((id) => id.includes('-'))) return whole; // không phải mã nguồn
     return ids

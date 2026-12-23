@@ -32,7 +32,7 @@ function AnswerText({ text }: { text: string }) {
     <div className="space-y-1.5 text-sm leading-relaxed text-slate-800">
       {text.split('\n').filter((line) => line.trim()).map((line, i) => {
         const bullet = /^\s*[-*•]\s+/.test(line);
-        const parts = line.replace(/^\s*[-*•]\s+/, '').split(/\*\*(.+?)\*\*/g);
+        const parts = line.replace(/^\s*[-*•]\s+/, '').replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, '$1$2').split(/\*\*(.+?)\*\*/g);
         return (
           <p key={i} className={bullet ? 'pl-4 relative before:content-["•"] before:absolute before:left-0.5' : ''}>
             {parts.map((part, j) => (j % 2 ? <strong key={j}>{part}</strong> : part))}
