@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { checkStatement, hasValidTaxCodeChecksum, parseAmountInWords } from '../src/utils/crossChecks';
+import { checkStatement, hasValidTaxCodeChecksum, inferDirections, parseAmountInWords, statesPurpose } from '../src/utils/crossChecks';
 import { buildExtractionParts, describeOwner, normalizeExtraction } from '../src/server/extraction';
 import { estimateCost, generateJson } from '../src/server/gemini';
 import { alignRows, percentile, scoreDocument } from '../evals/score';
@@ -43,6 +43,29 @@ describe('Đối chiếu số liệu', () => {
     assert.deepStrictEqual(checkStatement(rows, 1000, 1000), { perRow: [true, true, true], complete: true });
     assert.strictEqual(checkStatement(rows.slice(0, 2), 1000, 1000).complete, false);
     assert.strictEqual(checkStatement(rows, null, 1000).complete, null);
+  });
+});
+
+describe('Diễn giải sao kê', () => {
+  it('phân biệt khoản có lý do với chuyển tiền chung chung', () => {
+    for (const text of ['Thanh toan don hang DH120', 'Tiền điện tháng 5', 'Phi SMS Banking', 'Trả lương nhân viên']) assert.ok(statesPurpose(text), text);
+    for (const text of ['TRAN GIA BACH chuyen tien', 'MBVCB.123.CT tu 99', 'Rut tien ATM', 'Chuyen tien cho LUONG HAI DANG', 'nop tien mat vao tai khoan', '']) assert.ok(!statesPurpose(text), text);
+  });
+
+  it('không tự coi khoản chuyển đến là doanh thu', () => {
+    const r = normalizeExtraction({ documentKind: 'bank_statement', transactions: [{ transactionDate: '2026-06-05', documentNumber: 'A', description: 'HO MINH CHAU chuyen tien', direction: 'credit', amount: 500, transactionType: 'Doanh thu' }] });
+    assert.strictEqual(r.candidates[0].transactionType, '');
+    assert.ok(r.candidates[0].fieldConfidence.transactionType < 80);
+  });
+
+  it('hóa đơn trả bằng chuyển khoản vẫn giữ loại giao dịch', () => {
+    assert.strictEqual(single({ description: 'Gỗ thông xẻ 2m, Sơn lót gỗ', paymentMethod: 'Chuyển khoản' }).transactionType, 'Chi phí');
+    assert.strictEqual(single({ description: 'chuyen khoan', paymentMethod: 'Chuyển khoản' }).transactionType, '');
+  });
+
+  it('suy ra chiều tiền từ số dư, không đoán khi số dư không khớp', () => {
+    const rows = [{ direction: 'unknown' as const, amount: 500, balanceAfter: 1500 }, { direction: 'unknown' as const, amount: 200, balanceAfter: 1300 }, { direction: 'unknown' as const, amount: 5, balanceAfter: 9999 }];
+    assert.deepStrictEqual(inferDirections(rows, 1000).map((r) => r.direction), ['credit', 'debit', 'unknown']);
   });
 });
 

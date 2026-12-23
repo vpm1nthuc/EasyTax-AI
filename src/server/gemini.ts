@@ -27,6 +27,7 @@ export function estimateCost(model: string, inputTokens: number, outputTokens: n
 }
 
 export function isRetryable(error: any): boolean {
+  if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return true;
   const status = Number(error?.status);
   return status === 429 || status === 500 || status === 503 || status === 504;
 }
@@ -44,7 +45,7 @@ interface GenerateJsonOptions {
 
 /** Gọi Gemini với đầu ra JSON theo schema, có giới hạn thời gian và thử lại khi lỗi tạm thời. */
 export async function generateJson(options: GenerateJsonOptions): Promise<{ parsed: any; usage: AiUsage }> {
-  const { ai, model, parts, schema, timeoutMs = 60_000, maxAttempts = 2, backoffMs = (n) => 1000 * 2 ** n } = options;
+  const { ai, model, parts, schema, timeoutMs = 45_000, maxAttempts = 2, backoffMs = (n) => 1000 * 2 ** n } = options;
 
   for (let attempt = 1; ; attempt++) {
     const startedAt = Date.now();
