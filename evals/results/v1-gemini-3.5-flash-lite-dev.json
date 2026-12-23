@@ -1,0 +1,433 @@
+{
+ "variant": "v1",
+ "model": "gemini-3.5-flash-lite",
+ "split": "dev",
+ "ranAt": "2026-12-23",
+ "documents": 27,
+ "documentsAllCorrect": 17,
+ "kindCorrect": 27,
+ "rows": {
+  "expected": 72,
+  "matched": 72,
+  "extra": 0
+ },
+ "fieldsCorrect": 389,
+ "fieldsTotal": 435,
+ "fields": {
+  "transactionDate": {
+   "correct": 72,
+   "total": 72
+  },
+  "documentNumber": {
+   "correct": 72,
+   "total": 72
+  },
+  "amount": {
+   "correct": 72,
+   "total": 72
+  },
+  "transactionType": {
+   "correct": 30,
+   "total": 72
+  },
+  "paymentMethod": {
+   "correct": 48,
+   "total": 48
+  },
+  "partnerName": {
+   "correct": 42,
+   "total": 45
+  },
+  "partnerTaxCode": {
+   "correct": 20,
+   "total": 21
+  },
+  "direction": {
+   "correct": 33,
+   "total": 33
+  }
+ },
+ "silentErrors": 4,
+ "needlessReviews": 33,
+ "callsFailed": 0,
+ "latencyMs": {
+  "p50": 5465,
+  "p95": 12277
+ },
+ "tokensPerDocument": {
+  "input": 2213,
+  "output": 728
+ },
+ "costUsdPer1000Documents": 2.48,
+ "errors": [
+  {
+   "document": "dev-hoa_don_ban-3",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "",
+   "actual": "Hộ kinh doanh tạp hóa Bến Nắng",
+   "silent": true
+  },
+  {
+   "document": "dev-hoa_don_ban-3",
+   "row": 0,
+   "field": "partnerTaxCode",
+   "expected": "",
+   "actual": "9965428498",
+   "silent": true
+  },
+  {
+   "document": "dev-bill_nhiet-1",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Cửa hàng Xăng dầu Bến Lội",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bill_nhiet-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "dev-bill_nhiet-3",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Nhà sách Đèn Dầu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-uy_nhiem_chi-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "dev-sao_ke-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-1",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-1",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-1",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-2",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-2",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-2",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-2",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-2",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-3",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-3",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-3",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-3",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-3",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-sao_ke-3",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-1",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-2",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-2",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-2",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-2",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-2",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "dev-bang_ke-3",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  }
+ ],
+ "wrongKind": []
+}

@@ -1,0 +1,729 @@
+{
+ "variant": "v1",
+ "model": "gemini-3.5-flash-lite",
+ "split": "test",
+ "ranAt": "2026-12-23",
+ "documents": 45,
+ "documentsAllCorrect": 31,
+ "kindCorrect": 45,
+ "rows": {
+  "expected": 140,
+  "matched": 140,
+  "extra": 0
+ },
+ "fieldsCorrect": 763,
+ "fieldsTotal": 846,
+ "fields": {
+  "transactionDate": {
+   "correct": 140,
+   "total": 140
+  },
+  "documentNumber": {
+   "correct": 140,
+   "total": 140
+  },
+  "amount": {
+   "correct": 140,
+   "total": 140
+  },
+  "transactionType": {
+   "correct": 63,
+   "total": 140
+  },
+  "paymentMethod": {
+   "correct": 101,
+   "total": 101
+  },
+  "partnerName": {
+   "correct": 70,
+   "total": 74
+  },
+  "partnerTaxCode": {
+   "correct": 35,
+   "total": 35
+  },
+  "direction": {
+   "correct": 74,
+   "total": 76
+  }
+ },
+ "silentErrors": 5,
+ "needlessReviews": 74,
+ "callsFailed": 0,
+ "latencyMs": {
+  "p50": 4860,
+  "p95": 11410
+ },
+ "tokensPerDocument": {
+  "input": 2213,
+  "output": 828
+ },
+ "costUsdPer1000Documents": 2.73,
+ "errors": [
+  {
+   "document": "test-bill_nhiet-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "test-bill_nhiet-1",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Siêu thị Vườn Xoài",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bill_nhiet-5",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "test-bill_nhiet-5",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Điện máy Trăng Non",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bien_lai_ck-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bien_lai_ck-2",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Luong Hai Dang",
+   "actual": "DO QUANG KHAI",
+   "silent": true
+  },
+  {
+   "document": "test-bien_lai_ck-2",
+   "row": 0,
+   "field": "direction",
+   "expected": "credit",
+   "actual": "debit",
+   "silent": false
+  },
+  {
+   "document": "test-bien_lai_ck-3",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Trinh Gia Bach",
+   "actual": "DO QUANG KHAI",
+   "silent": true
+  },
+  {
+   "document": "test-bien_lai_ck-3",
+   "row": 0,
+   "field": "direction",
+   "expected": "credit",
+   "actual": "debit",
+   "silent": false
+  },
+  {
+   "document": "test-uy_nhiem_chi-4",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 10,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 12,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-1",
+   "row": 13,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-2",
+   "row": 13,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 11,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 12,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 13,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-3",
+   "row": 14,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-4",
+   "row": 11,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-5",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-5",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-5",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-sao_ke-5",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-1",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-1",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-1",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-1",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-1",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-2",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-3",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "test-bang_ke-5",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  }
+ ],
+ "wrongKind": []
+}
