@@ -24,7 +24,8 @@ interface HeaderProps {
   hasAssistant: boolean;
   profile: BusinessProfile | null;
   entryCount: number;
-  onLogin: () => void;
+  /** Không có khi bản này chạy không kèm máy chủ đăng nhập. */
+  onLogin?: () => void;
   onLogout: () => void;
   onOpenProfileModal?: () => void;
 }
@@ -124,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
-              ) : (
+              ) : onLogin && (
                 <button
                   onClick={onLogin}
                   className="px-3 py-1.5 rounded-xl bg-[#0B5AA7] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
@@ -196,7 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <LogOut className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              ) : (
+              ) : onLogin && (
                 <button
                   onClick={onLogin}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-xl whitespace-nowrap bg-[#0B5AA7] hover:bg-[#083B66] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
