@@ -20,6 +20,7 @@ import {
   normalizeExtraction,
   parseDeterministicAmount,
 } from './src/server/extraction';
+import { parseContents, runAssistant } from './src/server/assistant';
 import { AiUsage, generateJson } from './src/server/gemini';
 import { validateTaxCode } from './src/utils/validation';
 
@@ -123,18 +124,19 @@ const getFirebaseAdmin = getFirebaseAuthAdmin;
 
 // In-memory rate limiting mechanism (applied only after token verification)
 // Conservative limit: 5 extraction requests per 5 minutes per verified user UID
+// Mỗi loại việc có hạn mức riêng.
 const userRateLimits = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 const MAX_REQUESTS_PER_WINDOW = 5; // 5 requests
 
-function checkRateLimit(uid: string): { allowed: boolean; retryAfterSeconds?: number } {
+function checkRateLimit(uid: string, maxRequests = MAX_REQUESTS_PER_WINDOW): { allowed: boolean; retryAfterSeconds?: number } {
   const now = Date.now();
   const record = userRateLimits.get(uid);
   if (!record || now > record.resetTime) {
     userRateLimits.set(uid, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
     return { allowed: true };
   }
-  if (record.count >= MAX_REQUESTS_PER_WINDOW) {
+  if (record.count >= maxRequests) {
     return {
       allowed: false,
       retryAfterSeconds: Math.ceil((record.resetTime - now) / 1000),
@@ -162,7 +164,7 @@ app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
 // Health check endpoint (public, no auth required, strictly no secrets/PII)
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', (req, res) => {
   const commitSha = process.env.COMMIT_SHA || process.env.GIT_COMMIT_SHA || process.env.K_REVISION || 'production-v1';
   const buildTime = process.env.BUILD_TIME || '2026-09-07T00:00:00.000Z';
   res.json({
@@ -170,8 +172,19 @@ app.get('/api/health', (_req, res) => {
     appVersion: '1.0.0',
     commitSha,
     buildTime,
+    // off: chưa có khóa, open: dùng AI không cần đăng nhập (chỉ khi chạy trên máy mình), login: phải đăng nhập
+    ai: !process.env.GEMINI_API_KEY ? 'off' : isLocalAiAllowed(req) ? 'open' : 'login',
   });
 });
+
+/**
+ * Cho phép thử AI trên máy cá nhân mà không cần dựng Firebase. Phải bật bằng ALLOW_LOCAL_AI,
+ * chỉ nhận kết nối từ chính máy đó và không bao giờ có tác dụng ở production.
+ */
+function isLocalAiAllowed(req: express.Request): boolean {
+  if (process.env.NODE_ENV === 'production' || process.env.ALLOW_LOCAL_AI !== 'true') return false;
+  return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '');
+}
 
 // ==================== FIREBASE ADMIN FIRESTORE & PROFILE API ====================
 
@@ -720,39 +733,36 @@ export function sanitizeDate(rawDate: string | undefined | null): string {
   return '';
 }
 
-// Endpoint: Multimodal Document Extraction with Gemini & Security Hardening
-app.post('/api/extract-document', async (req, res) => {
-  const reqId = crypto.randomUUID();
-  const startTime = Date.now();
-  let mimeCategory = 'unknown';
-
-  // 1. Mandatory Authentication Check
+/** Trả về UID đã xác thực; nếu không hợp lệ thì tự gửi lỗi và trả về null. */
+async function verifyExtractionUser(req: express.Request, res: express.Response, reqId: string, startTime: number): Promise<string | null> {
+  if (!req.headers.authorization && isLocalAiAllowed(req)) return 'local';
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     const duration = Date.now() - startTime;
     console.warn(`[Auth] ReqId: ${reqId} | Duration: ${duration}ms | Status: 401 | Category: missing_token`);
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       error: 'Vui lòng đăng nhập để xử lý chứng từ thật.',
     });
+    return null;
   }
 
   const idToken = authHeader.split('Bearer ')[1]?.trim();
   if (!idToken) {
     const duration = Date.now() - startTime;
     console.warn(`[Auth] ReqId: ${reqId} | Duration: ${duration}ms | Status: 401 | Category: missing_token`);
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       error: 'Vui lòng đăng nhập để xử lý chứng từ thật.',
     });
+    return null;
   }
 
-  let verifiedUid: string;
   try {
     const adminApp = getFirebaseAuthAdmin();
     const auth = getAuth(adminApp);
     const decodedToken = await auth.verifyIdToken(idToken);
-    verifiedUid = decodedToken.uid;
+    return decodedToken.uid;
   } catch (authError: any) {
     const duration = Date.now() - startTime;
     const msg = String(authError?.message || '');
@@ -766,12 +776,13 @@ app.post('/api/extract-document', async (req, res) => {
       code === 'app/invalid-project-id'
     ) {
       console.error(`[Auth] ReqId: ${reqId} | Duration: ${duration}ms | Status: 500 | Category: config_error`);
-      return res.status(500).json({
+      res.status(500).json({
         success: false,
         error: msg.includes('FIREBASE_CONFIG_MISMATCH')
           ? 'Lỗi cấu hình hệ thống: Mã dự án xác thực và mã dự án giao diện không đồng nhất. Vui lòng kiểm tra lại cấu hình.'
           : 'Lỗi cấu hình xác thực máy chủ. Vui lòng liên hệ quản trị viên để kiểm tra mã dự án.',
       });
+      return null;
     }
 
     // 503: Authentication verification temporarily unavailable
@@ -786,19 +797,32 @@ app.post('/api/extract-document', async (req, res) => {
       msg.includes('network')
     ) {
       console.error(`[Auth] ReqId: ${reqId} | Duration: ${duration}ms | Status: 503 | Category: service_unavailable`);
-      return res.status(503).json({
+      res.status(503).json({
         success: false,
         error: 'Dịch vụ xác thực tạm thời không khả dụng. Vui lòng thử lại sau vài giây.',
       });
+      return null;
     }
 
     // 401: Invalid, expired, revoked, or malformed token
     console.warn(`[Auth] ReqId: ${reqId} | Duration: ${duration}ms | Status: 401 | Category: invalid_token`);
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.',
     });
+    return null;
   }
+}
+
+// Endpoint: Multimodal Document Extraction with Gemini & Security Hardening
+app.post('/api/extract-document', async (req, res) => {
+  const reqId = crypto.randomUUID();
+  const startTime = Date.now();
+  let mimeCategory = 'unknown';
+
+  // 1. Mandatory Authentication Check
+  const verifiedUid = await verifyExtractionUser(req, res, reqId, startTime);
+  if (!verifiedUid) return;
 
   // 2. Rate Limiting Protection (per verified user UID)
   const rateLimitStatus = checkRateLimit(verifiedUid);
@@ -1011,6 +1035,55 @@ app.post('/api/extract-document', async (req, res) => {
     });
   }
 });
+
+// Một câu hỏi có thể cần vài lượt gọi vì công cụ tra sổ chạy ở trình duyệt.
+const ASSISTANT_REQUESTS_PER_WINDOW = 40;
+
+// Endpoint: Trợ lý hỏi đáp quy định và sổ. Máy chủ không đọc hay lưu sổ của người dùng.
+app.post(
+  '/api/assistant',
+  (req: AuthenticatedRequest, res, next) => {
+    if (!req.headers.authorization && isLocalAiAllowed(req)) {
+      req.verifiedUid = 'local';
+      return next();
+    }
+    return authenticateToken(req, res, next);
+  },
+  async (req: AuthenticatedRequest, res) => {
+    const reqId = crypto.randomUUID();
+    const limit = checkRateLimit(`assistant:${req.verifiedUid}`, ASSISTANT_REQUESTS_PER_WINDOW);
+    if (!limit.allowed) {
+      res.setHeader('Retry-After', limit.retryAfterSeconds || 60);
+      return res.status(429).json({ success: false, error: `Bạn hỏi hơi nhanh. Vui lòng thử lại sau ${limit.retryAfterSeconds} giây.` });
+    }
+    const contents = parseContents(req.body?.contents);
+    const today = String(req.body?.today || '');
+    if (!contents || !/^\d{4}-\d{2}-\d{2}$/.test(today)) {
+      return res.status(400).json({ success: false, error: 'Nội dung hội thoại không hợp lệ hoặc quá dài. Hãy bắt đầu cuộc trò chuyện mới.' });
+    }
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return res.status(503).json({ success: false, error: 'Máy chủ chưa cấu hình trợ lý.' });
+
+    try {
+      const { usage, ...turn } = await runAssistant({
+        ai: new GoogleGenAI({ apiKey }),
+        model: resolveGeminiModel(),
+        contents,
+        today,
+        owner: req.body?.owner && typeof req.body.owner === 'object' ? req.body.owner : undefined,
+      });
+      for (const u of usage) logAiCall('assistant', reqId, u, { citations: turn.citations.length, tools: turn.clientCalls.map((c) => c.name) });
+      return res.json({ success: true, ...turn });
+    } catch (error: any) {
+      const busy = [429, 500, 503].includes(Number(error?.status));
+      console.error(JSON.stringify({ event: 'ai_error', task: 'assistant', reqId, status: error?.status ?? null, name: error?.name }));
+      return res.status(busy ? 503 : 500).json({
+        success: false,
+        error: busy ? 'Trợ lý đang quá tải. Vui lòng thử lại sau ít phút.' : 'Trợ lý chưa trả lời được câu này. Vui lòng thử lại.',
+      });
+    }
+  }
+);
 
 // Endpoint: Optional Convenience Extraction from Business Registration Certificate
 app.post('/api/extract-certificate', async (req, res) => {

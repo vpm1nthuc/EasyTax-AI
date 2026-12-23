@@ -10,6 +10,7 @@ import {
   LogIn, 
   LogOut, 
   MessageSquare,
+  MessagesSquare,
   Home,
   Edit3
 } from 'lucide-react';
@@ -20,6 +21,7 @@ interface HeaderProps {
   onTabChange: (tab: NavigationTab) => void;
   currentUser: User | null;
   isLocal: boolean;
+  hasAssistant: boolean;
   profile: BusinessProfile | null;
   entryCount: number;
   onLogin: () => void;
@@ -32,6 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
   onTabChange,
   currentUser,
   isLocal,
+  hasAssistant,
   profile,
   entryCount,
   onLogin,
@@ -55,6 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'ledger', label: 'Sổ kế toán', icon: BookOpen },
     { id: 'inventory', label: 'Kho & Định mức', icon: Package },
     { id: 'regulations', label: 'Quy định', icon: ShieldCheck },
+    ...(hasAssistant ? [{ id: 'assistant', label: 'Hỏi đáp', icon: MessagesSquare }] : []),
     ...(isSignedIn ? [{ id: 'feedback', label: 'Góp ý', icon: MessageSquare }] : []),
   ];
 
