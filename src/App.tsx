@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import {
   NavigationTab,
   BusinessProfile,
@@ -7,7 +7,9 @@ import {
   InventoryMove,
   ComboRecipe,
 } from './types';
-import { dataService } from './services/dataService';
+import { dataService, LOCAL_USER_ID } from './services/dataService';
+import { LocalWorkspace } from './services/localWorkspace';
+import { buildSampleWorkspace } from './data/sampleWorkspace';
 import { 
   subscribeAuth, 
   loginWithGoogle, 
@@ -21,13 +23,18 @@ import { PublicHomePage } from './components/public/PublicHomePage';
 import { FeedbackPage } from './components/feedback/FeedbackPage';
 import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
 import { OverviewTab } from './components/dashboard/OverviewTab';
-import { DocumentWorkflow } from './components/wizard/DocumentWorkflow';
 import { LedgerBookTab } from './components/ledger/LedgerBookTab';
 import { InventoryTab } from './components/inventory/InventoryTab';
 import { RegulationsTab } from './components/regulations/RegulationsTab';
 import { ToastContainer, ToastMessage } from './components/common/Toast';
 import { isProfileComplete } from './utils/validation';
+import { LocalWorkspaceBar } from './components/layout/LocalWorkspaceBar';
 import { Loader2 } from 'lucide-react';
+
+// Bộ đọc Excel khá nặng, chỉ tải khi mở phần xử lý chứng từ.
+const DocumentWorkflow = lazy(() =>
+  import('./components/wizard/DocumentWorkflow').then((m) => ({ default: m.DocumentWorkflow }))
+);
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -43,6 +50,8 @@ export default function App() {
   const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([]);
   const [inventoryMoves, setInventoryMoves] = useState<InventoryMove[]>([]);
   const [combos, setCombos] = useState<ComboRecipe[]>([]);
+  const [localWorkspace, setLocalWorkspace] = useState<LocalWorkspace | null>(null);
+  const [editingEntry, setEditingEntry] = useState<BookEntry | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Toast helper
@@ -54,21 +63,12 @@ export default function App() {
       message,
     };
     setToasts((prev) => [...prev, newToast]);
+    window.setTimeout(() => dismissToast(newToast.id), 5000);
   };
 
   const dismissToast = (id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
-
-  // Auto-dismiss toast
-  useEffect(() => {
-    if (toasts.length > 0) {
-      const timer = setTimeout(() => {
-        setToasts((prev) => prev.slice(1));
-      }, 4500);
-      return () => clearTimeout(timer);
-    }
-  }, [toasts]);
 
   // Handle Google Login
   const handleLogin = async () => {
@@ -87,6 +87,52 @@ export default function App() {
     } finally {
       setIsLoggingIn(false);
     }
+  };
+
+  // Mở sổ lưu trong trình duyệt, không cần đăng nhập
+  const openLocal = async (workspace: LocalWorkspace) => {
+    dataService.openLocalWorkspace(workspace);
+    setLocalWorkspace(workspace);
+    const saved = await dataService.loadProfile();
+    setProfile(saved);
+    startWorkspaceSubscriptions(LOCAL_USER_ID);
+    setActiveTab('overview');
+    window.scrollTo({ top: 0 });
+  };
+
+  const withStorage = (action: () => Promise<void>) => {
+    action().catch(() =>
+      showToast('warning', 'Không mở được sổ', 'Trình duyệt đang chặn lưu dữ liệu cho trang này.')
+    );
+  };
+
+  const handleTryApp = () =>
+    withStorage(() =>
+      openLocal(
+        LocalWorkspace.exists(localStorage)
+          ? LocalWorkspace.open(localStorage)
+          : LocalWorkspace.create(localStorage, buildSampleWorkspace(new Date()))
+      )
+    );
+
+  const handleStartOwnLocal = () => {
+    const question = localWorkspace?.isSample
+      ? 'Xóa dữ liệu mẫu và nhập thông tin hộ của bạn?'
+      : 'Xóa toàn bộ sổ đang lưu trên trình duyệt này? Không khôi phục được.';
+    if (window.confirm(question)) {
+      withStorage(() => openLocal(LocalWorkspace.create(localStorage)));
+    }
+  };
+
+  const handleExitLocal = () => {
+    dataService.setAuthUser(null);
+    setLocalWorkspace(null);
+    setProfile(null);
+    setEntries([]);
+    setInventoryItems([]);
+    setInventoryMoves([]);
+    setCombos([]);
+    setActiveTab('home');
   };
 
   // Handle Logout
@@ -127,7 +173,7 @@ export default function App() {
         console.warn('Background sync: book entries listener error', err?.code || err);
         showToast(
           'warning',
-          'Đồng bộ sổ S2a-HKD',
+          'Đồng bộ sổ kế toán',
           'Không thể kết nối dữ liệu sổ sách thời gian thực. Bạn vẫn có thể thao tác ngoại tuyến.'
         );
       }
@@ -185,6 +231,7 @@ export default function App() {
 
       if (user) {
         activeSessionUid = user.uid;
+        setLocalWorkspace(null);
         dataService.setAuthUser(user.uid);
         setIsProfileLoading(true);
 
@@ -228,7 +275,7 @@ export default function App() {
         setInventoryItems([]);
         setInventoryMoves([]);
         setCombos([]);
-        setActiveTab((prev) => (prev === 'feedback' ? 'feedback' : 'home'));
+        setActiveTab('home');
       }
     });
 
@@ -249,9 +296,8 @@ export default function App() {
     // 4. Render dashboard immediately
 
     // 5. Start background subscriptions without blocking the user
-    if (currentUser?.uid) {
-      startWorkspaceSubscriptions(currentUser.uid);
-    }
+    const uid = dataService.getUserId();
+    if (uid) startWorkspaceSubscriptions(uid);
   };
 
   // Completion of Profile Editing
@@ -273,7 +319,7 @@ export default function App() {
     try {
       await dataService.deleteBookEntry(id);
       setEntries((prev) => prev.filter((e) => e.id !== id));
-      showToast('success', 'Đã xóa chứng từ', 'Dòng giao dịch đã được gỡ khỏi Sổ Mẫu S2a-HKD.');
+      showToast('success', 'Đã xóa chứng từ', 'Phiếu kho đi kèm (nếu có) cũng đã được hoàn lại.');
     } catch (err: any) {
       showToast('warning', 'Lỗi xóa chứng từ', err.message || 'Không thể xóa chứng từ.');
     }
@@ -281,14 +327,25 @@ export default function App() {
 
   // Navigation tab switcher with auth guard
   const handleTabChange = (tab: NavigationTab) => {
-    if (!currentUser && tab !== 'home' && tab !== 'feedback') {
+    if (!currentUser && !localWorkspace && tab !== 'home' && tab !== 'regulations') {
       setActiveTab('home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
+    if (tab !== 'workflow') setEditingEntry(null);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEditEntry = (entry: BookEntry) => {
+    setEditingEntry(entry);
+    handleTabChange('workflow');
+  };
+
+  const handleNewWorkflow = () => {
+    setEditingEntry(null);
+    handleTabChange('workflow');
   };
 
   // Full page initial loading state
@@ -307,7 +364,8 @@ export default function App() {
   }
 
   const isSignedIn = Boolean(currentUser);
-  const isProfileReady = isSignedIn && profile && isProfileComplete(profile);
+  const isWorkspaceOpen = isSignedIn || localWorkspace !== null;
+  const isProfileReady = isWorkspaceOpen && profile && isProfileComplete(profile);
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-[#1F2937] flex flex-col selection:bg-[#0B5AA7] selection:text-white">
@@ -316,6 +374,7 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         currentUser={currentUser}
+        isLocal={localWorkspace !== null}
         profile={profile}
         entryCount={entries.length}
         onLogin={handleLogin}
@@ -323,20 +382,24 @@ export default function App() {
         onOpenProfileModal={() => setShowEditProfileModal(true)}
       />
 
+      {localWorkspace && (
+        <LocalWorkspaceBar
+          isSample={localWorkspace.isSample}
+          onStartOwn={handleStartOwnLocal}
+          onExit={handleExitLocal}
+        />
+      )}
+
       {/* MAIN CONTENT ROUTING */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {!isSignedIn ? (
+        {!isWorkspaceOpen ? (
           /* PUBLIC AREA (SIGNED OUT) */
-          activeTab === 'feedback' ? (
-            <FeedbackPage
-              currentUser={null}
-              onLogin={handleLogin}
-              onShowToast={showToast}
-            />
+          activeTab === 'regulations' ? (
+            <RegulationsTab />
           ) : (
             <PublicHomePage
               onLogin={handleLogin}
-              onNavigate={handleTabChange}
+              onTry={handleTryApp}
               isLoggingIn={isLoggingIn}
             />
           )
@@ -352,6 +415,7 @@ export default function App() {
             <OnboardingWizard
               initialProfile={profile}
               isEditMode={false}
+              allowCertificateAI={isSignedIn}
               onSaveSuccess={handleOnboardingSuccess}
               onShowToast={showToast}
             />
@@ -364,29 +428,34 @@ export default function App() {
                 profile={profile}
                 entries={entries}
                 onNavigate={handleTabChange}
-                onStartNewWorkflow={() => handleTabChange('workflow')}
+                onStartNewWorkflow={handleNewWorkflow}
                 onEditProfile={() => setShowEditProfileModal(true)}
               />
             )}
 
             {activeTab === 'workflow' && (
+              <Suspense fallback={<p className="py-20 text-center text-sm">Đang mở...</p>}>
               <DocumentWorkflow
+                key={editingEntry?.id || 'new'}
                 currentProfile={profile}
-                onUpdateProfile={handleProfileUpdated}
+                initialEntry={editingEntry}
+                isLocal={localWorkspace !== null}
                 onEntryAdded={handleEntryAdded}
                 onNavigate={handleTabChange}
                 onShowToast={showToast}
                 combos={combos}
                 inventoryItems={inventoryItems}
               />
+              </Suspense>
             )}
 
             {activeTab === 'ledger' && (
               <LedgerBookTab
                 entries={entries}
                 profile={profile}
-                onNavigate={handleTabChange}
                 onShowToast={showToast}
+                onEditEntry={handleEditEntry}
+                onAddEntry={handleNewWorkflow}
                 onDeleteEntry={handleDeleteEntry}
               />
             )}
@@ -405,7 +474,7 @@ export default function App() {
 
             {activeTab === 'regulations' && <RegulationsTab />}
 
-            {activeTab === 'feedback' && (
+            {activeTab === 'feedback' && currentUser && (
               <FeedbackPage
                 currentUser={currentUser}
                 onShowToast={showToast}
@@ -422,6 +491,7 @@ export default function App() {
             <OnboardingWizard
               initialProfile={profile}
               isEditMode={true}
+              allowCertificateAI={isSignedIn}
               onSaveSuccess={handleProfileUpdated}
               onCancel={() => setShowEditProfileModal(false)}
               onShowToast={showToast}

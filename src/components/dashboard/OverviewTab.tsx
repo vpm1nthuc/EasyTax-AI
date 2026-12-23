@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { formatVND } from '../../utils/formatters';
 import { dataService } from '../../services/dataService';
+import { TaxEstimateCard } from './TaxEstimateCard';
 
 interface OverviewTabProps {
   profile: BusinessProfile;
@@ -103,7 +104,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <h2 className="text-sm font-bold text-[#1F2937] uppercase tracking-wider">
             Tình hình sổ sách {currentMonthLabel}
           </h2>
-          <span className="text-xs text-[#64748B]">Cập nhật theo thời gian thực</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -145,7 +145,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             className="bg-white rounded-2xl p-5 border border-[#D9E2EC] shadow-xs space-y-1 cursor-pointer hover:border-[#0B5AA7] transition-colors"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#64748B]">Đã vào Sổ S2a</span>
+              <span className="text-xs font-semibold text-[#64748B]">Đã vào sổ</span>
               <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#0B5AA7] flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
@@ -180,6 +180,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         </div>
       </div>
 
+      <TaxEstimateCard
+        profile={profile}
+        entries={entries}
+        onOpenRegulations={() => onNavigate('regulations')}
+      />
+
       {/* ACTIONABLE NEXT STEPS */}
       <div className="bg-white rounded-2xl border border-[#D9E2EC] p-6 sm:p-7 shadow-xs space-y-4">
         <h2 className="text-sm font-bold text-[#1F2937] uppercase tracking-wider">
@@ -195,7 +201,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="space-y-1 max-w-md mx-auto">
               <h3 className="text-base font-bold text-[#083B66]">Chưa có chứng từ nào trong sổ</h3>
               <p className="text-xs text-[#64748B]">
-                Bắt đầu bằng cách tải lên ảnh chụp hóa đơn điện tử, phiếu chi hoặc sao kê ngân hàng. Trợ lý AI sẽ tự động trích xuất các trường dữ liệu để bạn kiểm tra.
+                Tải lên sao kê, hóa đơn, phiếu chi, hoặc nhập tay từng giao dịch. Bạn kiểm tra lại trước khi ghi sổ.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -207,11 +213,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <span>Tải chứng từ đầu tiên</span>
               </button>
               <button
-                onClick={() => onNavigate('ledger')}
+                onClick={onStartNewWorkflow}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#0B5AA7] bg-white border border-[#D9E2EC] hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Nhập tay giao dịch vào Sổ</span>
+                <span>Nhập tay giao dịch</span>
               </button>
             </div>
           </div>
@@ -262,8 +268,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#1F2937]">Xem Sổ & Xuất Excel S2a-HKD</h4>
-                  <p className="text-xs text-[#64748B]">Xem toàn bộ sổ chi tiết và tải tệp .xlsx sẵn sàng nộp thuế</p>
+                  <h4 className="text-sm font-bold text-[#1F2937]">Xem sổ và xuất Excel</h4>
+                  <p className="text-xs text-[#64748B]">Tải sổ S1a, S2a hoặc S2c-HKD dạng .xlsx</p>
                 </div>
               </button>
             </div>
@@ -271,10 +277,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
         )}
       </div>
 
-      {/* STATUTORY DISCLAIMER */}
-      <p className="text-xs text-[#64748B] italic text-center">
-        “Thông tin dùng để hỗ trợ tham khảo, cần đối chiếu nguồn chính thức trước khi thực hiện.”
-      </p>
     </div>
   );
 };

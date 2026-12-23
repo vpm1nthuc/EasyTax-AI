@@ -7,11 +7,11 @@ import { initializeApp, getApps, deleteApp, App, applicationDefault } from 'fire
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { GoogleGenAI, Type } from '@google/genai';
-import { createServer as createViteServer } from 'vite';
 import {
   checkSupportedFileType,
   extractTextFromDocx,
   parseExcelTransactions,
+  resolveDocumentMime,
   ExtractedCandidate,
 } from './src/utils/documentParser';
 import { parseBankDate, validateTaxCode } from './src/utils/validation';
@@ -992,11 +992,11 @@ app.post('/api/extract-document', async (req, res) => {
       });
     }
     
-    // Default to gemini-2.5-flash as recommended free-tier model
-    let model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    // Default to gemini-3.5-flash-lite as recommended free-tier model
+    let model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     if (model === 'gemini-3.7-flash') {
       // User explicitly forbade using gemini-3.7-flash
-      model = 'gemini-2.5-flash';
+      model = 'gemini-3.5-flash-lite';
     }
 
     // 7. Initialize Gemini SDK
@@ -1053,14 +1053,7 @@ QUY TẮC BẮT BUỘC:
     if (normalizedTextContent) {
       parts.push({ text: `Dữ liệu văn bản từ tệp chứng từ/DOCX/bảng tính:\n\n${normalizedTextContent}` });
     } else if (base64Data) {
-      const mime = (fileMimeType || '').toLowerCase();
-      let resolvedMime = mime;
-      if (resolvedMime.includes('pdf')) resolvedMime = 'application/pdf';
-      else if (resolvedMime.includes('png')) resolvedMime = 'image/png';
-      else if (resolvedMime.includes('webp')) resolvedMime = 'image/webp';
-      else if (resolvedMime.includes('csv') || resolvedMime.includes('plain')) resolvedMime = 'text/plain';
-      else resolvedMime = 'image/jpeg';
-
+      const resolvedMime = resolveDocumentMime(fileMimeType, fileName);
       const cleanBase64 = base64Data.replace(/^data:[^;]+;base64,/, '');
 
       parts.push({
@@ -1448,7 +1441,7 @@ app.post('/api/extract-certificate', async (req, res) => {
       });
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
     const ai = new GoogleGenAI({
       apiKey,
       httpOptions: {
@@ -1530,6 +1523,8 @@ async function startServer() {
   }
 
   if (process.env.NODE_ENV !== 'production') {
+    // Chỉ nạp Vite khi phát triển: bản production không cài devDependencies.
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true, host: '0.0.0.0', hmr: false },
       appType: 'spa',

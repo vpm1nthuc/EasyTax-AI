@@ -97,20 +97,39 @@ const REVENUE_KEYWORDS = [
 ];
 
 const EXPENSE_KEYWORDS = [
-  'tiền điện', 'tiền nước', 'tiền thuê', 'mua hàng', 'chi phí', 'phí quản lý',
+  'thanh toán tiền hàng', 'trả tiền hàng', 'tiền điện', 'tiền nước', 'tiền thuê', 'mua hàng', 'chi phí', 'phí quản lý',
   'phí duy trì', 'lãi vay', 'nộp thuế', 'mua nguyên vật liệu', 'nhập hàng', 'chi lương',
   'mua lá', 'mua sữa', 'mua bao bì', 'phi dich vu', 'phi ngan hang'
 ];
 
 function classifyTypeFromDescription(desc: string, direction: 'credit' | 'debit' | 'unknown'): 'Doanh thu' | 'Chi phí' | '' {
   const lower = desc.toLowerCase();
-  for (const kw of REVENUE_KEYWORDS) {
-    if (lower.includes(kw)) return 'Doanh thu';
-  }
-  for (const kw of EXPENSE_KEYWORDS) {
-    if (lower.includes(kw)) return 'Chi phí';
-  }
+  // Tiền ra không thể là doanh thu, tiền vào không thể là chi phí, dù nội dung có từ khóa.
+  if (direction !== 'debit' && REVENUE_KEYWORDS.some((kw) => lower.includes(kw))) return 'Doanh thu';
+  if (direction !== 'credit' && EXPENSE_KEYWORDS.some((kw) => lower.includes(kw))) return 'Chi phí';
   return '';
+}
+
+/** XLSX là tệp ZIP, XLS là tệp OLE; còn lại là văn bản CSV. */
+function readWorkbook(buffer: Uint8Array | ArrayBuffer): XLSX.WorkBook {
+  const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
+  const isBinary =
+    (bytes[0] === 0x50 && bytes[1] === 0x4b) || (bytes[0] === 0xd0 && bytes[1] === 0xcf);
+  if (isBinary) return XLSX.read(bytes, { type: 'array', cellDates: false });
+  // raw giữ nguyên "02/08/2026" và "5.600.000", không để thư viện hiểu theo kiểu Mỹ.
+  const text = new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
+  return XLSX.read(text, { type: 'string', raw: true });
+}
+
+/** Chọn MIME cho Gemini theo phần mở rộng khi trình duyệt không gửi loại tệp. */
+export function resolveDocumentMime(mimeType: string | undefined, fileName: string): string {
+  const mime = (mimeType || '').toLowerCase();
+  const name = (fileName || '').toLowerCase();
+  if (mime.includes('pdf') || name.endsWith('.pdf')) return 'application/pdf';
+  if (mime.includes('png') || name.endsWith('.png')) return 'image/png';
+  if (mime.includes('webp') || name.endsWith('.webp')) return 'image/webp';
+  if (mime.startsWith('text/') || /\.(csv|txt)$/.test(name)) return 'text/plain';
+  return 'image/jpeg';
 }
 
 export function parseExcelTransactions(buffer: Buffer | Uint8Array | ArrayBuffer): {
@@ -125,7 +144,7 @@ export function parseExcelTransactions(buffer: Buffer | Uint8Array | ArrayBuffer
   let workbook: XLSX.WorkBook;
 
   try {
-    workbook = XLSX.read(buffer, { type: 'buffer', cellDates: false });
+    workbook = readWorkbook(buffer);
   } catch (e: any) {
     return {
       documentKind: 'single_document',
@@ -180,7 +199,7 @@ export function parseExcelTransactions(buffer: Buffer | Uint8Array | ArrayBuffer
       for (let c = 0; c < row.length; c++) {
         const cell = row[c];
         const match = matchHeader(cell);
-        if (match && !curColMap[match]) {
+        if (match && curColMap[match] === undefined) {
           curColMap[match] = c;
           matches++;
         }
@@ -192,7 +211,7 @@ export function parseExcelTransactions(buffer: Buffer | Uint8Array | ArrayBuffer
         for (let c = 0; c < nextRow.length; c++) {
           const cell = nextRow[c];
           const match = matchHeader(cell);
-          if (match && !curColMap[match]) {
+          if (match && curColMap[match] === undefined) {
             curColMap[match] = c;
             matches++;
           }

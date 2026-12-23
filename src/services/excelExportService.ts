@@ -1,438 +1,413 @@
-import ExcelJS from 'exceljs';
-import { BookEntry, BusinessProfile, ExportTemplate } from '../types';
-import { formatVND } from '../utils/formatters';
+import type { Cell, Worksheet } from 'exceljs';
+import { BookEntry, BusinessProfile, ExpenseCategory, ExportTemplate } from '../types';
+import {
+  ANNUAL_TAX_EXEMPTION_THRESHOLD,
+  HOUSEHOLD_TAX_RATES,
+  TAX_CATEGORY_IDS,
+  calculateHouseholdTax,
+  calculateIncomeMethodPit,
+  defaultTaxCategory,
+  summarizeYear,
+} from '../utils/taxEngine';
 
-export const BUILT_IN_TEMPLATES: ExportTemplate[] = [
+/** Bố cục theo Thông tư 152/2025/TT-BTC, Công báo số 51 ngày 23/01/2026, trang 79 đến 84. */
+export const LEDGER_TEMPLATES: ExportTemplate[] = [
   {
-    id: 'tpl_s2a_daily',
-    templateId: 'tpl_s2a_daily',
-    templateCode: 'S2a-HKD-DAILY',
-    templateName: 'Sổ chi tiết doanh thu, chi phí theo ngày (Mẫu S2a-HKD)',
-    legalReferenceTitle: 'Thông tư hướng dẫn chế độ kế toán cho hộ kinh doanh',
-    legalReferenceNumber: 'Thông tư số 88/2021/TT-BTC',
-    effectiveFrom: '2022-01-01',
-    effectiveTo: '',
-    officialSourceTitle: 'Cổng thông tin điện tử Bộ Tài chính',
-    officialSourceUrl: 'https://mof.gov.vn',
-    reviewStatus: 'verified',
-    applicableScenario: 'Dành cho hộ kinh doanh phát sinh nhiều giao dịch mỗi ngày, cần chi tiết theo từng ngày hạch toán.',
-    requiredProfileFields: ['name', 'taxCode', 'province'],
-    requiredEntryFields: ['transactionDate', 'documentNumber', 'description', 'amount', 'transactionType'],
-    groupingRule: 'daily',
+    code: 'S2a-HKD',
+    name: 'Sổ doanh thu bán hàng hóa, dịch vụ',
+    applicableScenario:
+      'Hộ nộp thuế GTGT và TNCN theo tỷ lệ % trên doanh thu. Chia theo nhóm ngành nghề, có dòng thuế.',
   },
   {
-    id: 'tpl_s2a_monthly',
-    templateId: 'tpl_s2a_monthly',
-    templateCode: 'S2a-HKD-MONTHLY',
-    templateName: 'Sổ chi tiết doanh thu, chi phí theo tháng (Mẫu S2a-HKD)',
-    legalReferenceTitle: 'Thông tư hướng dẫn chế độ kế toán cho hộ kinh doanh',
-    legalReferenceNumber: 'Thông tư số 88/2021/TT-BTC',
-    effectiveFrom: '2022-01-01',
-    effectiveTo: '',
-    officialSourceTitle: 'Cổng thông tin điện tử Bộ Tài chính',
-    officialSourceUrl: 'https://mof.gov.vn',
-    reviewStatus: 'verified',
-    applicableScenario: 'Dành cho hộ kinh doanh lập sổ tổng hợp theo từng tháng hoặc theo quý để nộp thuế.',
-    requiredProfileFields: ['name', 'taxCode'],
-    requiredEntryFields: ['transactionDate', 'documentNumber', 'description', 'amount', 'transactionType'],
-    groupingRule: 'monthly',
+    code: 'S1a-HKD',
+    name: 'Sổ doanh thu bán hàng hóa, dịch vụ',
+    applicableScenario: 'Hộ không phải nộp thuế GTGT và TNCN (doanh thu năm từ 1 tỷ đồng trở xuống).',
   },
   {
-    id: 'tpl_s1_hkd',
-    templateId: 'tpl_s1_hkd',
-    templateCode: 'S1-HKD',
-    templateName: 'Sổ chi tiết doanh thu bán hàng hóa, dịch vụ (Mẫu S1-HKD)',
-    legalReferenceTitle: 'Thông tư hướng dẫn chế độ kế toán cho hộ kinh doanh',
-    legalReferenceNumber: 'Thông tư số 88/2021/TT-BTC',
-    effectiveFrom: '2022-01-01',
-    effectiveTo: '',
-    officialSourceTitle: 'Cổng thông tin điện tử Bộ Tài chính',
-    officialSourceUrl: 'https://mof.gov.vn',
-    reviewStatus: 'verified',
-    applicableScenario: 'Chỉ theo dõi doanh thu bán hàng hóa và cung cấp dịch vụ để tính thuế GTGT và TNCN.',
-    requiredProfileFields: ['name', 'taxCode'],
-    requiredEntryFields: ['transactionDate', 'documentNumber', 'description', 'amount'],
-    groupingRule: 'monthly',
+    code: 'S2c-HKD',
+    name: 'Sổ chi tiết doanh thu, chi phí',
+    applicableScenario: 'Hộ nộp thuế TNCN trên thu nhập. Chi phí chia theo sáu nhóm của Thông tư.',
   },
 ];
 
-export function sanitizeSheetName(rawName: string): string {
-  // Excel forbidden characters: \ / ? * : [ ]
-  let clean = rawName.replace(/[\/\\?*:[\]]/g, '-').trim();
-  // Max length 31 chars in Excel
-  if (clean.length > 31) {
-    clean = clean.substring(0, 31);
-  }
-  return clean || 'Sheet1';
+export const EXPENSE_CATEGORIES: Array<{ id: ExpenseCategory; label: string; formText: string }> = [
+  {
+    id: 'materials',
+    label: 'Nguyên liệu, vật liệu, hàng hóa',
+    formText:
+      'a) Chi phí nguyên liệu, vật liệu, nhiên liệu, năng lượng, hàng hóa sử dụng vào sản xuất, kinh doanh',
+  },
+  {
+    id: 'labour',
+    label: 'Tiền lương, tiền công, bảo hiểm',
+    formText: 'b) Chi phí tiền lương, tiền công, các khoản phụ cấp, bảo hiểm bắt buộc',
+  },
+  {
+    id: 'depreciation',
+    label: 'Khấu hao tài sản cố định',
+    formText: 'c) Chi phí khấu hao tài sản cố định phục vụ sản xuất, kinh doanh',
+  },
+  {
+    id: 'services',
+    label: 'Dịch vụ mua ngoài (điện, nước, thuê, sửa chữa)',
+    formText:
+      'd) Chi phí dịch vụ mua ngoài như điện, nước, điện thoại, internet, vận chuyển, thuê tài sản, sửa chữa, bảo dưỡng',
+  },
+  {
+    id: 'interest',
+    label: 'Lãi tiền vay',
+    formText: 'đ) Chi phí trả lãi tiền vay vốn sản xuất, kinh doanh',
+  },
+  {
+    id: 'other',
+    label: 'Chi phí khác',
+    formText: 'e) Các khoản chi khác phục vụ trực tiếp hoạt động sản xuất, kinh doanh',
+  },
+];
+
+export interface ExportOptions {
+  year: number;
+  /** Bỏ trống để xuất cả năm. */
+  quarter?: 1 | 2 | 3 | 4;
+  includeDrafts?: boolean;
 }
 
-function formatDateVN(dateStr: string): string {
-  if (!dateStr) return '';
-  const parts = dateStr.split('-');
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-  return dateStr;
+export function formatDateVN(iso: string): string {
+  const parts = (iso || '').split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso || '';
 }
 
-const thinBorder: Partial<ExcelJS.Borders> = {
-  top: { style: 'thin', color: { argb: 'FF000000' } },
-  left: { style: 'thin', color: { argb: 'FF000000' } },
-  bottom: { style: 'thin', color: { argb: 'FF000000' } },
-  right: { style: 'thin', color: { argb: 'FF000000' } },
-};
+function periodLabel({ year, quarter }: ExportOptions): string {
+  return quarter ? `Quý ${quarter} năm ${year}` : `Năm ${year}`;
+}
+
+export function entriesInPeriod(entries: BookEntry[], options: ExportOptions): BookEntry[] {
+  return entries
+    .filter((e) => options.includeDrafts || e.status === 'confirmed')
+    .filter((e) => {
+      const [year, month] = (e.transactionDate || '').split('-').map(Number);
+      if (year !== options.year) return false;
+      return !options.quarter || Math.ceil(month / 3) === options.quarter;
+    })
+    .sort((a, b) => a.transactionDate.localeCompare(b.transactionDate));
+}
+
+const FONT = 'Times New Roman';
+const BORDER = { style: 'thin' as const, color: { argb: 'FF000000' } };
+const ALL_BORDERS = { top: BORDER, left: BORDER, bottom: BORDER, right: BORDER };
+
+function text(
+  cell: Cell,
+  value: string,
+  style: { bold?: boolean; italic?: boolean; size?: number; align?: 'left' | 'center' | 'right' } = {}
+) {
+  cell.value = value;
+  cell.font = { name: FONT, size: style.size || 12, bold: style.bold, italic: style.italic };
+  cell.alignment = { horizontal: style.align || 'left', vertical: 'middle', wrapText: true };
+}
+
+/** Phần thân sổ: một dòng gồm các ô trước cột "Số tiền", rồi số tiền. */
+class LedgerBody {
+  constructor(
+    private sheet: Worksheet,
+    private columns: number,
+    public row: number
+  ) {}
+
+  get amountColumn(): string {
+    return this.sheet.getColumn(this.columns).letter;
+  }
+
+  add(
+    leading: string[],
+    amount: number | null | { formula: string; result: number },
+    bold = false
+  ): number {
+    const row = this.sheet.getRow(this.row);
+    // Dòng tiêu đề hoặc cộng chỉ có diễn giải, nằm ở cột cuối trước "Số tiền".
+    const cells = leading.length === 1 ? [...Array(this.columns - 2).fill(''), leading[0]] : leading;
+    cells.forEach((value, i) =>
+      text(row.getCell(i + 1), value, {
+        bold,
+        align: i === cells.length - 1 ? 'left' : 'center',
+      })
+    );
+    const amountCell = row.getCell(this.columns);
+    amountCell.value = amount;
+    amountCell.numFmt = '#,##0';
+    amountCell.font = { name: FONT, size: 12, bold };
+    amountCell.alignment = { horizontal: 'right', vertical: 'middle' };
+    for (let c = 1; c <= this.columns; c++) row.getCell(c).border = ALL_BORDERS;
+    return this.row++;
+  }
+
+  sum(label: string, from: number, to: number, result: number): number {
+    const col = this.amountColumn;
+    const formula = to >= from ? `SUM(${col}${from}:${col}${to})` : '0';
+    return this.add([label], { formula, result }, true);
+  }
+}
+
+function renderHeader(
+  sheet: Worksheet,
+  template: ExportTemplate,
+  profile: BusinessProfile,
+  options: ExportOptions
+): LedgerBody {
+  const isSimple = template.code === 'S1a-HKD';
+  const columns = isSimple ? 3 : 4;
+  sheet.columns = (isSimple ? [18, 62, 26] : [16, 16, 62, 26]).map((width) => ({ width }));
+  const last = sheet.getColumn(columns).letter;
+  const beforeLast = sheet.getColumn(columns - 1).letter;
+
+  const name = profile.businessName || profile.name || '';
+  const address = profile.businessAddress || profile.province || '';
+  const left = [
+    `HỘ, CÁ NHÂN KINH DOANH: ${name}`,
+    `Địa chỉ: ${address}`,
+    `Mã số thuế: ${profile.taxCode || ''}`,
+  ];
+  left.forEach((value, i) => {
+    sheet.mergeCells(`A${i + 1}:${beforeLast}${i + 1}`);
+    text(sheet.getCell(`A${i + 1}`), value, { bold: i === 0 });
+  });
+  text(sheet.getCell(`${last}1`), `Mẫu số ${template.code}`, { bold: true, align: 'center' });
+  sheet.mergeCells(`${last}2:${last}3`);
+  text(
+    sheet.getCell(`${last}2`),
+    '(Kèm theo Thông tư số 152/2025/TT-BTC ngày 31 tháng 12 năm 2025 của Bộ trưởng Bộ Tài chính)',
+    { italic: true, size: 9, align: 'center' }
+  );
+  sheet.getRow(2).height = 26;
+  sheet.getRow(3).height = 26;
+
+  const titles: Array<[string, Parameters<typeof text>[2]]> = [
+    [template.name.toUpperCase(), { bold: true, size: 14, align: 'center' }],
+    [`Địa điểm kinh doanh: ${address}`, { align: 'center' }],
+    [`Kỳ kê khai: ${periodLabel(options)}`, { align: 'center' }],
+    ['Đơn vị tính: đồng', { italic: true, align: 'right' }],
+  ];
+  titles.forEach(([value, style], i) => {
+    const row = 5 + i;
+    sheet.mergeCells(`A${row}:${last}${row}`);
+    text(sheet.getCell(`A${row}`), value, style);
+  });
+
+  const head = { bold: true, align: 'center' as const };
+  let row = 9;
+  if (isSimple) {
+    ['Ngày tháng', 'Diễn giải', 'Số tiền'].forEach((h, i) =>
+      text(sheet.getRow(row).getCell(i + 1), h, head)
+    );
+  } else {
+    text(sheet.getCell('A9'), 'Chứng từ', head);
+    text(sheet.getCell('C9'), 'Diễn giải', head);
+    text(sheet.getCell('D9'), 'Số tiền', head);
+    text(sheet.getCell('A10'), 'Số hiệu', head);
+    text(sheet.getCell('B10'), 'Ngày, tháng', head);
+    sheet.mergeCells('A9:B9');
+    sheet.mergeCells('C9:C10');
+    sheet.mergeCells('D9:D10');
+    row = 10;
+  }
+  row++;
+  (isSimple ? ['A', 'B', '1'] : ['A', 'B', 'C', '1']).forEach((h, i) =>
+    text(sheet.getRow(row).getCell(i + 1), h, { italic: true, size: 10, align: 'center' })
+  );
+  for (let r = 9; r <= row; r++) {
+    for (let c = 1; c <= columns; c++) sheet.getRow(r).getCell(c).border = ALL_BORDERS;
+  }
+  return new LedgerBody(sheet, columns, row + 1);
+}
+
+function renderFooter(sheet: Worksheet, body: LedgerBody, notes: string[]) {
+  const last = body.amountColumn;
+  for (const note of notes) {
+    sheet.mergeCells(`A${body.row}:${last}${body.row}`);
+    text(sheet.getCell(`A${body.row}`), note, { italic: true, size: 10 });
+    sheet.getRow(body.row).height = 28;
+    body.row++;
+  }
+  body.row++;
+  const lines: Array<[string, Parameters<typeof text>[2]]> = [
+    ['Ngày ... tháng ... năm ...', { italic: true, align: 'center' }],
+    ['NGƯỜI ĐẠI DIỆN HỘ KINH DOANH/\nCÁ NHÂN KINH DOANH', { bold: true, align: 'center' }],
+    ['(Ký, ghi rõ họ tên, đóng dấu (nếu có))', { italic: true, align: 'center' }],
+  ];
+  const from = sheet.getColumn(sheet.getColumn(last).number - 1).letter;
+  lines.forEach(([value, style], i) => {
+    const row = body.row + i;
+    sheet.mergeCells(`${from}${row}:${last}${row}`);
+    text(sheet.getCell(`${from}${row}`), value, style);
+    if (i === 1) sheet.getRow(row).height = 34;
+  });
+}
+
+const NOTE_QUARTER =
+  'Ghi chú: ngưỡng 1 tỷ đồng xét theo cả năm, nên các dòng thuế chỉ được tính khi xuất sổ cả năm.';
+
+const total = (entries: BookEntry[]) => entries.reduce((sum, e) => sum + e.amount, 0);
+
+export async function buildLedgerWorkbook(
+  template: ExportTemplate,
+  profile: BusinessProfile,
+  entries: BookEntry[],
+  options: ExportOptions
+) {
+  const { default: ExcelJS } = await import('exceljs');
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'KêDễ AI';
+  const sheet = workbook.addWorksheet(template.code, {
+    pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToHeight: 0 },
+  });
+
+  const inPeriod = entriesInPeriod(entries, options);
+  const revenue = inPeriod.filter((e) => e.transactionType === 'Doanh thu');
+  const expenses = inPeriod.filter((e) => e.transactionType === 'Chi phí');
+  const isFullYear = !options.quarter;
+  const fallback = defaultTaxCategory(profile.businessType);
+  const body = renderHeader(sheet, template, profile, options);
+  const notes: string[] = [];
+  let rowCount = revenue.length;
+
+  const lineOf = (e: BookEntry) => [e.documentNumber, formatDateVN(e.transactionDate), e.description];
+  const vnd = (n: number) => new Intl.NumberFormat('vi-VN').format(n);
+  const year = summarizeYear(entries, options.year, fallback);
+
+  if (template.code === 'S1a-HKD') {
+    const first = body.row;
+    revenue.forEach((e) => body.add([formatDateVN(e.transactionDate), e.description], e.amount));
+    body.sum('Tổng cộng', first, body.row - 1, total(revenue));
+  } else if (template.code === 'S2a-HKD') {
+    const tax = calculateHouseholdTax(year.revenueByCategory, options.year);
+    const showPit = isFullYear && !tax.requiresIncomeMethod;
+    const vatRows: number[] = [];
+    const pitRows: number[] = [];
+    let index = 0;
+    for (const id of TAX_CATEGORY_IDS) {
+      const items = revenue.filter((e) => (e.taxCategory || fallback) === id);
+      if (items.length === 0) continue;
+      index++;
+      const line = tax.breakdown.find((b) => b.category === id)!;
+      body.add([`${index}. Ngành nghề: ${HOUSEHOLD_TAX_RATES[id].name}`], null, true);
+      const first = body.row;
+      items.forEach((e) => body.add(lineOf(e), e.amount));
+      body.sum(`Tổng cộng (${index})`, first, body.row - 1, total(items));
+      vatRows.push(body.add([`Thuế GTGT (${line.vatRate}%)`], isFullYear ? line.vatAmount : null));
+      pitRows.push(body.add([`Thuế TNCN (${line.pitRate}%)`], showPit ? line.pitAmount : null));
+    }
+    const sumOf = (rows: number[], result: number) => ({
+      formula: rows.map((r) => `${body.amountColumn}${r}`).join('+') || '0',
+      result,
+    });
+    body.add(['Tổng số thuế GTGT phải nộp'], isFullYear ? sumOf(vatRows, tax.totalVat) : null, true);
+    body.add(['Tổng số thuế TNCN phải nộp'], showPit ? sumOf(pitRows, tax.totalPit) : null, true);
+
+    if (!isFullYear) notes.push(NOTE_QUARTER);
+    else if (tax.isTaxExempt) {
+      notes.push(
+        'Ghi chú: doanh thu năm không quá 1 tỷ đồng nên không phải nộp thuế. Có thể dùng Mẫu số S1a-HKD.'
+      );
+    } else if (tax.requiresIncomeMethod) {
+      notes.push(
+        'Ghi chú: doanh thu năm trên 3 tỷ đồng, thuế TNCN phải tính trên thu nhập. Dùng Mẫu số S2c-HKD.'
+      );
+    } else {
+      notes.push(
+        `Ghi chú: thuế GTGT tính trên toàn bộ doanh thu; thuế TNCN tính trên phần vượt ${vnd(ANNUAL_TAX_EXEMPTION_THRESHOLD)} đồng.`
+      );
+    }
+    if (showPit && tax.pitReductionAmount > 0) {
+      notes.push(
+        `Nếu đủ điều kiện giảm 30% theo Nghị định 398/2026/NĐ-CP, thuế TNCN còn ${vnd(tax.totalPit - tax.pitReductionAmount)} đồng.`
+      );
+    }
+  } else {
+    rowCount += expenses.length;
+    const revenueRow = body.add(
+      ['1. Doanh thu bán hàng hóa, dịch vụ'],
+      { formula: revenue.length ? `SUM(D${body.row + 1}:D${body.row + revenue.length})` : '0', result: total(revenue) },
+      true
+    );
+    revenue.forEach((e) => body.add(lineOf(e), e.amount));
+
+    const expenseRow = body.add(['2. Chi phí hợp lý'], null, true);
+    const groupRows: number[] = [];
+    for (const group of EXPENSE_CATEGORIES) {
+      const items = expenses.filter((e) => (e.expenseCategory || 'other') === group.id);
+      groupRows.push(
+        body.add([group.formText], {
+          formula: items.length ? `SUM(D${body.row + 1}:D${body.row + items.length})` : '0',
+          result: total(items),
+        })
+      );
+      items.forEach((e) => body.add(lineOf(e), e.amount));
+    }
+    sheet.getCell(`D${expenseRow}`).value = {
+      formula: groupRows.map((r) => `D${r}`).join('+'),
+      result: total(expenses),
+    };
+
+    const difference = total(revenue) - total(expenses);
+    const differenceRow = body.add(
+      ['3. Chênh lệch {(3) = (1) - (2)}'],
+      { formula: `D${revenueRow}-D${expenseRow}`, result: difference },
+      true
+    );
+    const annualRevenue = Object.values(year.revenueByCategory).reduce((a, b) => a + (b || 0), 0);
+    const pit = calculateIncomeMethodPit(annualRevenue, year.expense, options.year);
+    const isExempt = annualRevenue <= ANNUAL_TAX_EXEMPTION_THRESHOLD;
+    body.add(
+      ['4. Tổng số thuế TNCN phải nộp {(4) = (3) x thuế suất}'],
+      !isFullYear
+        ? null
+        : { formula: isExempt ? '0' : `ROUND(MAX(D${differenceRow},0)*${pit.rate}%,0)`, result: pit.pit },
+      true
+    );
+    if (!isFullYear) notes.push(NOTE_QUARTER);
+    else if (isExempt) {
+      notes.push('Ghi chú: doanh thu năm không quá 1 tỷ đồng nên không phải nộp thuế TNCN.');
+    } else {
+      notes.push(
+        `Ghi chú: thuế suất ${pit.rate}% theo mức doanh thu năm. Chi phí chỉ được trừ khi hợp lệ theo pháp luật về thuế.`
+      );
+      if (pit.reduction > 0) {
+        notes.push(
+          `Nếu đủ điều kiện giảm 30% theo Nghị định 398/2026/NĐ-CP, thuế TNCN còn ${vnd(pit.pitDue)} đồng.`
+        );
+      }
+    }
+  }
+
+  renderFooter(sheet, body, notes);
+  const suffix = options.quarter ? `${options.year}-Q${options.quarter}` : String(options.year);
+  return { workbook, rowCount, fileName: `${template.code}_${profile.taxCode || 'HKD'}_${suffix}.xlsx` };
+}
 
 export async function generateAndDownloadExcel(
   template: ExportTemplate,
   profile: BusinessProfile,
   entries: BookEntry[],
-  options?: { includeDrafts?: boolean }
+  options: ExportOptions
 ): Promise<{ fileName: string; rowCount: number }> {
-  const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'KêDễ AI - Hộ kinh doanh';
-  workbook.lastModifiedBy = profile.name || 'KêDễ AI';
-  workbook.created = new Date();
-  workbook.modified = new Date();
-
-  // Filter entries
-  const targetEntries = (entries || []).filter(e => {
-    if (options?.includeDrafts) return true;
-    return e.status === 'confirmed';
-  });
-
-  // Sort ascending by date
-  targetEntries.sort((a, b) => a.transactionDate.localeCompare(b.transactionDate));
-
-  if (template.groupingRule === 'daily') {
-    // 1. Group by day
-    const dayGroups: Record<string, BookEntry[]> = {};
-    targetEntries.forEach(e => {
-      const d = e.transactionDate || 'Chua-phan-ngay';
-      if (!dayGroups[d]) dayGroups[d] = [];
-      dayGroups[d].push(e);
-    });
-
-    const dates = Object.keys(dayGroups).sort();
-
-    // Summary Sheet
-    const summarySheet = workbook.addWorksheet('Tong-hop-thang', {
-      views: [{ showGridLines: true }],
-    });
-    renderSheetHeader(summarySheet, profile, template, 'BẢNG TỔNG HỢP DOANH THU - CHI PHÍ');
-    renderTable(summarySheet, targetEntries, true);
-
-    // One sheet per day (if not too many, up to 28 days)
-    dates.slice(0, 31).forEach(dateStr => {
-      const parts = dateStr.split('-');
-      const safeDateName = parts.length === 3 ? `${parts[2]}-${parts[1]}` : dateStr;
-      const sheetName = sanitizeSheetName(`Ngay-${safeDateName}`);
-      const daySheet = workbook.addWorksheet(sheetName, {
-        views: [{ showGridLines: true }],
-      });
-      renderSheetHeader(daySheet, profile, template, `SỔ CHI TIẾT NGÀY ${formatDateVN(dateStr)}`);
-      renderTable(daySheet, dayGroups[dateStr], false);
-    });
-  } else {
-    // Monthly or single sheet
-    const mainSheet = workbook.addWorksheet(sanitizeSheetName(template.templateCode), {
-      views: [{ showGridLines: true }],
-    });
-    renderSheetHeader(mainSheet, profile, template, template.templateName.toUpperCase());
-    renderTable(mainSheet, targetEntries, false);
-  }
-
-  // Export buffer & download in browser
+  const { workbook, rowCount, fileName } = await buildLedgerWorkbook(
+    template,
+    profile,
+    entries,
+    options
+  );
   const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-
-  const now = new Date();
-  const dateSuffix = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-  const fileName = `${template.templateCode}_${profile.taxCode || 'HKD'}_${dateSuffix}.xlsx`;
-
-  // Trigger download
-  const url = window.URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  window.URL.revokeObjectURL(url);
-  document.body.removeChild(a);
-
-  return { fileName, rowCount: targetEntries.length };
-}
-
-function renderSheetHeader(
-  sheet: ExcelJS.Worksheet,
-  profile: BusinessProfile,
-  template: ExportTemplate,
-  title: string
-) {
-  // Set column widths
-  sheet.columns = [
-    { key: 'colA', width: 6 },  // STT
-    { key: 'colB', width: 14 }, // Ngày ghi sổ
-    { key: 'colC', width: 16 }, // Số chứng từ
-    { key: 'colD', width: 14 }, // Ngày chứng từ
-    { key: 'colE', width: 34 }, // Diễn giải
-    { key: 'colF', width: 18 }, // Doanh thu
-    { key: 'colG', width: 18 }, // Chi phí
-    { key: 'colH', width: 16 }, // Ghi chú / Đối tác
-  ];
-
-  // Business profile top-left
-  sheet.mergeCells('A1:D1');
-  const cellA1 = sheet.getCell('A1');
-  cellA1.value = `Hộ kinh doanh: ${profile.name || '........................................'}`;
-  cellA1.font = { name: 'Times New Roman', size: 11, bold: true };
-
-  sheet.mergeCells('A2:D2');
-  const cellA2 = sheet.getCell('A2');
-  cellA2.value = `Mã số thuế: ${profile.taxCode || '........................................'}`;
-  cellA2.font = { name: 'Times New Roman', size: 11 };
-
-  sheet.mergeCells('A3:D3');
-  const cellA3 = sheet.getCell('A3');
-  cellA3.value = `Địa chỉ: ${profile.province || '........................................'}`;
-  cellA3.font = { name: 'Times New Roman', size: 11 };
-
-  // Legal template info top-right
-  sheet.mergeCells('F1:H1');
-  const cellF1 = sheet.getCell('F1');
-  cellF1.value = `Mẫu số: ${template.templateCode.includes('S2a') ? 'S2a-HKD' : 'S1-HKD'}`;
-  cellF1.font = { name: 'Times New Roman', size: 11, bold: true };
-  cellF1.alignment = { horizontal: 'center' };
-
-  sheet.mergeCells('F2:H2');
-  const cellF2 = sheet.getCell('F2');
-  cellF2.value = '(Ban hành kèm theo Thông tư số 88/2021/TT-BTC';
-  cellF2.font = { name: 'Times New Roman', size: 10, italic: true };
-  cellF2.alignment = { horizontal: 'center' };
-
-  sheet.mergeCells('F3:H3');
-  const cellF3 = sheet.getCell('F3');
-  cellF3.value = 'ngày 11/10/2021 của Bộ Tài chính)';
-  cellF3.font = { name: 'Times New Roman', size: 10, italic: true };
-  cellF3.alignment = { horizontal: 'center' };
-
-  // Title centered (14pt, bold, uppercase)
-  sheet.mergeCells('A5:H5');
-  const titleCell = sheet.getCell('A5');
-  titleCell.value = title;
-  titleCell.font = { name: 'Times New Roman', size: 14, bold: true };
-  titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
-  sheet.getRow(5).height = 28;
-
-  // Subtitle / Note
-  sheet.mergeCells('A6:H6');
-  const subCell = sheet.getCell('A6');
-  subCell.value = 'Đơn vị tính: Đồng Việt Nam (VND)';
-  subCell.font = { name: 'Times New Roman', size: 11, italic: true };
-  subCell.alignment = { horizontal: 'right' };
-
-  // Empty spacer row 7
-  sheet.getRow(7).height = 8;
-}
-
-function renderTable(sheet: ExcelJS.Worksheet, entries: BookEntry[], isSummary = false) {
-  const headerRowIdx = 8;
-
-  // Header row
-  const headers = [
-    'STT',
-    'Ngày hạch toán',
-    'Số hiệu CT',
-    'Ngày CT',
-    'Diễn giải nội dung',
-    'Doanh thu (VND)',
-    'Chi phí (VND)',
-    'Đối tác / Ghi chú',
-  ];
-
-  const headerRow = sheet.getRow(headerRowIdx);
-  headers.forEach((h, idx) => {
-    const cell = headerRow.getCell(idx + 1);
-    cell.value = h;
-    cell.font = { name: 'Times New Roman', size: 12, bold: true };
-    cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-    cell.border = thinBorder;
-    cell.fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'FFF0F4F8' },
-    };
-  });
-  headerRow.height = 26;
-
-  // Numbering columns row (A, B, C, D, 1, 2, 3...)
-  const numRowIdx = 9;
-  const numRow = sheet.getRow(numRowIdx);
-  ['A', 'B', 'C', 'D', 'E', '1', '2', '3'].forEach((colId, idx) => {
-    const cell = numRow.getCell(idx + 1);
-    cell.value = colId;
-    cell.font = { name: 'Times New Roman', size: 10, italic: true };
-    cell.alignment = { horizontal: 'center', vertical: 'middle' };
-    cell.border = thinBorder;
-  });
-  numRow.height = 18;
-
-  // Data rows
-  let curRowIdx = 10;
-  let totalRevenue = 0;
-  let totalExpense = 0;
-
-  if (entries.length === 0) {
-    const emptyRow = sheet.getRow(curRowIdx);
-    sheet.mergeCells(`A${curRowIdx}:H${curRowIdx}`);
-    const emptyCell = emptyRow.getCell(1);
-    emptyCell.value = 'Chưa có giao dịch hạch toán nào.';
-    emptyCell.font = { name: 'Times New Roman', size: 11, italic: true };
-    emptyCell.alignment = { horizontal: 'center', vertical: 'middle' };
-    emptyCell.border = thinBorder;
-    curRowIdx++;
-  } else {
-    entries.forEach((entry, idx) => {
-      const row = sheet.getRow(curRowIdx);
-      const isRev = entry.transactionType === 'Doanh thu';
-      const isExp = entry.transactionType === 'Chi phí';
-
-      if (isRev) totalRevenue += entry.amount;
-      if (isExp) totalExpense += entry.amount;
-
-      // STT
-      const cell1 = row.getCell(1);
-      cell1.value = idx + 1;
-      cell1.alignment = { horizontal: 'center', vertical: 'middle' };
-      cell1.font = { name: 'Times New Roman', size: 11 };
-      cell1.border = thinBorder;
-
-      // Ngày hạch toán
-      const cell2 = row.getCell(2);
-      cell2.value = formatDateVN(entry.transactionDate);
-      cell2.alignment = { horizontal: 'center', vertical: 'middle' };
-      cell2.font = { name: 'Times New Roman', size: 11 };
-      cell2.border = thinBorder;
-
-      // Số hiệu CT
-      const cell3 = row.getCell(3);
-      cell3.value = entry.documentNumber;
-      cell3.alignment = { horizontal: 'center', vertical: 'middle' };
-      cell3.font = { name: 'Times New Roman', size: 11 };
-      cell3.border = thinBorder;
-
-      // Ngày CT
-      const cell4 = row.getCell(4);
-      cell4.value = formatDateVN(entry.transactionDate);
-      cell4.alignment = { horizontal: 'center', vertical: 'middle' };
-      cell4.font = { name: 'Times New Roman', size: 11 };
-      cell4.border = thinBorder;
-
-      // Diễn giải
-      const cell5 = row.getCell(5);
-      cell5.value = entry.description;
-      cell5.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
-      cell5.font = { name: 'Times New Roman', size: 11 };
-      cell5.border = thinBorder;
-
-      // Doanh thu
-      const cell6 = row.getCell(6);
-      cell6.value = isRev ? entry.amount : null;
-      cell6.numFmt = '#,##0';
-      cell6.alignment = { horizontal: 'right', vertical: 'middle' };
-      cell6.font = { name: 'Times New Roman', size: 11 };
-      cell6.border = thinBorder;
-
-      // Chi phí
-      const cell7 = row.getCell(7);
-      cell7.value = isExp ? entry.amount : null;
-      cell7.numFmt = '#,##0';
-      cell7.alignment = { horizontal: 'right', vertical: 'middle' };
-      cell7.font = { name: 'Times New Roman', size: 11 };
-      cell7.border = thinBorder;
-
-      // Đối tác
-      const cell8 = row.getCell(8);
-      cell8.value = entry.partnerName || entry.paymentMethod || '';
-      cell8.alignment = { horizontal: 'left', vertical: 'middle' };
-      cell8.font = { name: 'Times New Roman', size: 11 };
-      cell8.border = thinBorder;
-
-      row.height = 22;
-      curRowIdx++;
-    });
-  }
-
-  // Total row (Bold "Tổng cộng", deterministic totals, #,##0 format)
-  const totalRow = sheet.getRow(curRowIdx);
-  sheet.mergeCells(`A${curRowIdx}:E${curRowIdx}`);
-  const totalLabel = totalRow.getCell(1);
-  totalLabel.value = 'TỔNG CỘNG';
-  totalLabel.font = { name: 'Times New Roman', size: 12, bold: true };
-  totalLabel.alignment = { horizontal: 'center', vertical: 'middle' };
-  totalLabel.border = thinBorder;
-
-  // Apply borders to merged total cells
-  for (let c = 1; c <= 5; c++) {
-    totalRow.getCell(c).border = thinBorder;
-  }
-
-  const totalRevCell = totalRow.getCell(6);
-  totalRevCell.value = totalRevenue;
-  totalRevCell.numFmt = '#,##0';
-  totalRevCell.font = { name: 'Times New Roman', size: 12, bold: true };
-  totalRevCell.alignment = { horizontal: 'right', vertical: 'middle' };
-  totalRevCell.border = thinBorder;
-
-  const totalExpCell = totalRow.getCell(7);
-  totalExpCell.value = totalExpense;
-  totalExpCell.numFmt = '#,##0';
-  totalExpCell.font = { name: 'Times New Roman', size: 12, bold: true };
-  totalExpCell.alignment = { horizontal: 'right', vertical: 'middle' };
-  totalExpCell.border = thinBorder;
-
-  const totalNoteCell = totalRow.getCell(8);
-  totalNoteCell.value = '';
-  totalNoteCell.border = thinBorder;
-
-  totalRow.height = 26;
-  curRowIdx += 2;
-
-  // Signatures section
-  const signDateRow = sheet.getRow(curRowIdx);
-  sheet.mergeCells(`F${curRowIdx}:H${curRowIdx}`);
-  const signDateCell = signDateRow.getCell(6);
-  const now = new Date();
-  signDateCell.value = `Ngày ${now.getDate()} tháng ${now.getMonth() + 1} năm ${now.getFullYear()}`;
-  signDateCell.font = { name: 'Times New Roman', size: 11, italic: true };
-  signDateCell.alignment = { horizontal: 'center' };
-  curRowIdx++;
-
-  const signTitleRow = sheet.getRow(curRowIdx);
-  sheet.mergeCells(`A${curRowIdx}:C${curRowIdx}`);
-  const makerTitle = signTitleRow.getCell(1);
-  makerTitle.value = 'NGƯỜI LẬP BIỂU';
-  makerTitle.font = { name: 'Times New Roman', size: 11, bold: true };
-  makerTitle.alignment = { horizontal: 'center' };
-
-  sheet.mergeCells(`F${curRowIdx}:H${curRowIdx}`);
-  const ownerTitle = signTitleRow.getCell(6);
-  ownerTitle.value = 'CHỦ HỘ KINH DOANH';
-  ownerTitle.font = { name: 'Times New Roman', size: 11, bold: true };
-  ownerTitle.alignment = { horizontal: 'center' };
-  curRowIdx++;
-
-  const signNoteRow = sheet.getRow(curRowIdx);
-  sheet.mergeCells(`A${curRowIdx}:C${curRowIdx}`);
-  const makerNote = signNoteRow.getCell(1);
-  makerNote.value = '(Ký, ghi rõ họ tên)';
-  makerNote.font = { name: 'Times New Roman', size: 10, italic: true };
-  makerNote.alignment = { horizontal: 'center' };
-
-  sheet.mergeCells(`F${curRowIdx}:H${curRowIdx}`);
-  const ownerNote = signNoteRow.getCell(6);
-  ownerNote.value = '(Ký, ghi rõ họ tên, đóng dấu nếu có)';
-  ownerNote.font = { name: 'Times New Roman', size: 10, italic: true };
-  ownerNote.alignment = { horizontal: 'center' };
+  const url = URL.createObjectURL(
+    new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    })
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return { fileName, rowCount };
 }

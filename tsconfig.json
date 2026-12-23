@@ -27,8 +27,7 @@
     "src",
     "tests",
     "server.ts",
-    "vite.config.ts",
-    "vitest.config.ts"
+    "vite.config.ts"
   ],
   "exclude": [
     "node_modules",

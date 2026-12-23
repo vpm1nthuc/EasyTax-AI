@@ -19,6 +19,7 @@ import {
 interface OnboardingWizardProps {
   initialProfile?: BusinessProfile | null;
   isEditMode?: boolean;
+  allowCertificateAI?: boolean;
   onSaveSuccess: (savedProfile: BusinessProfile) => void;
   onCancel?: () => void;
   onShowToast?: (type: 'success' | 'warning' | 'info', title: string, message: string) => void;
@@ -27,6 +28,7 @@ interface OnboardingWizardProps {
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   initialProfile,
   isEditMode = false,
+  allowCertificateAI = true,
   onSaveSuccess,
   onCancel,
   onShowToast,
@@ -287,7 +289,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 {isEditMode ? 'Cập nhật Hồ sơ Hộ Kinh Doanh' : 'Thiết lập Hồ sơ Hộ Kinh Doanh'}
               </h2>
               <p className="text-sm text-blue-100/90 mt-1">
-                KêDễ AI sử dụng thông tin này để khởi tạo Sổ kế toán Mẫu S2a-HKD và các biểu mẫu thuế chuẩn theo quy định.
+                KêDễ AI sử dụng thông tin này để khởi tạo sổ kế toán và chọn nhóm ngành nghề tính thuế.
               </p>
             </div>
           </div>
@@ -306,14 +308,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         <div className="mt-5 p-3.5 bg-white/10 rounded-xl border border-white/15 text-xs text-blue-50 flex items-start gap-2.5">
           <ShieldCheck className="w-4 h-4 text-[#0F8B8D] shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <span className="font-semibold text-white">Bảo mật & Quyền riêng tư:</span> Thông tin chỉ dùng để lập sổ kế toán và xuất báo cáo cho hộ kinh doanh của bạn, được bảo mật trên tài khoản riêng. Hệ thống <span className="underline font-semibold text-white">không</span> thu thập hay lưu trữ CCCD, ngày sinh, hay tài khoản ngân hàng cá nhân.
+            <span className="font-semibold text-white">Bảo mật & Quyền riêng tư:</span> Thông tin chỉ dùng để lập sổ kế toán và xuất báo cáo cho hộ kinh doanh của bạn, {allowCertificateAI ? 'lưu trong tài khoản của bạn.' : 'lưu ngay trên trình duyệt này.'} Không cần nhập ngày sinh hay tài khoản ngân hàng.
           </p>
         </div>
       </div>
 
       <div className="p-6 sm:p-8 space-y-6">
         {/* OPTIONAL CONVENIENCE: EXTRACT FROM REGISTRATION CERTIFICATE */}
-        <div className="p-4 sm:p-5 bg-[#F4F7FA] rounded-xl border border-[#D9E2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {allowCertificateAI && <div className="p-4 sm:p-5 bg-[#F4F7FA] rounded-xl border border-[#D9E2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#0B5AA7] bg-blue-100/60 px-2 py-0.5 rounded-md">
@@ -355,7 +357,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               </>
             )}
           </button>
-        </div>
+        </div>}
 
         {/* EXTRACTION NOTICE / FEEDBACK */}
         {extractionNotice && (
@@ -534,7 +536,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               >
                 <option value="Bán hàng hóa">Bán hàng hóa (Thương mại, phân phối, bán lẻ)</option>
                 <option value="Dịch vụ">Dịch vụ (Ăn uống, sửa chữa, tư vấn, dịch vụ khác)</option>
-                <option value="Sản xuất">Sản xuất (Gia công, chế biến, làm bánh vụn, nông sản)</option>
+                <option value="Sản xuất">Sản xuất (Gia công, chế biến, làm bánh, nông sản)</option>
                 <option value="Khác">Khác / Đa ngành</option>
               </select>
             </div>

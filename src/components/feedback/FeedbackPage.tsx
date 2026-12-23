@@ -11,7 +11,7 @@ import {
   LogIn
 } from 'lucide-react';
 import { UserFeedback } from '../../types';
-import { dataService, CURATED_PUBLIC_FEEDBACKS } from '../../services/dataService';
+import { dataService } from '../../services/dataService';
 
 interface FeedbackPageProps {
   currentUser: any | null;
@@ -29,7 +29,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
   const [feedbackText, setFeedbackText] = useState<string>('');
   const [category, setCategory] = useState<string>('Trích xuất chứng từ');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [feedbacks, setFeedbacks] = useState<UserFeedback[]>(CURATED_PUBLIC_FEEDBACKS);
+  const [feedbacks, setFeedbacks] = useState<UserFeedback[]>([]);
   const [isLoadingFeedbacks, setIsLoadingFeedbacks] = useState(false);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
       .loadFeedbacks()
       .then((list) => {
         if (isMounted) {
-          setFeedbacks(list.length > 0 ? list : CURATED_PUBLIC_FEEDBACKS);
+          setFeedbacks(list);
           setIsLoadingFeedbacks(false);
         }
       })
@@ -54,7 +54,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
 
   const categories = [
     'Trích xuất chứng từ',
-    'Lập Sổ S2a-HKD Thông tư 88',
+    'Lập sổ kế toán',
     'Xuất tệp Excel .XLSX',
     'Kho & Định mức vật liệu',
     'Tra cứu quy định thuế',
@@ -116,10 +116,10 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-[#083B66] tracking-tight">
-              Đánh giá & Góp ý người dùng
+              Góp ý
             </h1>
             <p className="text-xs sm:text-sm text-[#64748B]">
-              KêDễ AI trân trọng mọi ý kiến đóng góp từ các hộ kinh doanh để nâng cao chất lượng và độ chuẩn xác của sổ sách kế toán.
+              Góp ý được lưu trong tài khoản của bạn. Người khác không nhìn thấy.
             </p>
           </div>
         </div>
@@ -268,11 +268,14 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-sm font-bold text-[#1F2937] uppercase tracking-wider">
-            Ý kiến phản hồi từ cộng đồng hộ kinh doanh ({feedbacks.length})
+            Góp ý bạn đã gửi ({feedbacks.length})
           </h3>
         </div>
 
         <div className="space-y-3">
+          {!isLoadingFeedbacks && feedbacks.length === 0 && (
+            <p className="px-1 text-sm text-[#64748B]">Bạn chưa gửi góp ý nào.</p>
+          )}
           {feedbacks.map((fb) => (
             <div
               key={fb.id}

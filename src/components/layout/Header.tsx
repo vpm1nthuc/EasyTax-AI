@@ -19,6 +19,7 @@ interface HeaderProps {
   activeTab: NavigationTab;
   onTabChange: (tab: NavigationTab) => void;
   currentUser: User | null;
+  isLocal: boolean;
   profile: BusinessProfile | null;
   entryCount: number;
   onLogin: () => void;
@@ -30,6 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeTab,
   onTabChange,
   currentUser,
+  isLocal,
   profile,
   entryCount,
   onLogin,
@@ -39,23 +41,24 @@ export const Header: React.FC<HeaderProps> = ({
   const isSignedIn = Boolean(currentUser);
   const displayName = profile?.businessName || profile?.name;
 
-  // Tabs for Unauthenticated Visitors: ONLY Public Home and Public Feedback
+  const isWorkspaceOpen = isSignedIn || isLocal;
+
   const publicTabs = [
     { id: 'home', label: 'Trang chủ', icon: Home },
-    { id: 'feedback', label: 'Đánh giá', icon: MessageSquare },
+    { id: 'regulations', label: 'Tra cứu quy định', icon: ShieldCheck },
   ];
 
   // Tabs for Authenticated Users with Completed Onboarding
   const authenticatedTabs = [
     { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
     { id: 'workflow', label: 'Xử lý Chứng từ', icon: FileText },
-    { id: 'ledger', label: 'Sổ S2a-HKD', icon: BookOpen },
+    { id: 'ledger', label: 'Sổ kế toán', icon: BookOpen },
     { id: 'inventory', label: 'Kho & Định mức', icon: Package },
-    { id: 'regulations', label: 'Tra cứu Luật', icon: ShieldCheck },
-    { id: 'feedback', label: 'Đánh giá', icon: MessageSquare },
+    { id: 'regulations', label: 'Quy định', icon: ShieldCheck },
+    ...(isSignedIn ? [{ id: 'feedback', label: 'Góp ý', icon: MessageSquare }] : []),
   ];
 
-  const currentTabs = isSignedIn && profile ? authenticatedTabs : publicTabs;
+  const currentTabs = isWorkspaceOpen && profile ? authenticatedTabs : publicTabs;
 
   return (
     <header className="bg-white border-b border-[#D9E2EC] sticky top-0 z-40 shadow-xs">
@@ -64,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* BRAND & BUSINESS INFO */}
           <div className="flex items-center justify-between">
             <div 
-              onClick={() => onTabChange(isSignedIn && profile ? 'overview' : 'home')}
+              onClick={() => onTabChange(isWorkspaceOpen && profile ? 'overview' : 'home')}
               className="flex items-center gap-3 cursor-pointer select-none"
             >
               <div className="w-10 h-10 rounded-xl bg-[#0B5AA7] flex items-center justify-center text-white font-bold text-xl shadow-xs shrink-0">
@@ -76,11 +79,11 @@ export const Header: React.FC<HeaderProps> = ({
                     KêDễ AI
                   </h1>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F8B8D]/10 text-[#0F8B8D]">
-                    Mẫu S2a-HKD
+                    Thông tư 152/2025
                   </span>
                 </div>
 
-                {isSignedIn && profile ? (
+                {isWorkspaceOpen && profile ? (
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <p className="text-xs font-medium text-[#1F2937] max-w-[200px] sm:max-w-[320px] truncate">
                       {displayName}
