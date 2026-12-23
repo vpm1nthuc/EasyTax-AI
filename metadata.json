@@ -1,5 +1,5 @@
 {
-  "name": "KêDễ AI",
+  "name": "Ledgerstead",
   "description": "Ghi sổ, theo dõi kho và ước tính thuế cho hộ kinh doanh theo Thông tư 152/2025/TT-BTC. Dùng thử không cần đăng nhập.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

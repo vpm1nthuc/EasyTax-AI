@@ -12,7 +12,7 @@ export const Footer: React.FC<FooterProps> = ({ onTabChange, isSignedIn = false 
     <footer className="bg-[#083B66] text-blue-100/80 py-8 border-t border-[#0B5AA7]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center text-xs space-y-3">
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-white">
-          <span>KêDễ AI — Kế toán & Thuế Hộ Kinh Doanh Việt Nam</span>
+          <span>Ledgerstead — Kế toán & Thuế Hộ Kinh Doanh Việt Nam</span>
           <span>•</span>
           <span>Mẫu sổ theo Thông tư 152/2025/TT-BTC</span>
         </div>

@@ -355,7 +355,7 @@ export default function App() {
         <div className="bg-white p-8 rounded-2xl border border-[#D9E2EC] shadow-sm text-center max-w-sm w-full space-y-4">
           <Loader2 className="w-10 h-10 text-[#0B5AA7] animate-spin mx-auto" />
           <div>
-            <h2 className="text-base font-bold text-[#083B66]">KêDễ AI</h2>
+            <h2 className="text-base font-bold text-[#083B66]">Ledgerstead</h2>
             <p className="text-xs text-[#64748B] mt-1">Đang kết nối hệ thống kế toán...</p>
           </div>
         </div>

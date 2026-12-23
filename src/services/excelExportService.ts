@@ -256,7 +256,7 @@ export async function buildLedgerWorkbook(
 ) {
   const { default: ExcelJS } = await import('exceljs');
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'KêDễ AI';
+  workbook.creator = 'Ledgerstead';
   const sheet = workbook.addWorksheet(template.code, {
     pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToHeight: 0 },
   });

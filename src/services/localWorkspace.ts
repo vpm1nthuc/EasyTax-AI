@@ -1,6 +1,8 @@
 import { WorkspaceData } from '../data/sampleWorkspace';
 
-const STORAGE_KEY = 'kede-ai:workspace';
+const STORAGE_KEY = 'ledgerstead:workspace';
+/** Khóa của bản cũ mang tên KêDễ AI, chỉ dùng để chuyển sổ sang khóa mới. */
+const LEGACY_STORAGE_KEY = 'kede-ai:workspace';
 const SCHEMA_VERSION = 1;
 
 export type WorkspaceCollection = Exclude<keyof WorkspaceData, 'profile'>;
@@ -49,10 +51,16 @@ export class LocalWorkspace {
 
   static remove(storage: Storage): void {
     storage.removeItem(STORAGE_KEY);
+    storage.removeItem(LEGACY_STORAGE_KEY);
   }
 
   private static read(storage: Storage): StoredWorkspace | null {
     try {
+      const legacy = storage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy !== null && storage.getItem(STORAGE_KEY) === null) {
+        storage.setItem(STORAGE_KEY, legacy);
+        storage.removeItem(LEGACY_STORAGE_KEY);
+      }
       const parsed = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
       return parsed?.version === SCHEMA_VERSION ? { ...emptyWorkspace(), ...parsed } : null;
     } catch {

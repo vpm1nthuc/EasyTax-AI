@@ -1,4 +1,4 @@
-name: Deploy KêDễ AI to Cloud Run
+name: Deploy Ledgerstead to Cloud Run
 
 # Chạy tay trong tab Actions sau khi đã khai báo GCP_PROJECT_ID, GCP_SA_KEY và các secret FIREBASE_*.
 # Kiểm tra mã khi push do ci.yml đảm nhận.
