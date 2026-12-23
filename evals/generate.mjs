@@ -1,6 +1,7 @@
 // Sinh bộ chứng từ thử nghiệm: ảnh trong evals/dataset và đáp án trong evals/dataset/labels.json.
 // Mọi tên, số tài khoản, mã số thuế đều bịa; mã số thuế dùng đầu số 99 (không cấp cho tỉnh nào).
-// Chạy lại chỉ khi muốn đổi bộ dữ liệu: PLAYWRIGHT_MODULE=<đường dẫn tới playwright> node evals/generate.mjs
+// Chạy lại chỉ khi muốn đổi bộ dữ liệu: PLAYWRIGHT_MODULE=<đường dẫn tới playwright> node evals/generate.mjs [tên tập]
+// Ba tập: dev để chỉnh; test đã dùng để tìm lỗi một lần; holdout sinh sau khi chốt logic, chỉ để báo cáo.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -302,8 +303,14 @@ const plan = [];
 Object.keys(T).forEach((type, ti) => {
   // dev: 3 ảnh, bố cục 0-1. test: 5 ảnh, thêm bố cục 2 chưa từng xuất hiện khi chỉnh prompt.
   [[0, 'ro'], [1, 'chup'], [0, 'kem']].forEach(([v, q], i) => plan.push({ split: 'dev', type, v, q, seed: 1000 + ti * 50 + i }));
-  [[0, 'chup'], [1, 'kem'], [2, 'ro'], [2, 'chup'], [2, 'kem']].forEach(([v, q], i) => plan.push({ split: 'test', type, v, q, seed: 9000 + ti * 50 + i }));
+  const mix = [[0, 'chup'], [1, 'kem'], [2, 'ro'], [2, 'chup'], [2, 'kem']];
+  mix.forEach(([v, q], i) => plan.push({ split: 'test', type, v, q, seed: 9000 + ti * 50 + i }));
+  mix.forEach(([v, q], i) => plan.push({ split: 'holdout', type, v, q, seed: 52000 + ti * 50 + i }));
 });
+
+const only = process.argv[2];
+const labelsFile = path.join(OUT, 'labels.json');
+const existing = only && fs.existsSync(labelsFile) ? JSON.parse(fs.readFileSync(labelsFile, 'utf8')) : [];
 
 const mod = process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright';
 const { chromium } = await import(mod);
@@ -313,6 +320,10 @@ let cursor = 0;
 await Promise.all(Array.from({ length: 4 }, async () => {
   for (let i = cursor++; i < plan.length; i = cursor++) {
     const p = plan[i];
+    if (only && p.split !== only) {
+      labels[i] = null;
+      continue;
+    }
     const r = rng(p.seed);
     const o = { ...r.pick(OWNERS), tax: taxCode(r) };
     const doc = T[p.type](r, o, p.v);
@@ -326,5 +337,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   }
 }));
 await browser.close();
-fs.writeFileSync(path.join(OUT, 'labels.json'), JSON.stringify(labels, null, 1) + '\n');
-console.log(`${labels.length} chứng từ, ${labels.reduce((s, l) => s + l.transactions.length, 0)} giao dịch`);
+const kept = existing.filter((l) => l.split !== only);
+const merged = [...kept, ...labels.filter(Boolean)];
+fs.writeFileSync(labelsFile, JSON.stringify(merged, null, 1) + '\n');
+console.log(`${merged.length} chứng từ, ${merged.reduce((s, l) => s + l.transactions.length, 0)} giao dịch`);

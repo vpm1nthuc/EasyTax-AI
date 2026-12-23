@@ -65,7 +65,7 @@ let nextSlot = 0;
 async function waitForSlot() {
   const at = Math.max(Date.now(), nextSlot);
   nextSlot = at + 60_000 / Number(args.rpm);
-  await new Promise((resolve) => setTimeout(resolve, at - Date.now()));
+  await new Promise((resolve) => setTimeout(resolve, Math.max(0, at - Date.now())));
 }
 
 async function extract(doc: any): Promise<{ parsed: any; usage: AiUsage }> {

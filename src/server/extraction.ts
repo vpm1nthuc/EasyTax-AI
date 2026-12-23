@@ -4,7 +4,11 @@ import {
   checkStatement,
   foldVietnamese,
   hasValidTaxCodeChecksum,
+  inferDirections,
+  isBareTransfer,
   parseAmountInWords,
+  statesPurpose,
+  StatementRow,
 } from '../utils/crossChecks';
 import { parseBankDate } from '../utils/validation';
 
@@ -188,17 +192,19 @@ export function normalizeExtraction(parsed: any, owner?: LedgerOwner): DocumentE
   const documentWarnings: string[] = [];
 
   const amounts = items.map((item) => parseDeterministicAmount(item.amount));
-  const directions = items.map((item): ExtractedCandidate['direction'] =>
+  let directions = items.map((item): ExtractedCandidate['direction'] =>
     item.direction === 'credit' || item.direction === 'debit' ? item.direction : 'unknown'
   );
 
   let amountChecks: Array<boolean | null>;
   if (isStatement) {
-    const { perRow, complete } = checkStatement(
-      items.map((item, i) => ({ direction: directions[i], amount: amounts[i], balanceAfter: optionalMoney(item.balanceAfter) })),
-      optionalMoney(parsed.openingBalance),
-      optionalMoney(parsed.closingBalance)
+    const opening = optionalMoney(parsed.openingBalance);
+    const rows = inferDirections(
+      items.map((item, i): StatementRow => ({ direction: directions[i], amount: amounts[i], balanceAfter: optionalMoney(item.balanceAfter) })),
+      opening
     );
+    directions = rows.map((row) => row.direction);
+    const { perRow, complete } = checkStatement(rows, opening, optionalMoney(parsed.closingBalance));
     amountChecks = perRow.map((ok) => ok ?? complete);
     if (complete === false) documentWarnings.push('Các dòng đọc được cộng lại không khớp số dư cuối kỳ. Có thể thiếu dòng hoặc sai số tiền.');
   } else if (documentKind === 'transaction_list') {
@@ -232,9 +238,21 @@ export function normalizeExtraction(parsed: any, owner?: LedgerOwner): DocumentE
     if (partnerName && ownerNames.includes(foldVietnamese(partnerName))) partnerName = '';
     if (partnerTaxCode && digits(partnerTaxCode) === digits(owner?.taxCode)) partnerTaxCode = '';
 
+    const paymentMethod: ExtractedCandidate['paymentMethod'] = isStatement
+      ? 'Chuyển khoản'
+      : item.paymentMethod === 'Chuyển khoản' || item.paymentMethod === 'Tiền mặt'
+        ? item.paymentMethod
+        : '';
+
     let transactionType: ExtractedCandidate['transactionType'] =
       item.transactionType === 'Doanh thu' || item.transactionType === 'Chi phí' ? item.transactionType : '';
     let typeConfidence = transactionType ? CONFIDENCE.plain : CONFIDENCE.missing;
+    // Mô hình hay coi mọi khoản tiền vào là doanh thu. Khoản chuyển không ghi lý do phải để người dùng tự phân loại.
+    if (transactionType && (isStatement ? !statesPurpose(description) : isBareTransfer(description))) {
+      warnings.push('Nội dung chuyển khoản không nói rõ lý do. Hãy tự chọn loại giao dịch.');
+      transactionType = '';
+      typeConfidence = CONFIDENCE.missing;
+    }
     const contradicts =
       (transactionType === 'Doanh thu' && direction === 'debit') || (transactionType === 'Chi phí' && direction === 'credit');
     if (contradicts) {
@@ -242,12 +260,6 @@ export function normalizeExtraction(parsed: any, owner?: LedgerOwner): DocumentE
       transactionType = '';
       typeConfidence = CONFIDENCE.conflict;
     }
-
-    const paymentMethod: ExtractedCandidate['paymentMethod'] = isStatement
-      ? 'Chuyển khoản'
-      : item.paymentMethod === 'Chuyển khoản' || item.paymentMethod === 'Tiền mặt'
-        ? item.paymentMethod
-        : '';
 
     let amountConfidence = amount > 0 ? CONFIDENCE.plain : CONFIDENCE.missing;
     if (amount <= 0) warnings.push('Chưa đọc được số tiền.');

@@ -60,10 +60,35 @@ export function hasValidTaxCodeChecksum(taxCode: unknown): boolean | null {
   return 10 - (sum % 11) === Number(digits[9]);
 }
 
+const PURPOSE =
+  /\b(don hang|tien hang|ban hang|mua hang|nhap hang|hang hoa|dat coc|tien coc|hoa don|hop dong|thanh toan|tra gop|tien dien|tien nuoc|internet|cuoc|thue|mat bang|kho bai|(?:tra|tien|chi) luong|luong (?:thang|nhan vien|nv|t\d)|tien cong|phi|le phi|bao hiem|nguyen lieu|vat lieu|van chuyen|ship|quang cao|sua chua|dich vu|lai vay|doanh thu|doanh so)\b/;
+
+// "luong" đứng một mình thường là họ Lương trong tên người chuyển.
+/** Diễn giải có nói lý do của khoản tiền không. "NGUYEN VAN A chuyen tien" thì không. */
+export function statesPurpose(description: unknown): boolean {
+  return PURPOSE.test(foldVietnamese(description));
+}
+
+/** Khoản tiền chỉ ghi là chuyển, rút hoặc nộp mà không có lý do. */
+export function isBareTransfer(description: unknown): boolean {
+  return /\b(chuyen tien|chuyen khoan|ck|ct|rut tien|nop tien)\b/.test(foldVietnamese(description)) && !statesPurpose(description);
+}
+
 export interface StatementRow {
   direction: 'credit' | 'debit' | 'unknown';
   amount: number;
   balanceAfter: number | null;
+}
+
+/** Suy ra chiều tiền từ số dư khi mô hình không chắc. */
+export function inferDirections(rows: StatementRow[], opening: number | null): StatementRow[] {
+  let previous = opening;
+  return rows.map((row) => {
+    const change = previous === null || row.balanceAfter === null ? null : row.balanceAfter - previous;
+    previous = row.balanceAfter;
+    if (row.direction !== 'unknown' || change === null || Math.abs(change) !== row.amount) return row;
+    return { ...row, direction: change > 0 ? 'credit' : 'debit' };
+  });
 }
 
 /**
