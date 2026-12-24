@@ -17,3 +17,4 @@ coverage
 .DS_Store
 evals/.cache
 dist-demo
+dist-mcp

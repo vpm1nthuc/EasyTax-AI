@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { buildSampleWorkspace } from '../src/data/sampleWorkspace';
-import { parseContents, resolveCitations, runAssistant, SERVER_TOOL } from '../src/server/assistant';
+import { parseContents, resolveCitations, runAssistant } from '../src/server/assistant';
+import { SERVER_TOOL } from '../src/server/toolDefinitions';
 import { PASSAGES, searchRegulations } from '../src/server/retrieval';
 import { askAssistant, trimHistory } from '../src/services/assistantClient';
 import { runLedgerTool } from '../src/services/assistantTools';

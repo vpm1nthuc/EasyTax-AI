@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookEntry, BusinessProfile, ExportTemplate } from '../../types';
 import { formatVND } from '../../utils/formatters';
 import { 
+  Bot,
   Download, 
   Search, 
   Filter, 
@@ -24,6 +25,7 @@ import {
   formatDateVN,
   generateAndDownloadExcel,
 } from '../../services/excelExportService';
+import { downloadLedger } from '../../services/ledgerFile';
 
 interface LedgerBookTabProps {
   entries: BookEntry[];
@@ -113,6 +115,15 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
     }
   };
 
+  const handleDownloadLedger = () => {
+    const fileName = downloadLedger(profile, entries);
+    onShowToast(
+      'success',
+      `Đã tải ${entries.length} chứng từ`,
+      `Tệp ${fileName} có số tiền và tên đối tác. Công cụ AI nào đọc tệp này sẽ gửi nội dung đến nhà cung cấp của nó.`
+    );
+  };
+
   const handleDelete = async (id: string, docNum: string) => {
     if (window.confirm(`Bạn có chắc muốn xóa chứng từ ${docNum} khỏi sổ kế toán?`)) {
       await onDeleteEntry(id);
@@ -174,7 +185,15 @@ export const LedgerBookTab: React.FC<LedgerBookTabProps> = ({
               Tất cả giao dịch. Khi xuất Excel, chọn mẫu S1a, S2a hoặc S2c-HKD theo Thông tư 152/2025/TT-BTC.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleDownloadLedger}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#0B5AA7] rounded-xl text-xs font-bold cursor-pointer"
+              title="Tệp JSON để Claude hoặc công cụ AI khác trên máy bạn đọc qua MCP"
+            >
+              <Bot className="w-4 h-4" />
+              Tải sổ cho AI
+            </button>
             <button
               onClick={onAddEntry}
               className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#0B5AA7] rounded-xl text-xs font-bold cursor-pointer"
