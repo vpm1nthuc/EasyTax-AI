@@ -12,6 +12,7 @@ import { LocalWorkspace } from './services/localWorkspace';
 import { buildSampleWorkspace } from './data/sampleWorkspace';
 import { 
   subscribeAuth, 
+  isFirebaseConfigured,
   loginWithGoogle, 
   logoutUser, 
   getFirebaseErrorMessage 
@@ -377,7 +378,7 @@ export default function App() {
         isLocal={localWorkspace !== null}
         profile={profile}
         entryCount={entries.length}
-        onLogin={handleLogin}
+        onLogin={isFirebaseConfigured() ? handleLogin : undefined}
         onLogout={handleLogout}
         onOpenProfileModal={() => setShowEditProfileModal(true)}
       />
@@ -398,7 +399,7 @@ export default function App() {
             <RegulationsTab />
           ) : (
             <PublicHomePage
-              onLogin={handleLogin}
+              onLogin={isFirebaseConfigured() ? handleLogin : undefined}
               onTry={handleTryApp}
               isLoggingIn={isLoggingIn}
             />

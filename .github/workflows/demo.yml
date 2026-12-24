@@ -1,0 +1,32 @@
+name: Publish trial demo to GitHub Pages
+
+# Chạy tay trong tab Actions. Trước đó chọn Settings > Pages > Source: GitHub Actions.
+# Bản này chỉ có chế độ dùng thử: không có máy chủ, không có khóa API, dữ liệu nằm trong trình duyệt người xem.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:demo
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-demo
+      - id: deploy
+        uses: actions/deploy-pages@v4

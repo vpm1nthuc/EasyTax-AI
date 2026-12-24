@@ -20,3 +20,19 @@ jobs:
     - run: npm run lint
     - run: npm test
     - run: npm run build
+    - run: npm run build:demo
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - run: docker build -f docker/Dockerfile -t ledgerstead .
+    - name: Chạy thử container
+      run: |
+        docker run -d --name app -p 8080:8080 ledgerstead
+        for i in $(seq 1 30); do curl -sf localhost:8080/api/health && break; sleep 1; done
+        curl -sf localhost:8080/ | grep -q '<title>Ledgerstead</title>'
+        test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' localhost:8080/api/extract-document)" = 401
+        test "$(docker exec app id -un)" = node
+    - if: failure()
+      run: docker logs app
