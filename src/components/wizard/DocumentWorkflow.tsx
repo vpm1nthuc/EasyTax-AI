@@ -48,6 +48,21 @@ interface DocumentWorkflowProps {
   inventoryItems?: InventoryItem[];
 }
 
+/** Dưới mức này thì nhắc người dùng xem lại giá trị. */
+const REVIEW_BELOW = 80;
+
+/** Nói rõ giá trị đã được đối chiếu hay còn cần xem lại, thay cho một con số phần trăm. */
+function ConfidenceNote({ value, source }: { value?: number; source: string }) {
+  if (value === undefined) return null;
+  if (value < REVIEW_BELOW) {
+    return <span className="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-semibold">Cần kiểm tra</span>;
+  }
+  if (source === 'gemini' && value >= 95) {
+    return <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold">Đã đối chiếu khớp</span>;
+  }
+  return null;
+}
+
 export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
   currentProfile,
   initialEntry = null,
@@ -97,6 +112,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
 
   const [fieldConfidences, setFieldConfidences] = useState<Record<string, number>>({});
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [statementWarnings, setStatementWarnings] = useState<string[]>([]);
   const [missingFields, setMissingFields] = useState<string[]>([]);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
@@ -220,6 +236,11 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
           fileName: file.name,
           fileMimeType: file.type,
           base64Data,
+          owner: {
+            businessName: currentProfile.businessName,
+            ownerFullName: currentProfile.ownerFullName,
+            taxCode: currentProfile.taxCode,
+          },
         }),
       });
 
@@ -272,6 +293,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
     const isStatement = data.documentKind === 'bank_statement' || data.documentKind === 'transaction_list';
     setDocumentKind(isStatement ? 'bank_statement' : 'single_document');
     setStatementMeta(data.statementMetadata || null);
+    setStatementWarnings(data.extractionWarnings || []);
 
     if (!isStatement && data.candidates?.[0]) {
       // Tệp một giao dịch: các trường nằm trong phần tử đầu tiên.
@@ -289,7 +311,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
         documentNumber: data.documentNumber || '',
         description: data.description || '',
         transactionType: data.transactionType || '',
-        paymentMethod: data.paymentMethod || 'Chuyển khoản',
+        paymentMethod: data.paymentMethod || '',
         amount: data.amount || 0,
         partnerName: data.partnerName || '',
         partnerTaxCode: data.partnerTaxCode || '',
@@ -313,7 +335,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
       documentNumber: cand.documentNumber || '',
       description: cand.description || '',
       transactionType: cand.transactionType || '',
-      paymentMethod: cand.paymentMethod || 'Chuyển khoản',
+      paymentMethod: cand.paymentMethod || '',
       amount: cand.amount || 0,
       partnerName: cand.partnerName || '',
       partnerTaxCode: cand.partnerTaxCode || '',
@@ -339,12 +361,15 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
               documentNumber: activeEntry.documentNumber || '',
               description: activeEntry.description || '',
               transactionType: activeEntry.transactionType || '',
-              paymentMethod: activeEntry.paymentMethod || 'Chuyển khoản',
+              paymentMethod: activeEntry.paymentMethod || '',
               amount: activeEntry.amount || 0,
               partnerName: activeEntry.partnerName || '',
               partnerTaxCode: activeEntry.partnerTaxCode || '',
               taxCategory: activeEntry.taxCategory,
               expenseCategory: activeEntry.expenseCategory,
+              // Người dùng đã xem và sửa dòng này nên không cần nhắc nữa.
+              fieldConfidence: {},
+              warnings: [],
             }
           : cand
       )
@@ -416,7 +441,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
         documentNumber: (activeEntry.documentNumber || '').trim() || `CT-${Date.now().toString().slice(-6)}`,
         description: (activeEntry.description || '').trim(),
         transactionType: activeEntry.transactionType || '',
-        paymentMethod: activeEntry.paymentMethod || 'Chuyển khoản',
+        paymentMethod: activeEntry.paymentMethod || '',
         amount: Math.max(0, Math.round(Number(activeEntry.amount) || 0)),
         partnerName: activeEntry.partnerName || '',
         partnerTaxCode: activeEntry.partnerTaxCode || '',
@@ -511,7 +536,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
         documentNumber: cand.documentNumber,
         description: cand.description,
         transactionType: cand.transactionType,
-        paymentMethod: cand.paymentMethod || 'Chuyển khoản',
+        paymentMethod: cand.paymentMethod,
         amount: cand.amount,
         partnerName: cand.partnerName,
         partnerTaxCode: cand.partnerTaxCode,
@@ -524,7 +549,9 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
           ? { expenseCategory: cand.expenseCategory || 'other' }
           : {}),
       };
-      if (validateConfirmedEntry(entry).isValid) entry.status = 'confirmed';
+      // Dòng có số tiền không khớp số dư hoặc tổng cộng thì để nháp cho người dùng xem lại.
+      const amountInDoubt = (cand.fieldConfidence.amount ?? 100) < REVIEW_BELOW;
+      if (!amountInDoubt && validateConfirmedEntry(entry).isValid) entry.status = 'confirmed';
 
       try {
         const fingerprint = await dataService.fingerprint(entry);
@@ -550,7 +577,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
     setResultSummary(
       [
         `Đã ghi sổ ${counts.confirmed} giao dịch.`,
-        counts.draft > 0 && `${counts.draft} dòng chưa rõ loại được lưu nháp, mở Sổ kế toán để phân loại.`,
+        counts.draft > 0 && `${counts.draft} dòng cần xem lại được lưu nháp, mở Sổ kế toán để hoàn thiện.`,
         counts.duplicate > 0 && `Bỏ qua ${counts.duplicate} dòng đã có trong sổ.`,
         counts.failed > 0 && `${counts.failed} dòng bị lỗi, chưa lưu.`,
       ]
@@ -758,6 +785,12 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                 </div>
               </div>
 
+              {statementWarnings.length > 0 && (
+                <ul className="bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded-lg text-xs space-y-1">
+                  {statementWarnings.map((w) => <li key={w}>{w}</li>)}
+                </ul>
+              )}
+
               {/* Candidates Table */}
               <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
                 <table className="w-full text-left text-xs whitespace-nowrap">
@@ -881,11 +914,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                   <label htmlFor="entry-field-1" className="text-xs font-bold text-slate-700 uppercase">
                     Ngày hạch toán <span className="text-red-500">*</span>
                   </label>
-                  {fieldConfidences.transactionDate && (
-                    <span className="text-[10px] text-slate-500">
-                      Tin cậy: {fieldConfidences.transactionDate}%
-                    </span>
-                  )}
+                  <ConfidenceNote value={fieldConfidences.transactionDate} source={entrySource} />
                 </div>
                 <input id="entry-field-1"
                   type="date"
@@ -901,11 +930,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                   <label htmlFor="entry-field-2" className="text-xs font-bold text-slate-700 uppercase">
                     Số hiệu chứng từ <span className="text-red-500">*</span>
                   </label>
-                  {fieldConfidences.documentNumber && (
-                    <span className="text-[10px] text-slate-500">
-                      Tin cậy: {fieldConfidences.documentNumber}%
-                    </span>
-                  )}
+                  <ConfidenceNote value={fieldConfidences.documentNumber} source={entrySource} />
                 </div>
                 <input id="entry-field-2"
                   type="text"
@@ -922,11 +947,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                   <label htmlFor="entry-field-3" className="text-xs font-bold text-slate-700 uppercase">
                     Nội dung diễn giải <span className="text-red-500">*</span>
                   </label>
-                  {fieldConfidences.description && (
-                    <span className="text-[10px] text-slate-500">
-                      Tin cậy: {fieldConfidences.description}%
-                    </span>
-                  )}
+                  <ConfidenceNote value={fieldConfidences.description} source={entrySource} />
                 </div>
                 <input id="entry-field-3"
                   type="text"
@@ -943,11 +964,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                   <label htmlFor="entry-field-4" className="text-xs font-bold text-slate-700 uppercase">
                     Số tiền (VND) <span className="text-red-500">*</span>
                   </label>
-                  {fieldConfidences.amount && (
-                    <span className="text-[10px] text-slate-500">
-                      Tin cậy: {fieldConfidences.amount}%
-                    </span>
-                  )}
+                  <ConfidenceNote value={fieldConfidences.amount} source={entrySource} />
                 </div>
                 <input id="entry-field-4"
                   type="number"
@@ -965,7 +982,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                   <label htmlFor="entry-field-5" className="text-xs font-bold text-slate-700 uppercase">
                     Loại giao dịch <span className="text-red-500">*</span>
                   </label>
-                  {(!activeEntry.transactionType || (fieldConfidences.transactionType && fieldConfidences.transactionType < 80)) && (
+                  {(!activeEntry.transactionType || (fieldConfidences.transactionType && fieldConfidences.transactionType < REVIEW_BELOW)) && (
                     <span className="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-semibold">
                       Cần xác nhận
                     </span>
@@ -992,10 +1009,11 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
                   Hình thức thanh toán <span className="text-red-500">*</span>
                 </label>
                 <select id="entry-field-6"
-                  value={activeEntry.paymentMethod || 'Chuyển khoản'}
+                  value={activeEntry.paymentMethod || ''}
                   onChange={(e) => setActiveEntry({ ...activeEntry, paymentMethod: e.target.value as any })}
                   className="w-full p-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0B5AA7]"
                 >
+                  <option value="">-- Chọn hình thức thanh toán --</option>
                   <option value="Chuyển khoản">Chuyển khoản</option>
                   <option value="Tiền mặt">Tiền mặt</option>
                 </select>

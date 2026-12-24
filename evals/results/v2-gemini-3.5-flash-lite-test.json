@@ -1,0 +1,73 @@
+{
+ "variant": "v2",
+ "model": "gemini-3.5-flash-lite",
+ "split": "test",
+ "ranAt": "2026-12-23",
+ "documents": 45,
+ "documentsAllCorrect": 44,
+ "kindCorrect": 45,
+ "rows": {
+  "expected": 140,
+  "matched": 140,
+  "extra": 0
+ },
+ "fieldsCorrect": 845,
+ "fieldsTotal": 846,
+ "fields": {
+  "transactionDate": {
+   "correct": 140,
+   "total": 140
+  },
+  "documentNumber": {
+   "correct": 139,
+   "total": 140
+  },
+  "amount": {
+   "correct": 140,
+   "total": 140
+  },
+  "transactionType": {
+   "correct": 140,
+   "total": 140
+  },
+  "paymentMethod": {
+   "correct": 101,
+   "total": 101
+  },
+  "partnerName": {
+   "correct": 74,
+   "total": 74
+  },
+  "partnerTaxCode": {
+   "correct": 35,
+   "total": 35
+  },
+  "direction": {
+   "correct": 76,
+   "total": 76
+  }
+ },
+ "silentErrors": 1,
+ "needlessReviews": 0,
+ "callsFailed": 0,
+ "latencyMs": {
+  "p50": 6525,
+  "p95": 10426
+ },
+ "tokensPerDocument": {
+  "input": 1810,
+  "output": 462
+ },
+ "costUsdPer1000Documents": 1.7,
+ "errors": [
+  {
+   "document": "test-sao_ke-2",
+   "row": 3,
+   "field": "documentNumber",
+   "expected": "0602838593",
+   "actual": "0602838393",
+   "silent": true
+  }
+ ],
+ "wrongKind": []
+}

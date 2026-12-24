@@ -27,6 +27,7 @@
     "src",
     "tests",
     "server.ts",
+    "evals",
     "vite.config.ts"
   ],
   "exclude": [

@@ -1,0 +1,4670 @@
+[
+ {
+  "id": "dev-hoa_don_mua-1",
+  "split": "dev",
+  "type": "hoa_don_mua",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9986804312"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-04",
+    "documentNumber": "0017508",
+    "amount": 1405080,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": "9976185504"
+   }
+  ]
+ },
+ {
+  "id": "dev-hoa_don_mua-2",
+  "split": "dev",
+  "type": "hoa_don_mua",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9921369580"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-07",
+    "documentNumber": "00006663",
+    "amount": 10367500,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": "9931065863"
+   }
+  ]
+ },
+ {
+  "id": "dev-hoa_don_mua-3",
+  "split": "dev",
+  "type": "hoa_don_mua",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9954346317"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-22",
+    "documentNumber": "0047195",
+    "amount": 1344600,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": "9908408336"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_mua-1",
+  "split": "test",
+  "type": "hoa_don_mua",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9957106306"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-02",
+    "documentNumber": "0067388",
+    "amount": 2665300,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh",
+    "partnerTaxCode": "9934967940"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_mua-2",
+  "split": "test",
+  "type": "hoa_don_mua",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9945403311"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-09",
+    "documentNumber": "00069715",
+    "amount": 1142640,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng",
+    "partnerTaxCode": "9982751187"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_mua-3",
+  "split": "test",
+  "type": "hoa_don_mua",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9997593920"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-08",
+    "documentNumber": "0070080",
+    "amount": 2110900,
+    "transactionType": "Chi phí",
+    "paymentMethod": "",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": "9943841461"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_mua-4",
+  "split": "test",
+  "type": "hoa_don_mua",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9917415724"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-15",
+    "documentNumber": "0026547",
+    "amount": 1654560,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": "9937221004"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_mua-5",
+  "split": "test",
+  "type": "hoa_don_mua",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9978286089"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-25",
+    "documentNumber": "0061610",
+    "amount": 1623600,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh",
+    "partnerTaxCode": "9972525598"
+   }
+  ]
+ },
+ {
+  "id": "dev-hoa_don_ban-1",
+  "split": "dev",
+  "type": "hoa_don_ban",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9974110278"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-22",
+    "documentNumber": "000296",
+    "amount": 3900000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói",
+    "partnerTaxCode": "9967404534"
+   }
+  ]
+ },
+ {
+  "id": "dev-hoa_don_ban-2",
+  "split": "dev",
+  "type": "hoa_don_ban",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9950527182"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-28",
+    "documentNumber": "1389",
+    "amount": 14790000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới",
+    "partnerTaxCode": "9984298491"
+   }
+  ]
+ },
+ {
+  "id": "dev-hoa_don_ban-3",
+  "split": "dev",
+  "type": "hoa_don_ban",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9965428498"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-05",
+    "documentNumber": "005451",
+    "amount": 3685000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_ban-1",
+  "split": "test",
+  "type": "hoa_don_ban",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9974311136"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-16",
+    "documentNumber": "006647",
+    "amount": 3820000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói",
+    "partnerTaxCode": "9949062743"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_ban-2",
+  "split": "test",
+  "type": "hoa_don_ban",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9993849064"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-04",
+    "documentNumber": "9654",
+    "amount": 6810000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ",
+    "partnerTaxCode": "9987573107"
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_ban-3",
+  "split": "test",
+  "type": "hoa_don_ban",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9906010885"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-16",
+    "documentNumber": "005513",
+    "amount": 15420000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_ban-4",
+  "split": "test",
+  "type": "hoa_don_ban",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9930568409"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-02-28",
+    "documentNumber": "003715",
+    "amount": 11670000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-hoa_don_ban-5",
+  "split": "test",
+  "type": "hoa_don_ban",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9935636959"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-01",
+    "documentNumber": "000314",
+    "amount": 43690000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-phieu_thu-1",
+  "split": "dev",
+  "type": "phieu_thu",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9987048475"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-20",
+    "documentNumber": "PT043",
+    "amount": 8775000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Tạ Đức Long",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-phieu_thu-2",
+  "split": "dev",
+  "type": "phieu_thu",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9977979450"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-27",
+    "documentNumber": "PT717",
+    "amount": 5600000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hồ Minh Châu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-phieu_thu-3",
+  "split": "dev",
+  "type": "phieu_thu",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9987676945"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-07",
+    "documentNumber": "PT823",
+    "amount": 6850000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Vương Thu Uyên",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_thu-1",
+  "split": "test",
+  "type": "phieu_thu",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9992154599"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-01",
+    "documentNumber": "PT225",
+    "amount": 10750000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hồ Minh Châu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_thu-2",
+  "split": "test",
+  "type": "phieu_thu",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9947317756"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-12",
+    "documentNumber": "PT807",
+    "amount": 200000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Lương Hải Đăng",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_thu-3",
+  "split": "test",
+  "type": "phieu_thu",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9996389986"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-05",
+    "documentNumber": "",
+    "amount": 4250000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Tạ Đức Long",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_thu-4",
+  "split": "test",
+  "type": "phieu_thu",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9904015341"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-22",
+    "documentNumber": "",
+    "amount": 2350000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Vương Thu Uyên",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_thu-5",
+  "split": "test",
+  "type": "phieu_thu",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9915916154"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-10",
+    "documentNumber": "PT0029",
+    "amount": 13075000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Quán Cà phê Góc Phượng",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-phieu_chi-1",
+  "split": "dev",
+  "type": "phieu_chi",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9921394435"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-08",
+    "documentNumber": "",
+    "amount": 9200000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trịnh Gia Bách",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-phieu_chi-2",
+  "split": "dev",
+  "type": "phieu_chi",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9926481145"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-20",
+    "documentNumber": "PC789",
+    "amount": 1325000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trịnh Gia Bách",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-phieu_chi-3",
+  "split": "dev",
+  "type": "phieu_chi",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9900018486"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-20",
+    "documentNumber": "PC968",
+    "amount": 10150000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trịnh Gia Bách",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_chi-1",
+  "split": "test",
+  "type": "phieu_chi",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9964605835"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-02-20",
+    "documentNumber": "PC712",
+    "amount": 14075000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_chi-2",
+  "split": "test",
+  "type": "phieu_chi",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9958627414"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-13",
+    "documentNumber": "PC762",
+    "amount": 5750000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hồ Minh Châu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_chi-3",
+  "split": "test",
+  "type": "phieu_chi",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9999317450"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-04",
+    "documentNumber": "PC0222",
+    "amount": 9325000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Tạ Đức Long",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_chi-4",
+  "split": "test",
+  "type": "phieu_chi",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9912814387"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-18",
+    "documentNumber": "PC0939",
+    "amount": 875000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-phieu_chi-5",
+  "split": "test",
+  "type": "phieu_chi",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9997449691"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-21",
+    "documentNumber": "PC0096",
+    "amount": 5025000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-bill_nhiet-1",
+  "split": "dev",
+  "type": "bill_nhiet",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9942573121"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-05",
+    "documentNumber": "POS883609",
+    "amount": 7645500,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cửa hàng Xăng dầu Bến Lội",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-bill_nhiet-2",
+  "split": "dev",
+  "type": "bill_nhiet",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9955252809"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-10",
+    "documentNumber": "",
+    "amount": 6734500,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Siêu thị Vườn Xoài",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-bill_nhiet-3",
+  "split": "dev",
+  "type": "bill_nhiet",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9970617677"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-22",
+    "documentNumber": "POS282070",
+    "amount": 2744000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Nhà sách Đèn Dầu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bill_nhiet-1",
+  "split": "test",
+  "type": "bill_nhiet",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9933970789"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-14",
+    "documentNumber": "BL667040",
+    "amount": 3574000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Siêu thị Vườn Xoài",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bill_nhiet-2",
+  "split": "test",
+  "type": "bill_nhiet",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9924657883"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-10",
+    "documentNumber": "",
+    "amount": 1300500,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cửa hàng Xăng dầu Bến Lội",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bill_nhiet-3",
+  "split": "test",
+  "type": "bill_nhiet",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9913375710"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-02-06",
+    "documentNumber": "HD143459",
+    "amount": 4705000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Nhà sách Đèn Dầu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bill_nhiet-4",
+  "split": "test",
+  "type": "bill_nhiet",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9993799649"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-09",
+    "documentNumber": "HD426968",
+    "amount": 6336000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Cửa hàng Xăng dầu Bến Lội",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bill_nhiet-5",
+  "split": "test",
+  "type": "bill_nhiet",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9949600180"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-03",
+    "documentNumber": "HD589671",
+    "amount": 2203000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Điện máy Trăng Non",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-bien_lai_ck-1",
+  "split": "dev",
+  "type": "bien_lai_ck",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9930895117"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-19",
+    "documentNumber": "FT26992259008",
+    "amount": 8252500,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Phan Ngoc Diep",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-bien_lai_ck-2",
+  "split": "dev",
+  "type": "bien_lai_ck",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9939092146"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-13",
+    "documentNumber": "FT26981783439",
+    "amount": 7022500,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Ta Duc Long",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-bien_lai_ck-3",
+  "split": "dev",
+  "type": "bien_lai_ck",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9943067368"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-09",
+    "documentNumber": "FT26701286663",
+    "amount": 5642500,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Trinh Gia Bach",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bien_lai_ck-1",
+  "split": "test",
+  "type": "bien_lai_ck",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9938745392"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-27",
+    "documentNumber": "FT26318312801",
+    "amount": 7890000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Phan Ngoc Diep",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bien_lai_ck-2",
+  "split": "test",
+  "type": "bien_lai_ck",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9987988750"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-02",
+    "documentNumber": "FT26272724672",
+    "amount": 210000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Luong Hai Dang",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bien_lai_ck-3",
+  "split": "test",
+  "type": "bien_lai_ck",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9953297385"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-24",
+    "documentNumber": "FT26885367895",
+    "amount": 2110000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Trinh Gia Bach",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bien_lai_ck-4",
+  "split": "test",
+  "type": "bien_lai_ck",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9911420439"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-04",
+    "documentNumber": "FT26214488668",
+    "amount": 4090000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cong ty TNHH Thuong Mai Sao Khue Xanh",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-bien_lai_ck-5",
+  "split": "test",
+  "type": "bien_lai_ck",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9986780654"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-02",
+    "documentNumber": "FT26107525349",
+    "amount": 6480000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cong ty TNHH Thuong Mai Sao Khue Xanh",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-uy_nhiem_chi-1",
+  "split": "dev",
+  "type": "uy_nhiem_chi",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9989942060"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-02",
+    "documentNumber": "UNC00280",
+    "amount": 17100000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-uy_nhiem_chi-2",
+  "split": "dev",
+  "type": "uy_nhiem_chi",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9980325183"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-02-12",
+    "documentNumber": "UNC02440",
+    "amount": 27450000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-uy_nhiem_chi-3",
+  "split": "dev",
+  "type": "uy_nhiem_chi",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9922677450"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-05",
+    "documentNumber": "UNC01748",
+    "amount": 12750000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-uy_nhiem_chi-1",
+  "split": "test",
+  "type": "uy_nhiem_chi",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9914236540"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-07",
+    "documentNumber": "UNC08437",
+    "amount": 38400000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-uy_nhiem_chi-2",
+  "split": "test",
+  "type": "uy_nhiem_chi",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9933880976"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-22",
+    "documentNumber": "UNC08659",
+    "amount": 14650000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-uy_nhiem_chi-3",
+  "split": "test",
+  "type": "uy_nhiem_chi",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9914813621"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-08",
+    "documentNumber": "UNC07579",
+    "amount": 52050000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-uy_nhiem_chi-4",
+  "split": "test",
+  "type": "uy_nhiem_chi",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9972076310"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-05",
+    "documentNumber": "UNC00724",
+    "amount": 8150000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "test-uy_nhiem_chi-5",
+  "split": "test",
+  "type": "uy_nhiem_chi",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9957601942"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-03",
+    "documentNumber": "UNC05068",
+    "amount": 20050000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "dev-sao_ke-1",
+  "split": "dev",
+  "type": "sao_ke",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9919924999"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-03",
+    "documentNumber": "0503311316",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-06",
+    "documentNumber": "0506407676",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-07",
+    "documentNumber": "0507637070",
+    "amount": 1075000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-08",
+    "documentNumber": "0508946341",
+    "amount": 1825000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-09",
+    "documentNumber": "0509633993",
+    "amount": 2125000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-10",
+    "documentNumber": "0510796417",
+    "amount": 2550000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-11",
+    "documentNumber": "0511495049",
+    "amount": 7625000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-14",
+    "documentNumber": "0514480882",
+    "amount": 2375000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-15",
+    "documentNumber": "0515780516",
+    "amount": 9575000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "dev-sao_ke-2",
+  "split": "dev",
+  "type": "sao_ke",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9935156624"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-04",
+    "documentNumber": "1004593034",
+    "amount": 1325000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-05",
+    "documentNumber": "1005642792",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-06",
+    "documentNumber": "1006718465",
+    "amount": 800000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-09",
+    "documentNumber": "1009424652",
+    "amount": 4500000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-12",
+    "documentNumber": "1012159176",
+    "amount": 6225000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-15",
+    "documentNumber": "1015259487",
+    "amount": 2800000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-15",
+    "documentNumber": "1015407766",
+    "amount": 4700000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-18",
+    "documentNumber": "1018164195",
+    "amount": 6075000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-19",
+    "documentNumber": "1019662411",
+    "amount": 9000000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "dev-sao_ke-3",
+  "split": "dev",
+  "type": "sao_ke",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9994624049"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-01",
+    "documentNumber": "0901678772",
+    "amount": 8825000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-01",
+    "documentNumber": "0901930519",
+    "amount": 6425000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-04",
+    "documentNumber": "0904295074",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-07",
+    "documentNumber": "0907216066",
+    "amount": 9875000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-07",
+    "documentNumber": "0907380533",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-09",
+    "documentNumber": "0909974977",
+    "amount": 9100000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-12",
+    "documentNumber": "0912313719",
+    "amount": 8575000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-12",
+    "documentNumber": "0912555636",
+    "amount": 5700000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-09-12",
+    "documentNumber": "0912316976",
+    "amount": 7625000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "test-sao_ke-1",
+  "split": "test",
+  "type": "sao_ke",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9913820224"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-01",
+    "documentNumber": "0301972115",
+    "amount": 9625000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-02",
+    "documentNumber": "0302923603",
+    "amount": 5725000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-03",
+    "documentNumber": "0303520833",
+    "amount": 9000000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-04",
+    "documentNumber": "0304583236",
+    "amount": 3625000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-04",
+    "documentNumber": "0304998106",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-04",
+    "documentNumber": "0304547921",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-05",
+    "documentNumber": "0305886367",
+    "amount": 150000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-08",
+    "documentNumber": "0308304874",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-10",
+    "documentNumber": "0310867854",
+    "amount": 500000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-10",
+    "documentNumber": "0310466062",
+    "amount": 9675000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-13",
+    "documentNumber": "0313923878",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-13",
+    "documentNumber": "0313848334",
+    "amount": 4125000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-16",
+    "documentNumber": "0316952354",
+    "amount": 9600000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-03-16",
+    "documentNumber": "0316302867",
+    "amount": 7275000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "test-sao_ke-2",
+  "split": "test",
+  "type": "sao_ke",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9956337237"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-01",
+    "documentNumber": "0601296530",
+    "amount": 2825000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-01",
+    "documentNumber": "0601341338",
+    "amount": 1775000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-01",
+    "documentNumber": "0601887667",
+    "amount": 4050000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-02",
+    "documentNumber": "0602838593",
+    "amount": 6350000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-05",
+    "documentNumber": "0605217607",
+    "amount": 4125000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-07",
+    "documentNumber": "0607446664",
+    "amount": 1625000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-07",
+    "documentNumber": "0607403171",
+    "amount": 6350000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-07",
+    "documentNumber": "0607667167",
+    "amount": 2050000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-09",
+    "documentNumber": "0609634832",
+    "amount": 2300000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-11",
+    "documentNumber": "0611157686",
+    "amount": 4250000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-11",
+    "documentNumber": "0611365051",
+    "amount": 4250000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-11",
+    "documentNumber": "0611458693",
+    "amount": 5425000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-11",
+    "documentNumber": "0611599423",
+    "amount": 7200000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-12",
+    "documentNumber": "0612404324",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-14",
+    "documentNumber": "0614525129",
+    "amount": 8100000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "test-sao_ke-3",
+  "split": "test",
+  "type": "sao_ke",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9985120461"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-02-02",
+    "documentNumber": "0202490988",
+    "amount": 2825000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-03",
+    "documentNumber": "0203309115",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-06",
+    "documentNumber": "0206773951",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-08",
+    "documentNumber": "0208619864",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-10",
+    "documentNumber": "0210850397",
+    "amount": 3100000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-12",
+    "documentNumber": "0212326240",
+    "amount": 2825000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-12",
+    "documentNumber": "0212288993",
+    "amount": 5025000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-14",
+    "documentNumber": "0214263814",
+    "amount": 3975000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-15",
+    "documentNumber": "0215767245",
+    "amount": 4800000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-17",
+    "documentNumber": "0217742453",
+    "amount": 2975000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-17",
+    "documentNumber": "0217665682",
+    "amount": 9100000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-17",
+    "documentNumber": "0217262442",
+    "amount": 9100000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-20",
+    "documentNumber": "0220255739",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-21",
+    "documentNumber": "0221890355",
+    "amount": 5250000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-22",
+    "documentNumber": "0222146638",
+    "amount": 4300000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-02-23",
+    "documentNumber": "0223324648",
+    "amount": 7400000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "test-sao_ke-4",
+  "split": "test",
+  "type": "sao_ke",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9932335512"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-02",
+    "documentNumber": "0502980797",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-03",
+    "documentNumber": "0503323862",
+    "amount": 3400000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-06",
+    "documentNumber": "0506533937",
+    "amount": 5850000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-09",
+    "documentNumber": "0509107439",
+    "amount": 7925000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-10",
+    "documentNumber": "0510696144",
+    "amount": 4350000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-11",
+    "documentNumber": "0511445219",
+    "amount": 825000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-11",
+    "documentNumber": "0511200856",
+    "amount": 9150000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-11",
+    "documentNumber": "0511775653",
+    "amount": 8675000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-14",
+    "documentNumber": "0514431775",
+    "amount": 6475000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-16",
+    "documentNumber": "0516553351",
+    "amount": 3750000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-16",
+    "documentNumber": "0516212959",
+    "amount": 5925000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-05-17",
+    "documentNumber": "0517106569",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "test-sao_ke-5",
+  "split": "test",
+  "type": "sao_ke",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9956077564"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-02",
+    "documentNumber": "0602130043",
+    "amount": 4600000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-05",
+    "documentNumber": "0605160407",
+    "amount": 7875000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-05",
+    "documentNumber": "0605820496",
+    "amount": 4525000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-07",
+    "documentNumber": "0607610293",
+    "amount": 1875000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-08",
+    "documentNumber": "0608532231",
+    "amount": 2050000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-10",
+    "documentNumber": "0610470120",
+    "amount": 1925000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-13",
+    "documentNumber": "0613363690",
+    "amount": 3825000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-14",
+    "documentNumber": "0614858910",
+    "amount": 1250000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-15",
+    "documentNumber": "0615832432",
+    "amount": 250000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "dev-bang_ke-1",
+  "split": "dev",
+  "type": "bang_ke",
+  "layout": 0,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9945884929"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-03",
+    "documentNumber": "PN0854",
+    "amount": 725000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-05-05",
+    "documentNumber": "PN0396",
+    "amount": 2080000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-05-07",
+    "documentNumber": "PN0797",
+    "amount": 74000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-05-09",
+    "documentNumber": "PN0286",
+    "amount": 870000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-05-10",
+    "documentNumber": "PN0147",
+    "amount": 2600000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-05-11",
+    "documentNumber": "PN0297",
+    "amount": 45000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-05-14",
+    "documentNumber": "PN0619",
+    "amount": 111000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-05-17",
+    "documentNumber": "PN0048",
+    "amount": 111000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   }
+  ]
+ },
+ {
+  "id": "dev-bang_ke-2",
+  "split": "dev",
+  "type": "bang_ke",
+  "layout": 1,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9918310932"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-11-04",
+    "documentNumber": "BH0338",
+    "amount": 1900000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Khách lẻ"
+   },
+   {
+    "transactionDate": "2026-11-06",
+    "documentNumber": "BH0916",
+    "amount": 860000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Khách lẻ"
+   },
+   {
+    "transactionDate": "2026-11-09",
+    "documentNumber": "BH0178",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới"
+   },
+   {
+    "transactionDate": "2026-11-12",
+    "documentNumber": "BH0852",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Du Lịch Cánh Buồm Đỏ"
+   },
+   {
+    "transactionDate": "2026-11-13",
+    "documentNumber": "BH0222",
+    "amount": 645000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Du Lịch Cánh Buồm Đỏ"
+   },
+   {
+    "transactionDate": "2026-11-14",
+    "documentNumber": "BH0875",
+    "amount": 1900000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   }
+  ]
+ },
+ {
+  "id": "dev-bang_ke-3",
+  "split": "dev",
+  "type": "bang_ke",
+  "layout": 0,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9949229978"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-03",
+    "documentNumber": "PN0800",
+    "amount": 925000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-09-06",
+    "documentNumber": "PN0106",
+    "amount": 2560000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-09-09",
+    "documentNumber": "PN0012",
+    "amount": 106000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-09-11",
+    "documentNumber": "PN0075",
+    "amount": 925000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-09-13",
+    "documentNumber": "PN0146",
+    "amount": 645000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-09-16",
+    "documentNumber": "PN0341",
+    "amount": 185000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-09-19",
+    "documentNumber": "PN0625",
+    "amount": 1290000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-09-20",
+    "documentNumber": "PN0876",
+    "amount": 96000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-09-21",
+    "documentNumber": "PN0915",
+    "amount": 26500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-09-24",
+    "documentNumber": "PN0805",
+    "amount": 159000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   }
+  ]
+ },
+ {
+  "id": "test-bang_ke-1",
+  "split": "test",
+  "type": "bang_ke",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9945241237"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-03",
+    "documentNumber": "PN0698",
+    "amount": 118000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-09-06",
+    "documentNumber": "PN0571",
+    "amount": 95000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-09-09",
+    "documentNumber": "PN0149",
+    "amount": 368000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-09-11",
+    "documentNumber": "PN0773",
+    "amount": 525000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-09-14",
+    "documentNumber": "PN0843",
+    "amount": 472000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-09-17",
+    "documentNumber": "PN0688",
+    "amount": 184000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   }
+  ]
+ },
+ {
+  "id": "test-bang_ke-2",
+  "split": "test",
+  "type": "bang_ke",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9971781327"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-04",
+    "documentNumber": "PN0960",
+    "amount": 430000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-03-07",
+    "documentNumber": "PN0063",
+    "amount": 3840000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-03-09",
+    "documentNumber": "PN0374",
+    "amount": 1280000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-03-11",
+    "documentNumber": "PN0577",
+    "amount": 53000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-03-13",
+    "documentNumber": "PN0599",
+    "amount": 370000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-03-15",
+    "documentNumber": "PN0873",
+    "amount": 48000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-03-16",
+    "documentNumber": "PN0217",
+    "amount": 1110000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-03-19",
+    "documentNumber": "PN0173",
+    "amount": 159000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   }
+  ]
+ },
+ {
+  "id": "test-bang_ke-3",
+  "split": "test",
+  "type": "bang_ke",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9907613727"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-04",
+    "documentNumber": "BH0918",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Khách lẻ"
+   },
+   {
+    "transactionDate": "2026-01-05",
+    "documentNumber": "BH0727",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Quán Cà phê Góc Phượng"
+   },
+   {
+    "transactionDate": "2026-01-07",
+    "documentNumber": "BH0980",
+    "amount": 215000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Quán Cà phê Góc Phượng"
+   },
+   {
+    "transactionDate": "2026-01-09",
+    "documentNumber": "BH0508",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Du Lịch Cánh Buồm Đỏ"
+   },
+   {
+    "transactionDate": "2026-01-11",
+    "documentNumber": "BH0913",
+    "amount": 430000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói"
+   },
+   {
+    "transactionDate": "2026-01-13",
+    "documentNumber": "BH0528",
+    "amount": 430000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Quán Cà phê Góc Phượng"
+   },
+   {
+    "transactionDate": "2026-01-16",
+    "documentNumber": "BH0287",
+    "amount": 860000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-01-18",
+    "documentNumber": "BH0716",
+    "amount": 215000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-01-20",
+    "documentNumber": "BH0360",
+    "amount": 760000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   }
+  ]
+ },
+ {
+  "id": "test-bang_ke-4",
+  "split": "test",
+  "type": "bang_ke",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9930620828"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-02",
+    "documentNumber": "PN0137",
+    "amount": 74000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-01-03",
+    "documentNumber": "PN0070",
+    "amount": 312000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-01-05",
+    "documentNumber": "PN0110",
+    "amount": 1040000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-01-07",
+    "documentNumber": "PN0050",
+    "amount": 55500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-01-08",
+    "documentNumber": "PN0296",
+    "amount": 520000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-01-09",
+    "documentNumber": "PN0885",
+    "amount": 234000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   }
+  ]
+ },
+ {
+  "id": "test-bang_ke-5",
+  "split": "test",
+  "type": "bang_ke",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9940053649"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-04",
+    "documentNumber": "BH0995",
+    "amount": 1800000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-09-07",
+    "documentNumber": "BH0530",
+    "amount": 1350000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Du Lịch Cánh Buồm Đỏ"
+   },
+   {
+    "transactionDate": "2026-09-10",
+    "documentNumber": "BH0589",
+    "amount": 1520000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-09-13",
+    "documentNumber": "BH0738",
+    "amount": 900000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Khách lẻ"
+   },
+   {
+    "transactionDate": "2026-09-14",
+    "documentNumber": "BH0056",
+    "amount": 1350000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-09-17",
+    "documentNumber": "BH0660",
+    "amount": 1350000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Quán Cà phê Góc Phượng"
+   },
+   {
+    "transactionDate": "2026-09-20",
+    "documentNumber": "BH0034",
+    "amount": 645000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói"
+   },
+   {
+    "transactionDate": "2026-09-23",
+    "documentNumber": "BH0420",
+    "amount": 1800000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới"
+   },
+   {
+    "transactionDate": "2026-09-26",
+    "documentNumber": "BH0994",
+    "amount": 2250000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Du Lịch Cánh Buồm Đỏ"
+   },
+   {
+    "transactionDate": "2026-09-28",
+    "documentNumber": "BH0796",
+    "amount": 645000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Khách lẻ"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_mua-1",
+  "split": "holdout",
+  "type": "hoa_don_mua",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9978571223"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-10",
+    "documentNumber": "0038276",
+    "amount": 913000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng",
+    "partnerTaxCode": "9959573923"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_mua-2",
+  "split": "holdout",
+  "type": "hoa_don_mua",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9967322507"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-21",
+    "documentNumber": "00041190",
+    "amount": 4494960,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": "9957508848"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_mua-3",
+  "split": "holdout",
+  "type": "hoa_don_mua",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9990184277"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-27",
+    "documentNumber": "0059663",
+    "amount": 4679640,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc",
+    "partnerTaxCode": "9918696884"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_mua-4",
+  "split": "holdout",
+  "type": "hoa_don_mua",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9980986955"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-21",
+    "documentNumber": "0038695",
+    "amount": 5468100,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": "9950758694"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_mua-5",
+  "split": "holdout",
+  "type": "hoa_don_mua",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9976971755"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-21",
+    "documentNumber": "0013180",
+    "amount": 591300,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": "9942575217"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_ban-1",
+  "split": "holdout",
+  "type": "hoa_don_ban",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9951701002"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-22",
+    "documentNumber": "000396",
+    "amount": 15785000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ",
+    "partnerTaxCode": "9925804178"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_ban-2",
+  "split": "holdout",
+  "type": "hoa_don_ban",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9908623855"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-03-03",
+    "documentNumber": "8080",
+    "amount": 41040000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới",
+    "partnerTaxCode": "9951285169"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_ban-3",
+  "split": "holdout",
+  "type": "hoa_don_ban",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9987610870"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-11-19",
+    "documentNumber": "009065",
+    "amount": 38980000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Quán Cà phê Góc Phượng",
+    "partnerTaxCode": "9942503678"
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_ban-4",
+  "split": "holdout",
+  "type": "hoa_don_ban",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9977795774"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-10",
+    "documentNumber": "006999",
+    "amount": 26320000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-hoa_don_ban-5",
+  "split": "holdout",
+  "type": "hoa_don_ban",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9981877010"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-03",
+    "documentNumber": "004362",
+    "amount": 30270000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới",
+    "partnerTaxCode": "9948097895"
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_thu-1",
+  "split": "holdout",
+  "type": "phieu_thu",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9951296386"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-04",
+    "documentNumber": "PT673",
+    "amount": 6800000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH Du Lịch Cánh Buồm Đỏ",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_thu-2",
+  "split": "holdout",
+  "type": "phieu_thu",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9960480085"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-25",
+    "documentNumber": "PT978",
+    "amount": 9650000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trịnh Gia Bách",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_thu-3",
+  "split": "holdout",
+  "type": "phieu_thu",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9953098693"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-20",
+    "documentNumber": "",
+    "amount": 13675000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_thu-4",
+  "split": "holdout",
+  "type": "phieu_thu",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9999769217"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-22",
+    "documentNumber": "PT0006",
+    "amount": 3375000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Lương Hải Đăng",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_thu-5",
+  "split": "holdout",
+  "type": "phieu_thu",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9985416733"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-06",
+    "documentNumber": "PT0434",
+    "amount": 10125000,
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_chi-1",
+  "split": "holdout",
+  "type": "phieu_chi",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9963614379"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-20",
+    "documentNumber": "PC447",
+    "amount": 9275000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Trịnh Gia Bách",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_chi-2",
+  "split": "holdout",
+  "type": "phieu_chi",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9958727955"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-13",
+    "documentNumber": "PC922",
+    "amount": 12600000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hồ Minh Châu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_chi-3",
+  "split": "holdout",
+  "type": "phieu_chi",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9960030223"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-22",
+    "documentNumber": "PC0070",
+    "amount": 13075000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_chi-4",
+  "split": "holdout",
+  "type": "phieu_chi",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9953969478"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-09",
+    "documentNumber": "",
+    "amount": 4525000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-phieu_chi-5",
+  "split": "holdout",
+  "type": "phieu_chi",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9907717412"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-11",
+    "documentNumber": "PC0048",
+    "amount": 12000000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Phan Ngọc Diệp",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bill_nhiet-1",
+  "split": "holdout",
+  "type": "bill_nhiet",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9976740109"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-28",
+    "documentNumber": "POS258312",
+    "amount": 1904500,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Nhà sách Đèn Dầu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bill_nhiet-2",
+  "split": "holdout",
+  "type": "bill_nhiet",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9985020072"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-12",
+    "documentNumber": "",
+    "amount": 522000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Siêu thị Vườn Xoài",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bill_nhiet-3",
+  "split": "holdout",
+  "type": "bill_nhiet",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9932786000"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-07",
+    "documentNumber": "HD390736",
+    "amount": 1206000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Tiền mặt",
+    "partnerName": "Nhà sách Đèn Dầu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bill_nhiet-4",
+  "split": "holdout",
+  "type": "bill_nhiet",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9954368832"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-11",
+    "documentNumber": "POS303394",
+    "amount": 1372000,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Nhà sách Đèn Dầu",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bill_nhiet-5",
+  "split": "holdout",
+  "type": "bill_nhiet",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9913244820"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-01-16",
+    "documentNumber": "BL503542",
+    "amount": 1528500,
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cửa hàng Xăng dầu Bến Lội",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bien_lai_ck-1",
+  "split": "holdout",
+  "type": "bien_lai_ck",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9983926182"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-02-07",
+    "documentNumber": "FT26807420751",
+    "amount": 7070000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Vuong Thu Uyen",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bien_lai_ck-2",
+  "split": "holdout",
+  "type": "bien_lai_ck",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9996648013"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-10",
+    "documentNumber": "FT26409245586",
+    "amount": 6690000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cong ty TNHH Truyen Thong Gio Moi",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bien_lai_ck-3",
+  "split": "holdout",
+  "type": "bien_lai_ck",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9949349979"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-18",
+    "documentNumber": "FT26126761233",
+    "amount": 120000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Ho Minh Chau",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bien_lai_ck-4",
+  "split": "holdout",
+  "type": "bien_lai_ck",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9945869751"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-20",
+    "documentNumber": "FT26421762520",
+    "amount": 8030000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Cong ty TNHH Nong San Doi Suong",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-bien_lai_ck-5",
+  "split": "holdout",
+  "type": "bien_lai_ck",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9911648419"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-04-10",
+    "documentNumber": "FT26614926602",
+    "amount": 4855000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Vuong Thu Uyen",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-uy_nhiem_chi-1",
+  "split": "holdout",
+  "type": "uy_nhiem_chi",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9958591380"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-03",
+    "documentNumber": "UNC07575",
+    "amount": 6950000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-uy_nhiem_chi-2",
+  "split": "holdout",
+  "type": "uy_nhiem_chi",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9980884569"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-02",
+    "documentNumber": "UNC09916",
+    "amount": 33200000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-uy_nhiem_chi-3",
+  "split": "holdout",
+  "type": "uy_nhiem_chi",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9947030961"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-19",
+    "documentNumber": "UNC01342",
+    "amount": 18350000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-uy_nhiem_chi-4",
+  "split": "holdout",
+  "type": "uy_nhiem_chi",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9900618564"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-07",
+    "documentNumber": "UNC02039",
+    "amount": 3000000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Hợp tác xã Chè Suối Mận",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-uy_nhiem_chi-5",
+  "split": "holdout",
+  "type": "uy_nhiem_chi",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9978439169"
+  },
+  "documentKind": "single_document",
+  "transactions": [
+   {
+    "transactionDate": "2026-11-12",
+    "documentNumber": "UNC03989",
+    "amount": 63200000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc",
+    "partnerTaxCode": ""
+   }
+  ]
+ },
+ {
+  "id": "holdout-sao_ke-1",
+  "split": "holdout",
+  "type": "sao_ke",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9986908287"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-01",
+    "documentNumber": "0601600833",
+    "amount": 3725000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-03",
+    "documentNumber": "0603530486",
+    "amount": 7175000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-03",
+    "documentNumber": "0603232449",
+    "amount": 9225000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-06",
+    "documentNumber": "0606846182",
+    "amount": 9300000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-08",
+    "documentNumber": "0608289618",
+    "amount": 8450000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-10",
+    "documentNumber": "0610750907",
+    "amount": 6800000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-13",
+    "documentNumber": "0613715283",
+    "amount": 9200000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-13",
+    "documentNumber": "0613953344",
+    "amount": 1475000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-15",
+    "documentNumber": "0615951357",
+    "amount": 7700000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-17",
+    "documentNumber": "0617579100",
+    "amount": 7000000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-17",
+    "documentNumber": "0617782504",
+    "amount": 5850000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-20",
+    "documentNumber": "0620543580",
+    "amount": 550000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "holdout-sao_ke-2",
+  "split": "holdout",
+  "type": "sao_ke",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9927242238"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-08-04",
+    "documentNumber": "0804236345",
+    "amount": 6050000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-06",
+    "documentNumber": "0806514261",
+    "amount": 7475000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-07",
+    "documentNumber": "0807446677",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-10",
+    "documentNumber": "0810715993",
+    "amount": 3750000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-11",
+    "documentNumber": "0811889931",
+    "amount": 8775000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-13",
+    "documentNumber": "0813114485",
+    "amount": 5150000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-15",
+    "documentNumber": "0815779408",
+    "amount": 5300000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-15",
+    "documentNumber": "0815576744",
+    "amount": 325000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-16",
+    "documentNumber": "0816350955",
+    "amount": 5000000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-18",
+    "documentNumber": "0818122229",
+    "amount": 1150000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-19",
+    "documentNumber": "0819536031",
+    "amount": 2325000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-22",
+    "documentNumber": "0822298368",
+    "amount": 2900000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-25",
+    "documentNumber": "0825454129",
+    "amount": 3625000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-28",
+    "documentNumber": "0828479813",
+    "amount": 5225000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-08-28",
+    "documentNumber": "0828692891",
+    "amount": 1175000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "holdout-sao_ke-3",
+  "split": "holdout",
+  "type": "sao_ke",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9969150042"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-07-02",
+    "documentNumber": "0702411446",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-04",
+    "documentNumber": "0704965646",
+    "amount": 3625000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-04",
+    "documentNumber": "0704583809",
+    "amount": 8375000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-06",
+    "documentNumber": "0706746885",
+    "amount": 425000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-06",
+    "documentNumber": "0706913557",
+    "amount": 3600000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-08",
+    "documentNumber": "0708739545",
+    "amount": 8225000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-08",
+    "documentNumber": "0708962555",
+    "amount": 9825000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-08",
+    "documentNumber": "0708103967",
+    "amount": 1775000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-09",
+    "documentNumber": "0709591904",
+    "amount": 2100000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-09",
+    "documentNumber": "0709428409",
+    "amount": 9250000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-11",
+    "documentNumber": "0711292284",
+    "amount": 7350000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-13",
+    "documentNumber": "0713859393",
+    "amount": 1675000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-14",
+    "documentNumber": "0714481404",
+    "amount": 200000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-15",
+    "documentNumber": "0715140704",
+    "amount": 1925000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-18",
+    "documentNumber": "0718483563",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-19",
+    "documentNumber": "0719417291",
+    "amount": 8100000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-21",
+    "documentNumber": "0721332703",
+    "amount": 4575000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-21",
+    "documentNumber": "0721909878",
+    "amount": 5225000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-22",
+    "documentNumber": "0722999312",
+    "amount": 2125000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-07-25",
+    "documentNumber": "0725401083",
+    "amount": 7250000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "holdout-sao_ke-4",
+  "split": "holdout",
+  "type": "sao_ke",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9952498603"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-04",
+    "documentNumber": "0604381106",
+    "amount": 6425000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-05",
+    "documentNumber": "0605256928",
+    "amount": 2925000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-05",
+    "documentNumber": "0605339255",
+    "amount": 1325000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-06",
+    "documentNumber": "0606208746",
+    "amount": 6150000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-09",
+    "documentNumber": "0609605722",
+    "amount": 8275000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-09",
+    "documentNumber": "0609278857",
+    "amount": 2050000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-10",
+    "documentNumber": "0610959103",
+    "amount": 6000000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-13",
+    "documentNumber": "0613580855",
+    "amount": 1675000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-14",
+    "documentNumber": "0614487446",
+    "amount": 8225000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-15",
+    "documentNumber": "0615412839",
+    "amount": 9100000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-17",
+    "documentNumber": "0617695419",
+    "amount": 5300000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-20",
+    "documentNumber": "0620347230",
+    "amount": 4175000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-22",
+    "documentNumber": "0622995538",
+    "amount": 10000000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-22",
+    "documentNumber": "0622373907",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-06-22",
+    "documentNumber": "0622268814",
+    "amount": 1625000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "holdout-sao_ke-5",
+  "split": "holdout",
+  "type": "sao_ke",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9962351800"
+  },
+  "documentKind": "bank_statement",
+  "transactions": [
+   {
+    "transactionDate": "2026-10-03",
+    "documentNumber": "1003838332",
+    "amount": 2550000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-04",
+    "documentNumber": "1004325126",
+    "amount": 4275000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-06",
+    "documentNumber": "1006887939",
+    "amount": 8800000,
+    "direction": "debit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-08",
+    "documentNumber": "1008386846",
+    "amount": 11000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-11",
+    "documentNumber": "1011860156",
+    "amount": 400000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-13",
+    "documentNumber": "1013600190",
+    "amount": 7875000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-15",
+    "documentNumber": "1015157597",
+    "amount": 2425000,
+    "direction": "debit",
+    "transactionType": "Chi phí",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-18",
+    "documentNumber": "1018682173",
+    "amount": 9650000,
+    "direction": "credit",
+    "transactionType": "",
+    "paymentMethod": "Chuyển khoản"
+   },
+   {
+    "transactionDate": "2026-10-20",
+    "documentNumber": "1020710110",
+    "amount": 1375000,
+    "direction": "credit",
+    "transactionType": "Doanh thu",
+    "paymentMethod": "Chuyển khoản"
+   }
+  ]
+ },
+ {
+  "id": "holdout-bang_ke-1",
+  "split": "holdout",
+  "type": "bang_ke",
+  "layout": 0,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Tạp Hóa Bến Nắng",
+   "ownerFullName": "Ngô Bảo Trân",
+   "taxCode": "9985320534"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-03",
+    "documentNumber": "BH0072",
+    "amount": 1075000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới"
+   },
+   {
+    "transactionDate": "2026-05-04",
+    "documentNumber": "BH0589",
+    "amount": 1290000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói"
+   },
+   {
+    "transactionDate": "2026-05-05",
+    "documentNumber": "BH0175",
+    "amount": 900000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-05-08",
+    "documentNumber": "BH0104",
+    "amount": 215000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Khách lẻ"
+   },
+   {
+    "transactionDate": "2026-05-10",
+    "documentNumber": "BH0702",
+    "amount": 1520000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Công ty TNHH Truyền Thông Gió Mới"
+   },
+   {
+    "transactionDate": "2026-05-12",
+    "documentNumber": "BH0643",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói"
+   },
+   {
+    "transactionDate": "2026-05-14",
+    "documentNumber": "BH0252",
+    "amount": 2280000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   },
+   {
+    "transactionDate": "2026-05-17",
+    "documentNumber": "BH0334",
+    "amount": 900000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Văn phòng Kiến Trúc Mái Ngói"
+   },
+   {
+    "transactionDate": "2026-05-19",
+    "documentNumber": "BH0486",
+    "amount": 2700000,
+    "transactionType": "Doanh thu",
+    "partnerName": "Trường Mầm Non Hoa Sữa Nhỏ"
+   }
+  ]
+ },
+ {
+  "id": "holdout-bang_ke-2",
+  "split": "holdout",
+  "type": "bang_ke",
+  "layout": 1,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9900296525"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-05-04",
+    "documentNumber": "PN0539",
+    "amount": 26500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-05-06",
+    "documentNumber": "PN0114",
+    "amount": 96000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-05-08",
+    "documentNumber": "PN0615",
+    "amount": 640000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-05-10",
+    "documentNumber": "PN0933",
+    "amount": 2560000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-05-13",
+    "documentNumber": "PN0978",
+    "amount": 132500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-05-14",
+    "documentNumber": "PN0741",
+    "amount": 79500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-05-16",
+    "documentNumber": "PN0311",
+    "amount": 48000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   }
+  ]
+ },
+ {
+  "id": "holdout-bang_ke-3",
+  "split": "holdout",
+  "type": "bang_ke",
+  "layout": 2,
+  "quality": "ro",
+  "owner": {
+   "businessName": "Hộ kinh doanh Mộc Xưởng Gỗ Nhỏ",
+   "ownerFullName": "Đỗ Quang Khải",
+   "taxCode": "9906358288"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-11-04",
+    "documentNumber": "PN0208",
+    "amount": 870000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-11-06",
+    "documentNumber": "PN0432",
+    "amount": 2080000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-11-09",
+    "documentNumber": "PN0520",
+    "amount": 390000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-11-11",
+    "documentNumber": "PN0550",
+    "amount": 135000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-11-12",
+    "documentNumber": "PN0631",
+    "amount": 290000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-11-15",
+    "documentNumber": "PN0783",
+    "amount": 870000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-11-18",
+    "documentNumber": "PN0585",
+    "amount": 55500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-11-19",
+    "documentNumber": "PN0283",
+    "amount": 1040000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-11-21",
+    "documentNumber": "PN0095",
+    "amount": 290000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-11-24",
+    "documentNumber": "PN0319",
+    "amount": 1560000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-11-27",
+    "documentNumber": "PN0879",
+    "amount": 92500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-11-28",
+    "documentNumber": "PN0968",
+    "amount": 55500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   }
+  ]
+ },
+ {
+  "id": "holdout-bang_ke-4",
+  "split": "holdout",
+  "type": "bang_ke",
+  "layout": 2,
+  "quality": "chup",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9966736294"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-09-04",
+    "documentNumber": "PN0903",
+    "amount": 132500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-09-07",
+    "documentNumber": "PN0372",
+    "amount": 132500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-09-09",
+    "documentNumber": "PN0539",
+    "amount": 925000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Bao Bì Lá Biếc"
+   },
+   {
+    "transactionDate": "2026-09-11",
+    "documentNumber": "PN0333",
+    "amount": 144000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-09-13",
+    "documentNumber": "PN0747",
+    "amount": 430000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-09-14",
+    "documentNumber": "PN0932",
+    "amount": 1280000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-09-17",
+    "documentNumber": "PN0250",
+    "amount": 132500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-09-18",
+    "documentNumber": "PN0784",
+    "amount": 555000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-09-20",
+    "documentNumber": "PN0716",
+    "amount": 2560000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   }
+  ]
+ },
+ {
+  "id": "holdout-bang_ke-5",
+  "split": "holdout",
+  "type": "bang_ke",
+  "layout": 2,
+  "quality": "kem",
+  "owner": {
+   "businessName": "Hộ kinh doanh Trà Mây Chiều",
+   "ownerFullName": "Lâm Thị Hạ Vy",
+   "taxCode": "9957998991"
+  },
+  "documentKind": "transaction_list",
+  "transactions": [
+   {
+    "transactionDate": "2026-06-04",
+    "documentNumber": "PN0644",
+    "amount": 106000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-06-06",
+    "documentNumber": "PN0974",
+    "amount": 26500,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Nông Sản Đồi Sương"
+   },
+   {
+    "transactionDate": "2026-06-07",
+    "documentNumber": "PN0911",
+    "amount": 144000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-06-08",
+    "documentNumber": "PN0289",
+    "amount": 640000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   },
+   {
+    "transactionDate": "2026-06-10",
+    "documentNumber": "PN0684",
+    "amount": 24000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH Thương Mại Sao Khuê Xanh"
+   },
+   {
+    "transactionDate": "2026-06-11",
+    "documentNumber": "PN0129",
+    "amount": 3200000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty Cổ phần Thiết Bị Bếp An Hòa Phú"
+   },
+   {
+    "transactionDate": "2026-06-13",
+    "documentNumber": "PN0514",
+    "amount": 185000,
+    "transactionType": "Chi phí",
+    "partnerName": "Hợp tác xã Chè Suối Mận"
+   },
+   {
+    "transactionDate": "2026-06-15",
+    "documentNumber": "PN0697",
+    "amount": 925000,
+    "transactionType": "Chi phí",
+    "partnerName": "Công ty TNHH MTV Gỗ Thông Vàng"
+   }
+  ]
+ }
+]

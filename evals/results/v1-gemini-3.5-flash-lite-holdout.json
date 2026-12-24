@@ -1,0 +1,937 @@
+{
+ "variant": "v1",
+ "model": "gemini-3.5-flash-lite",
+ "split": "holdout",
+ "ranAt": "2026-12-24",
+ "documents": 45,
+ "documentsAllCorrect": 29,
+ "kindCorrect": 45,
+ "rows": {
+  "expected": 151,
+  "matched": 150,
+  "extra": 1
+ },
+ "fieldsCorrect": 797,
+ "fieldsTotal": 906,
+ "fields": {
+  "transactionDate": {
+   "correct": 149,
+   "total": 151
+  },
+  "documentNumber": {
+   "correct": 150,
+   "total": 151
+  },
+  "amount": {
+   "correct": 138,
+   "total": 151
+  },
+  "transactionType": {
+   "correct": 74,
+   "total": 151
+  },
+  "paymentMethod": {
+   "correct": 105,
+   "total": 106
+  },
+  "partnerName": {
+   "correct": 75,
+   "total": 80
+  },
+  "partnerTaxCode": {
+   "correct": 35,
+   "total": 35
+  },
+  "direction": {
+   "correct": 71,
+   "total": 81
+  }
+ },
+ "silentErrors": 22,
+ "needlessReviews": 71,
+ "callsFailed": 0,
+ "latencyMs": {
+  "p50": 6356,
+  "p95": 12037
+ },
+ "tokensPerDocument": {
+  "input": 2214,
+  "output": 884
+ },
+ "costUsdPer1000Documents": 2.88,
+ "errors": [
+  {
+   "document": "holdout-hoa_don_ban-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "Chi phí",
+   "silent": true
+  },
+  {
+   "document": "holdout-bill_nhiet-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "holdout-bill_nhiet-1",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Nhà sách Đèn Dầu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bill_nhiet-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "holdout-bill_nhiet-3",
+   "row": 0,
+   "field": "transactionDate",
+   "expected": "2026-09-07",
+   "actual": "2026-07-09",
+   "silent": true
+  },
+  {
+   "document": "holdout-bill_nhiet-5",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bill_nhiet-5",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Cửa hàng Xăng dầu Bến Lội",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bien_lai_ck-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "Chi phí",
+   "silent": true
+  },
+  {
+   "document": "holdout-bien_lai_ck-1",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Vuong Thu Uyen",
+   "actual": "NGO BAO TRAN",
+   "silent": true
+  },
+  {
+   "document": "holdout-bien_lai_ck-1",
+   "row": 0,
+   "field": "direction",
+   "expected": "credit",
+   "actual": "debit",
+   "silent": false
+  },
+  {
+   "document": "holdout-bien_lai_ck-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "holdout-bien_lai_ck-3",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Ho Minh Chau",
+   "actual": "LAM THI HA VY",
+   "silent": true
+  },
+  {
+   "document": "holdout-bien_lai_ck-3",
+   "row": 0,
+   "field": "direction",
+   "expected": "debit",
+   "actual": "credit",
+   "silent": false
+  },
+  {
+   "document": "holdout-bien_lai_ck-4",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "Doanh thu",
+   "silent": true
+  },
+  {
+   "document": "holdout-bien_lai_ck-4",
+   "row": 0,
+   "field": "partnerName",
+   "expected": "Cong ty TNHH Nong San Doi Suong",
+   "actual": "NGO BAO TRAN",
+   "silent": true
+  },
+  {
+   "document": "holdout-bien_lai_ck-4",
+   "row": 0,
+   "field": "direction",
+   "expected": "debit",
+   "actual": "credit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-1",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-1",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-1",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-1",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-1",
+   "row": 11,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 2,
+   "field": "amount",
+   "expected": 11000,
+   "actual": 3750000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 2,
+   "field": "direction",
+   "expected": "debit",
+   "actual": "credit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 3,
+   "field": "amount",
+   "expected": 3750000,
+   "actual": 8775000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 4,
+   "field": "amount",
+   "expected": 8775000,
+   "actual": 5150000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 5,
+   "field": "amount",
+   "expected": 5150000,
+   "actual": 5300000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 5,
+   "field": "direction",
+   "expected": "credit",
+   "actual": "debit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 6,
+   "field": "amount",
+   "expected": 5300000,
+   "actual": 325000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 6,
+   "field": "direction",
+   "expected": "debit",
+   "actual": "credit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 7,
+   "field": "amount",
+   "expected": 325000,
+   "actual": 5000000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 7,
+   "field": "direction",
+   "expected": "credit",
+   "actual": "debit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 8,
+   "field": "amount",
+   "expected": 5000000,
+   "actual": 1150000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 9,
+   "field": "amount",
+   "expected": 1150000,
+   "actual": 2325000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 10,
+   "field": "amount",
+   "expected": 2325000,
+   "actual": 2900000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 10,
+   "field": "direction",
+   "expected": "debit",
+   "actual": "credit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 11,
+   "field": "amount",
+   "expected": 2900000,
+   "actual": 3625000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 11,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 12,
+   "field": "amount",
+   "expected": 3625000,
+   "actual": 5225000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 12,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 13,
+   "field": "amount",
+   "expected": 5225000,
+   "actual": 1175000,
+   "silent": true
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 13,
+   "field": "direction",
+   "expected": "credit",
+   "actual": "debit",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 14,
+   "field": "transactionDate",
+   "expected": "2026-08-28",
+   "actual": null,
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 14,
+   "field": "documentNumber",
+   "expected": "0828692891",
+   "actual": null,
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 14,
+   "field": "amount",
+   "expected": 1175000,
+   "actual": null,
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 14,
+   "field": "transactionType",
+   "expected": "",
+   "actual": null,
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 14,
+   "field": "paymentMethod",
+   "expected": "Chuyển khoản",
+   "actual": null,
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-2",
+   "row": 14,
+   "field": "direction",
+   "expected": "debit",
+   "actual": null,
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 10,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 12,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 14,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-3",
+   "row": 17,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 11,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-4",
+   "row": 13,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-5",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-5",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-5",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-5",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-5",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-sao_ke-5",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-1",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Doanh thu",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 9,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 10,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-3",
+   "row": 11,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 0,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 1,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 2,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 3,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 4,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 5,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 6,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 7,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  },
+  {
+   "document": "holdout-bang_ke-4",
+   "row": 8,
+   "field": "transactionType",
+   "expected": "Chi phí",
+   "actual": "",
+   "silent": false
+  }
+ ],
+ "wrongKind": []
+}
