@@ -41,6 +41,8 @@ interface DocumentWorkflowProps {
   /** Chứng từ mở lại từ sổ để sửa. */
   initialEntry?: BookEntry | null;
   isLocal?: boolean;
+  /** Máy chủ cho đọc chứng từ bằng AI mà không cần đăng nhập (chạy trên máy cá nhân). */
+  hasOpenAi?: boolean;
   onEntryAdded: (entry: BookEntry) => void;
   onNavigate: (tab: NavigationTab) => void;
   onShowToast: (type: 'success' | 'warning' | 'info', title: string, message: string) => void;
@@ -67,6 +69,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
   currentProfile,
   initialEntry = null,
   isLocal = false,
+  hasOpenAi = false,
   onEntryAdded,
   onNavigate,
   onShowToast,
@@ -203,7 +206,7 @@ export const DocumentWorkflow: React.FC<DocumentWorkflowProps> = ({
     try {
       // Get fresh Firebase token
       const token = await getRefreshedIdToken();
-      if (!token) {
+      if (!token && !hasOpenAi) {
         setIsProcessing(false);
         setNeedsReauth(true);
         setErrorMsg(

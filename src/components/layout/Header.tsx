@@ -10,6 +10,7 @@ import {
   LogIn, 
   LogOut, 
   MessageSquare,
+  MessagesSquare,
   Home,
   Edit3
 } from 'lucide-react';
@@ -20,6 +21,7 @@ interface HeaderProps {
   onTabChange: (tab: NavigationTab) => void;
   currentUser: User | null;
   isLocal: boolean;
+  hasAssistant: boolean;
   profile: BusinessProfile | null;
   entryCount: number;
   /** Không có khi bản này chạy không kèm máy chủ đăng nhập. */
@@ -33,6 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
   onTabChange,
   currentUser,
   isLocal,
+  hasAssistant,
   profile,
   entryCount,
   onLogin,
@@ -56,6 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'ledger', label: 'Sổ kế toán', icon: BookOpen },
     { id: 'inventory', label: 'Kho & Định mức', icon: Package },
     { id: 'regulations', label: 'Quy định', icon: ShieldCheck },
+    ...(hasAssistant ? [{ id: 'assistant', label: 'Hỏi đáp', icon: MessagesSquare }] : []),
     ...(isSignedIn ? [{ id: 'feedback', label: 'Góp ý', icon: MessageSquare }] : []),
   ];
 
@@ -66,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between py-3.5 gap-3">
           {/* BRAND & BUSINESS INFO */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div 
               onClick={() => onTabChange(isWorkspaceOpen && profile ? 'overview' : 'home')}
               className="flex items-center gap-3 cursor-pointer select-none"
@@ -79,17 +83,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <h1 className="text-lg sm:text-xl font-bold text-[#083B66] tracking-tight">
                     Ledgerstead
                   </h1>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F8B8D]/10 text-[#0F8B8D]">
+                  <span className="hidden sm:inline lg:hidden xl:inline text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0F8B8D]/10 text-[#0F8B8D] whitespace-nowrap">
                     Thông tư 152/2025
                   </span>
                 </div>
 
                 {isWorkspaceOpen && profile ? (
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <p className="text-xs font-medium text-[#1F2937] max-w-[200px] sm:max-w-[320px] truncate">
+                    <p className="text-xs font-medium text-[#1F2937] max-w-[150px] sm:max-w-[320px] lg:max-w-[120px] xl:max-w-[200px] truncate">
                       {displayName}
                     </p>
-                    <span className="text-xs text-[#64748B]">• MST: {profile.taxCode}</span>
+                    <span className="hidden sm:inline text-xs text-[#64748B] whitespace-nowrap">• MST: {profile.taxCode}</span>
                     {onOpenProfileModal && (
                       <button
                         onClick={(e) => {
@@ -124,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
               ) : onLogin && (
                 <button
                   onClick={onLogin}
-                  className="px-3 py-1.5 rounded-xl bg-[#0B5AA7] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="px-3 py-1.5 rounded-xl bg-[#0B5AA7] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Đăng nhập</span>
@@ -134,7 +138,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* NAVIGATION TABS & DESKTOP AUTH */}
-          <div className="flex items-center justify-between lg:justify-end gap-2 overflow-x-auto pb-1 lg:pb-0 hide-scrollbar">
+          <div className="flex items-center justify-between lg:justify-end gap-2 min-w-0 overflow-x-auto pb-1 lg:pb-0 hide-scrollbar">
             <nav className="flex items-center gap-1" aria-label="Điều hướng chính">
               {currentTabs.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -196,10 +200,10 @@ export const Header: React.FC<HeaderProps> = ({
               ) : onLogin && (
                 <button
                   onClick={onLogin}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B5AA7] hover:bg-[#083B66] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl whitespace-nowrap bg-[#0B5AA7] hover:bg-[#083B66] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>Đăng nhập Google</span>
+                  <span>Đăng nhập<span className="hidden xl:inline"> Google</span></span>
                 </button>
               )}
             </div>

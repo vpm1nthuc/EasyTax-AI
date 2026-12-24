@@ -26,6 +26,8 @@ import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
 import { OverviewTab } from './components/dashboard/OverviewTab';
 import { LedgerBookTab } from './components/ledger/LedgerBookTab';
 import { InventoryTab } from './components/inventory/InventoryTab';
+import { AssistantTab } from './components/assistant/AssistantTab';
+import { AiAccess, getAiAccess } from './services/assistantClient';
 import { RegulationsTab } from './components/regulations/RegulationsTab';
 import { ToastContainer, ToastMessage } from './components/common/Toast';
 import { isProfileComplete } from './utils/validation';
@@ -53,6 +55,12 @@ export default function App() {
   const [combos, setCombos] = useState<ComboRecipe[]>([]);
   const [localWorkspace, setLocalWorkspace] = useState<LocalWorkspace | null>(null);
   const [editingEntry, setEditingEntry] = useState<BookEntry | null>(null);
+  const [aiAccess, setAiAccess] = useState<AiAccess>('off');
+  const [assistantOpened, setAssistantOpened] = useState(false);
+
+  useEffect(() => {
+    getAiAccess().then(setAiAccess);
+  }, []);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Toast helper
@@ -335,6 +343,7 @@ export default function App() {
     }
 
     if (tab !== 'workflow') setEditingEntry(null);
+    if (tab === 'assistant') setAssistantOpened(true);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -365,6 +374,7 @@ export default function App() {
   }
 
   const isSignedIn = Boolean(currentUser);
+  const hasAssistant = aiAccess === 'open' || (aiAccess === 'login' && isSignedIn);
   const isWorkspaceOpen = isSignedIn || localWorkspace !== null;
   const isProfileReady = isWorkspaceOpen && profile && isProfileComplete(profile);
 
@@ -376,6 +386,7 @@ export default function App() {
         onTabChange={handleTabChange}
         currentUser={currentUser}
         isLocal={localWorkspace !== null}
+        hasAssistant={hasAssistant}
         profile={profile}
         entryCount={entries.length}
         onLogin={isFirebaseConfigured() ? handleLogin : undefined}
@@ -441,6 +452,7 @@ export default function App() {
                 currentProfile={profile}
                 initialEntry={editingEntry}
                 isLocal={localWorkspace !== null}
+                hasOpenAi={aiAccess === 'open'}
                 onEntryAdded={handleEntryAdded}
                 onNavigate={handleTabChange}
                 onShowToast={showToast}
@@ -474,6 +486,13 @@ export default function App() {
             )}
 
             {activeTab === 'regulations' && <RegulationsTab />}
+
+            {/* Giữ lại sau lần mở đầu để không mất cuộc trò chuyện khi sang tab khác. */}
+            {hasAssistant && assistantOpened && (
+              <div className={activeTab === 'assistant' ? '' : 'hidden'}>
+                <AssistantTab entries={entries} profile={profile} onOpenDraft={(draft) => handleEditEntry({ id: '', status: 'draft', source: 'manual', ...draft })} />
+              </div>
+            )}
 
             {activeTab === 'feedback' && currentUser && (
               <FeedbackPage

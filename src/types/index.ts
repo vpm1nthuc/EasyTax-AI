@@ -1,6 +1,6 @@
 import type { BusinessTaxCategory } from '../utils/taxEngine';
 
-export type NavigationTab = 'home' | 'overview' | 'workflow' | 'ledger' | 'inventory' | 'regulations' | 'feedback';
+export type NavigationTab = 'home' | 'overview' | 'workflow' | 'ledger' | 'inventory' | 'regulations' | 'assistant' | 'feedback';
 
 export type BusinessType = 'Bán hàng hóa' | 'Dịch vụ' | 'Sản xuất' | 'Khác';
 

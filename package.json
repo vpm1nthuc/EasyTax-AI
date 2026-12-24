@@ -9,9 +9,10 @@
     "build:demo": "vite build --base=./ --outDir=dist-demo",
     "start": "node dist/server.cjs",
     "preview": "vite preview",
-    "test": "node --import tsx --import ./tests/setup.ts --test tests/app.test.ts tests/bookkeeping.test.ts tests/extraction.test.ts",
+    "test": "node --import tsx --import ./tests/setup.ts --test tests/app.test.ts tests/bookkeeping.test.ts tests/extraction.test.ts tests/assistant.test.ts",
     "lint": "tsc --noEmit",
-    "eval": "tsx evals/run.ts"
+    "eval": "tsx evals/run.ts",
+    "eval:assistant": "tsx evals/assistant.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

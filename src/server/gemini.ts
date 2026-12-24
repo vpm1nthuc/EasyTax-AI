@@ -1,4 +1,4 @@
-import type { GoogleGenAI } from '@google/genai';
+import type { GenerateContentConfig, GenerateContentResponse, GoogleGenAI } from '@google/genai';
 
 /**
  * USD cho 1 triệu token (vào, ra kể cả token suy luận), gói trả phí tiêu chuẩn.
@@ -32,40 +32,34 @@ export function isRetryable(error: any): boolean {
   return status === 429 || status === 500 || status === 503 || status === 504;
 }
 
-interface GenerateJsonOptions {
+interface CallOptions {
   ai: Pick<GoogleGenAI, 'models'>;
   model: string;
-  parts: any[];
-  schema: any;
   timeoutMs?: number;
   maxAttempts?: number;
-  /** Chờ trước lần thử thứ n (n >= 1), tính bằng mili giây. */
+  /** Chờ trước lần thử tiếp theo sau lần thứ n (n >= 1), tính bằng mili giây. */
   backoffMs?: (attempt: number) => number;
 }
 
-/** Gọi Gemini với đầu ra JSON theo schema, có giới hạn thời gian và thử lại khi lỗi tạm thời. */
-export async function generateJson(options: GenerateJsonOptions): Promise<{ parsed: any; usage: AiUsage }> {
-  const { ai, model, parts, schema, timeoutMs = 45_000, maxAttempts = 2, backoffMs = (n) => 1000 * 2 ** n } = options;
+/** Gọi Gemini có giới hạn thời gian, thử lại khi lỗi tạm thời, kèm số token, độ trễ và chi phí. */
+export async function callGemini(
+  options: CallOptions & { contents: any; config?: GenerateContentConfig }
+): Promise<{ response: GenerateContentResponse; usage: AiUsage }> {
+  const { ai, model, contents, config, timeoutMs = 45_000, maxAttempts = 2, backoffMs = (n) => 1000 * 2 ** n } = options;
 
   for (let attempt = 1; ; attempt++) {
     const startedAt = Date.now();
     try {
       const response = await ai.models.generateContent({
         model,
-        contents: { parts },
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: schema,
-          abortSignal: AbortSignal.timeout(timeoutMs),
-        },
+        contents,
+        config: { ...config, abortSignal: AbortSignal.timeout(timeoutMs) },
       });
-      if (!response.text) throw new Error('Gemini AI không trả về dữ liệu văn bản.');
-
       const meta = response.usageMetadata;
       const inputTokens = meta?.promptTokenCount ?? 0;
       const outputTokens = (meta?.candidatesTokenCount ?? 0) + (meta?.thoughtsTokenCount ?? 0);
       return {
-        parsed: JSON.parse(response.text),
+        response,
         usage: {
           model,
           inputTokens,
@@ -80,4 +74,19 @@ export async function generateJson(options: GenerateJsonOptions): Promise<{ pars
       await new Promise((resolve) => setTimeout(resolve, backoffMs(attempt)));
     }
   }
+}
+
+/** Gọi Gemini với đầu ra JSON theo schema. */
+export async function generateJson({
+  parts,
+  schema,
+  ...options
+}: CallOptions & { parts: any[]; schema: any }): Promise<{ parsed: any; usage: AiUsage }> {
+  const { response, usage } = await callGemini({
+    ...options,
+    contents: { parts },
+    config: { responseMimeType: 'application/json', responseSchema: schema },
+  });
+  if (!response.text) throw new Error('Gemini AI không trả về dữ liệu văn bản.');
+  return { parsed: JSON.parse(response.text), usage };
 }
