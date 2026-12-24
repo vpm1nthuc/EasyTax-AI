@@ -92,6 +92,26 @@ Bộ 25 câu hỏi chấm bằng quy tắc trong `evals/assistant.ts`, chạy l�
 
 Để thử trên máy mà không cần đăng nhập, đặt `ALLOW_LOCAL_AI=true` cùng `GEMINI_API_KEY` trong `.env`. Biến này chỉ nhận yêu cầu từ chính máy đó và không có tác dụng ở production.
 
+## Dùng sổ trong Claude và công cụ AI khác (MCP)
+
+Máy chủ [MCP](https://modelcontextprotocol.io) đi kèm cho phép Claude Desktop, Claude Code và các ứng dụng hỗ trợ MCP tra sổ, tra quy định và ước tính thuế bằng đúng các hàm của tab Hỏi đáp.
+
+```bash
+npm run build:mcp    # tạo dist-mcp/ledgerstead-mcp.mjs
+claude mcp add ledgerstead -e LEDGER_FILE=/duong/dan/so-ledgerstead.json -- node /duong/dan/ledgerstead/dist-mcp/ledgerstead-mcp.mjs
+```
+
+Lấy `so-ledgerstead.json` bằng nút **Tải sổ cho AI** trong tab Sổ kế toán. Muốn thử trước, thay `LEDGER_FILE` bằng tham số `--sample` ở cuối lệnh để dùng dữ liệu mẫu.
+
+| Công cụ | Việc |
+| --- | --- |
+| `search_regulations` | Tìm điều khoản, kèm nguồn và link văn bản |
+| `get_ledger_summary` | Tổng thu, chi theo khoảng ngày và theo tháng |
+| `find_entries` | Tìm chứng từ |
+| `estimate_tax` | Ước tính thuế từ sổ hoặc từ doanh thu giả định |
+
+Máy chủ chạy trên máy người dùng qua stdio, chỉ đọc và không tự gọi mạng. Tệp sổ không có mã số thuế, địa chỉ hay tên chủ hộ, nhưng có số tiền và tên đối tác: ứng dụng AI đang dùng sẽ gửi kết quả tra cứu đến nhà cung cấp mô hình của nó. Tệp là bản sao tại lúc tải; sổ đổi thì tải lại, không cần khởi động lại máy chủ. Đã chạy thử với Claude Code và MCP Inspector.
+
 ## Cách tổ chức
 
 | Phần | Vai trò |
@@ -100,7 +120,9 @@ Bộ 25 câu hỏi chấm bằng quy tắc trong `evals/assistant.ts`, chạy l�
 | `src/utils/documentParser.ts` | Đọc sao kê, chuẩn hóa ngày và số tiền |
 | `src/server/extraction.ts` | Prompt, schema và bước chuẩn hóa kết quả AI |
 | `src/server/assistant.ts`, `retrieval.ts` | Trợ lý: vòng lặp công cụ, tìm quy định, lọc nguồn |
-| `src/services/assistantTools.ts` | Công cụ tra sổ và tính thuế, chạy trong trình duyệt |
+| `src/services/assistantTools.ts` | Công cụ tra sổ và tính thuế, chạy trong trình duyệt và trong máy chủ MCP |
+| `src/server/toolDefinitions.ts` | Khai báo công cụ, dùng chung cho Gemini và MCP |
+| `src/mcp/` | Máy chủ MCP |
 | `src/utils/crossChecks.ts` | Đối chiếu số tiền, số dư, mã số thuế |
 | `src/server/gemini.ts` | Gọi Gemini, thử lại, tính token và chi phí |
 | `src/services/dataService.ts` | Lưu chứng từ, kho; dùng Firestore hoặc trình duyệt |
